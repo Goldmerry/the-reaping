@@ -74,3 +74,79 @@ test('randomize all fills every name', async () => {
   expect(ctx.setup.tributes.flat().every(t => t.name.length > 0)).toBe(true);
   expect((root.querySelector('.tribute-card input.name') as HTMLInputElement).value).toBe(ctx.setup.tributes[0]![0]!.name);
 });
+
+// ---------- Session screens ----------
+import '../src/ui/sessionScreens';
+import { cannonText } from '../src/ui/fallenScreen';
+import { currentScreen, type Session } from '../src/session/session';
+
+const click = (root: HTMLElement, selector: string) => (root.querySelector(selector) as HTMLButtonElement).click();
+
+async function startGame() {
+  const m = await mount();
+  click(m.root, 'button.start');
+  return m;
+}
+
+test('proceed button advances and renders the next screen', async () => {
+  const { root } = await startGame();
+  expect(root.querySelector('.phase-title')!.textContent).toBe('The Cornucopia');
+  expect(root.querySelectorAll('.event').length).toBeGreaterThan(0);
+  click(root, 'button.proceed');
+  expect(root.querySelector('.phase-title')!.textContent).toBe('Afternoon');
+});
+
+test('fallen screen copy for 0, 1, 3 deaths', () => {
+  expect(cannonText(0)).toBe('No cannons sound today.');
+  expect(cannonText(1)).toBe('One cannon shot sounds in the distance.');
+  expect(cannonText(3)).toBe('3 cannon shots sound in the distance.');
+});
+
+test('fallen screen appears after the night', async () => {
+  const { root } = await startGame();
+  click(root, 'button.proceed'); // afternoon
+  click(root, 'button.proceed'); // night
+  click(root, 'button.proceed'); // fallen
+  expect(root.querySelector('.fallen h2')!.textContent).toContain('Fallen Tributes');
+});
+
+test('tributes panel greys only tributes dead by the current screen', async () => {
+  const { root, ctx } = await startGame();
+  click(root, 'button.open-roster');
+  const s = ctx.session!;
+  if (s.kind !== 'live') throw new Error();
+  expect(root.querySelectorAll('.roster-item.dead').length).toBe(s.game.log[0]!.deaths.length);
+  expect(root.querySelectorAll('.roster-item').length).toBe(24);
+});
+
+test('replay shows Replay badge and skip goes to victor', async () => {
+  const { root, ctx } = await mount();
+  const g = newGame(defaultSetup(), 21);
+  while (!g.over) advance(g);
+  ctx.setSession({ kind: 'replay', recording: makeRecording(g), cursor: 0 });
+  ctx.show('session');
+  expect(root.querySelector('.badge')!.textContent).toBe('Replay');
+  click(root, 'button.skip');
+  expect(root.querySelector('.victor')).not.toBeNull();
+  expect(root.querySelector('.victor h2')!.textContent).toBe(g.tributes.find(t => t.id === g.victorId)!.name);
+});
+
+test('stats table lists every tribute once', async () => {
+  const { root, ctx } = await startGame();
+  let guard = 0;
+  while (currentScreen(ctx.session as Session).kind !== 'victor') {
+    click(root, 'button.proceed');
+    if (++guard > 500) throw new Error('no victor');
+  }
+  click(root, 'button.view-stats');
+  expect(root.querySelectorAll('.placement')).toHaveLength(24);
+  expect(root.querySelectorAll('.placement.first')).toHaveLength(1);
+});
+
+test('leaving a live game keeps it resumable', async () => {
+  const { root, ctx } = await startGame();
+  click(root, 'button.to-setup');
+  expect(root.querySelector('.setup-screen')).not.toBeNull();
+  expect(root.textContent).toContain('You have Games in progress.');
+  expect(ctx.resumable).not.toBeNull();
+});

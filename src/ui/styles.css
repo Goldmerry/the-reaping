@@ -98,7 +98,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 }
 .toast.error { border-color: var(--danger); }
 .toast.leaving { opacity: 0; transform: translateY(6px); }
-@keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+@keyframes rise { from { transform: translateY(8px); } }
 
 /* ---------- Setup ---------- */
 .controls { display: grid; gap: 16px; }
@@ -250,3 +250,4 @@ button, input, select, textarea { font: inherit; color: inherit; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+.fallen-card .portrait.dead img { filter: grayscale(1) brightness(.85); }
