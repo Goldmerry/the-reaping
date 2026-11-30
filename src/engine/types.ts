@@ -77,3 +77,57 @@ export interface GameState {
   over: boolean;
   victorId: string | null;
 }
+
+// ---- Event templates ----
+
+export type RoleKey = 'A' | 'B' | 'C';
+export type UnitKey = 'U' | 'V';
+export type Ref = RoleKey | UnitKey;
+export type ItemChoice = ItemId | 'randomWeapon' | 'randomSupply' | 'anyWeapon' | 'anyItem';
+
+export type Effect =
+  | { kind: 'kill'; who: Ref; by?: RoleKey; cause: string }
+  | { kind: 'injure'; who: Ref; steps?: 1 | 2 }
+  | { kind: 'heal'; who: Ref }
+  | { kind: 'give'; who: RoleKey; item: ItemChoice }
+  | { kind: 'take'; from: RoleKey; to: RoleKey | null; item: ItemChoice }
+  | { kind: 'consume'; who: RoleKey; item: SupplyId }
+  | { kind: 'eat'; who: Ref }
+  | { kind: 'drink'; who: Ref }
+  | { kind: 'move'; who: UnitKey | 'UV'; to?: ZoneId }
+  | { kind: 'ally'; a: UnitKey; b: UnitKey }
+  | { kind: 'leave'; who: RoleKey; reason: AllianceEnd }
+  | { kind: 'disband'; who: UnitKey; reason: AllianceEnd }
+  | { kind: 'grudge'; holder: Ref; against: RoleKey };
+
+export interface Ctx {
+  state: GameState;
+  mode: PhaseMode;
+  time: TimeOfDay;
+  hazard: HazardId | null;
+  U: Tribute[];
+  V: Tribute[];
+  A?: Tribute;
+  B?: Tribute;
+  C?: Tribute;
+  /** Living tributes at phase start. */
+  alive: number;
+}
+
+export type TemplateTag = 'finalBreak' | 'betrayal' | 'formsAlliance' | 'sponsor' | 'revenge';
+
+export interface EventTemplate {
+  id: string;
+  modes: PhaseMode[];
+  times?: TimeOfDay[];
+  hazards?: HazardId[];
+  shape: 'unit' | 'meet';
+  uSize?: [number, number];
+  vSize?: [number, number];
+  roles?: { key: RoleKey; from: UnitKey }[];
+  when?: (c: Ctx) => boolean;
+  weight: number | ((c: Ctx) => number);
+  effects: Effect[];
+  text: string;
+  tags?: TemplateTag[];
+}
