@@ -167,3 +167,13 @@ test('stats placements are complete, unique and victor is first', () => {
 test('getStats throws before the end', () => {
   expect(() => getStats(mkState(3))).toThrow();
 });
+
+test('the feast gathers every living tribute at the cornucopia', () => {
+  const s = mkState(9);
+  for (const t of s.tributes.slice(3)) t.alive = false;
+  s.day = 3; s.time = 'morning'; s.lastMode = 'normal';
+  s.tributes.forEach(t => { t.zone = 'forest'; });
+  const rec = advance(s, [FLAVOR]);
+  expect(rec.mode).toBe('feast');
+  expect(s.tributes.filter(t => t.alive).every(t => t.zone === 'cornucopia')).toBe(true);
+});

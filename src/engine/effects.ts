@@ -43,6 +43,12 @@ function refIds(b: Binding, ref: Ref): string[] {
   return [role(b, ref)];
 }
 
+function setItemVars(vars: Record<string, string>, item: ItemId): void {
+  const name = ITEMS[item].name;
+  vars.item = name;
+  vars.aItem = `${/^[aeiou]/i.test(name) ? 'an' : 'a'} ${name}`;
+}
+
 function chooseOwned(rng: Rng, owner: Tribute, choice: ItemChoice): ItemId {
   let pool: ItemId[];
   if (choice === 'anyWeapon') pool = owner.inventory.filter(i => ITEMS[i].kind === 'weapon');
@@ -77,14 +83,14 @@ export function planEffects(state: GameState, t: EventTemplate, b: Binding, rng:
       case 'heal': effects.push({ kind: 'heal', ids: refIds(b, e.who) }); break;
       case 'give': {
         const item = chooseNew(rng, e.item);
-        vars.item = ITEMS[item].name;
+        setItemVars(vars, item);
         effects.push({ kind: 'give', id: role(b, e.who), item });
         break;
       }
       case 'take': {
         const from = role(b, e.from);
         const item = chooseOwned(rng, tribute(state, from), e.item);
-        vars.item = ITEMS[item].name;
+        setItemVars(vars, item);
         effects.push({ kind: 'take', from, to: e.to ? role(b, e.to) : null, item });
         break;
       }

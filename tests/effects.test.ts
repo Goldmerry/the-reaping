@@ -183,3 +183,12 @@ test('grudge adds holder grudges', () => {
   run(s, [{ kind: 'grudge', holder: 'B', against: 'A' }], solo('t0', 't1'));
   expect(trib(s, 't1').grudges).toEqual(['t0']);
 });
+
+test('item vars include an article form', () => {
+  const s = mkState(2);
+  const p = run(s, [{ kind: 'give', who: 'A', item: 'axe' }], solo('t0'));
+  expect(p.vars.item).toBe('axe');
+  expect(p.vars.aItem).toBe('an axe');
+  const q = run(s, [{ kind: 'give', who: 'A', item: 'rope' }], solo('t0'));
+  expect(q.vars.aItem).toBe('a coil of rope');
+});

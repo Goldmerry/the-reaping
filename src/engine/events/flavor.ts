@@ -1,0 +1,148 @@
+import type { EventTemplate } from '../types';
+import { hasWeapon } from '../conditions';
+import { AFTERNOON, ANY, DAY, GROUP, MORNING, NIGHT, NORMAL } from './common';
+
+export const FLAVOR_EVENTS: EventTemplate[] = [
+  // --- Any unit, day ---
+  {
+    id: 'flavor.wander', modes: NORMAL, times: DAY, shape: 'unit', uSize: ANY, weight: 1.2,
+    effects: [{ kind: 'move', who: 'U' }],
+    text: '{U} {U#wanders|wander} toward {zone}, looking for a better place to hide.',
+  },
+  {
+    id: 'flavor.rest-shade', modes: NORMAL, times: DAY, shape: 'unit', uSize: ANY, weight: 1,
+    effects: [],
+    text: '{U} {U#rests|rest} in the shade, saving {U.their} strength.',
+  },
+  {
+    id: 'flavor.scout', modes: NORMAL, times: MORNING, shape: 'unit', uSize: ANY, weight: 1,
+    effects: [],
+    text: '{U} {U#scouts|scout} the area around camp at first light and {U#finds|find} no sign of anyone.',
+  },
+  {
+    id: 'flavor.wake-sore', modes: NORMAL, times: MORNING, shape: 'unit', uSize: ANY, weight: 0.8,
+    effects: [],
+    text: '{U} {U#wakes|wake} stiff and sore, but alive.',
+  },
+  {
+    id: 'flavor.heat', modes: NORMAL, times: AFTERNOON, shape: 'unit', uSize: ANY, weight: 0.8,
+    effects: [],
+    text: '{U} {U#shelters|shelter} from the punishing afternoon heat.',
+  },
+  {
+    id: 'flavor.exhausted', modes: NORMAL, times: AFTERNOON, shape: 'unit', uSize: ANY, weight: 0.8,
+    effects: [],
+    text: '{U} {U#is|are} too exhausted to do anything but sit and catch {U.their} breath.',
+  },
+  {
+    id: 'flavor.rain', modes: NORMAL, shape: 'unit', uSize: ANY, weight: 0.5,
+    effects: [],
+    text: 'A cold rain falls, and {U} {U#spends|spend} hours soaked and miserable.',
+  },
+  // --- Any unit, night ---
+  {
+    id: 'flavor.stars', modes: NORMAL, times: NIGHT, shape: 'unit', uSize: ANY, weight: 1,
+    effects: [],
+    text: '{U} {U#stares|stare} up at the cold stars, wondering how many nights are left.',
+  },
+  {
+    id: 'flavor.sleep-fitful', modes: NORMAL, times: NIGHT, shape: 'unit', uSize: ANY, weight: 1.2,
+    effects: [],
+    text: '{U} {U#sleeps|sleep} fitfully, waking at every snapped twig.',
+  },
+  {
+    id: 'flavor.night-move', modes: NORMAL, times: NIGHT, shape: 'unit', uSize: ANY, weight: 0.8,
+    effects: [{ kind: 'move', who: 'U' }],
+    text: '{U} {U#slips|slip} through the dark toward {zone}, hoping for a safer camp.',
+  },
+  // --- Solo ---
+  {
+    id: 'flavor.climb-tree', modes: NORMAL, times: DAY, shape: 'unit', weight: 0.6,
+    effects: [],
+    text: '{A} climbs high into a tree to get a look at the arena.',
+  },
+  {
+    id: 'flavor.practice', modes: NORMAL, times: DAY, shape: 'unit', weight: 0.8, when: c => hasWeapon(c.A),
+    effects: [],
+    text: '{A} practices with {A.their} {A.weapon} until {A.their} arms ache.',
+  },
+  {
+    id: 'flavor.homesick', modes: NORMAL, times: NIGHT, shape: 'unit', weight: 0.7,
+    effects: [],
+    text: '{A} thinks about home and quietly cries {A.themself} to sleep.',
+  },
+  {
+    id: 'flavor.nightmare', modes: NORMAL, times: NIGHT, shape: 'unit', weight: 0.6,
+    effects: [],
+    text: '{A} wakes from a nightmare and doesn\'t close {A.their} eyes again until dawn.',
+  },
+  {
+    id: 'flavor.thicket', modes: NORMAL, shape: 'unit', weight: 0.7,
+    effects: [],
+    text: '{A} hides in a thicket and waits for the danger {A.they} {A|imagines|imagine} to pass.',
+  },
+  {
+    id: 'flavor.stock-take', modes: NORMAL, times: AFTERNOON, shape: 'unit', weight: 0.6,
+    effects: [],
+    text: '{A} takes stock of what little {A.they} {A|has|have} left, then counts it all again.',
+  },
+  {
+    id: 'flavor.footprints', modes: NORMAL, times: MORNING, shape: 'unit', weight: 0.6,
+    effects: [{ kind: 'move', who: 'U' }],
+    text: '{A} finds fresh footprints near {A.their} camp and quickly relocates to {zone}.',
+  },
+  {
+    id: 'flavor.hum', modes: NORMAL, shape: 'unit', weight: 0.5,
+    effects: [],
+    text: '{A} hums a song from home under {A.their} breath to stay calm.',
+  },
+  {
+    id: 'flavor.noise-dark', modes: NORMAL, times: NIGHT, shape: 'unit', weight: 0.6,
+    effects: [],
+    text: '{A} hears something moving in the dark and holds {A.their} breath until it passes.',
+  },
+  {
+    id: 'flavor.map', modes: NORMAL, times: MORNING, shape: 'unit', weight: 0.5,
+    effects: [],
+    text: '{A} scratches a rough map of the arena into the dirt.',
+  },
+  {
+    id: 'flavor.talk-camera', modes: NORMAL, times: DAY, shape: 'unit', weight: 0.4,
+    effects: [],
+    text: '{A} looks up at the sky and mutters something to the watching audience.',
+  },
+  // --- Groups ---
+  {
+    id: 'flavor.group-watch', modes: NORMAL, times: NIGHT, shape: 'unit', uSize: GROUP, weight: 1,
+    roles: [{ key: 'A', from: 'U' }],
+    effects: [],
+    text: '{A} keeps watch while the rest of the group sleeps.',
+  },
+  {
+    id: 'flavor.group-stories', modes: NORMAL, times: NIGHT, shape: 'unit', uSize: GROUP, weight: 0.8,
+    effects: [],
+    text: '{U} swap stories about home in low voices until they drift off.',
+  },
+  {
+    id: 'flavor.group-huddle', modes: NORMAL, times: NIGHT, shape: 'unit', uSize: GROUP, weight: 0.8,
+    effects: [],
+    text: '{U} huddle together for warmth through the long night.',
+  },
+  {
+    id: 'flavor.group-plan', modes: NORMAL, times: MORNING, shape: 'unit', uSize: GROUP, weight: 0.8,
+    effects: [{ kind: 'move', who: 'U' }],
+    text: '{U} argue quietly over where to go next, then settle on {zone}.',
+  },
+  {
+    id: 'flavor.group-joke', modes: NORMAL, times: AFTERNOON, shape: 'unit', uSize: GROUP, weight: 0.6,
+    roles: [{ key: 'A', from: 'U' }],
+    effects: [],
+    text: '{A} makes a terrible joke, and for a moment the whole group forgets where they are.',
+  },
+  {
+    id: 'flavor.group-train', modes: NORMAL, times: DAY, shape: 'unit', uSize: GROUP, weight: 0.6,
+    roles: [{ key: 'A', from: 'U' }, { key: 'B', from: 'U' }],
+    effects: [],
+    text: '{A} teaches {B} a few tricks for fighting at close quarters.',
+  },
+];

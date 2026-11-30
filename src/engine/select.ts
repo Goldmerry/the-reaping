@@ -117,6 +117,10 @@ export function optionsFor(
   const partnersHere = partners.filter(p => map.get(p[0] as string)?.zone === zone);
   const options: Option[] = [];
 
+  // A meet template's weight is shared across nearby partners, so crowds raise encounter odds
+  // at most 3× instead of letting every partner add a full option.
+  const meetShare = partnersHere.length > 0 ? Math.min(partnersHere.length, 3) / partnersHere.length : 0;
+
   const consider = (t: EventTemplate, V: string[]) => {
     const roles = defaultRoles(t);
     const valid: Option[] = [];
@@ -125,7 +129,7 @@ export function optionsFor(
       if (alive - deathCount(t, binding) < 1) continue;
       const c = makeCtx(state, env, binding, map);
       if (t.when && !t.when(c)) continue;
-      const weight = modifiedWeight(t, c, env, state);
+      const weight = modifiedWeight(t, c, env, state) * (t.shape === 'meet' ? meetShare : 1);
       if (weight > 0) valid.push({ template: t, binding, weight });
     }
     if (valid.length > 0) options.push(rng.pick(valid));

@@ -17,7 +17,7 @@ export function advance(state: GameState, templates: readonly EventTemplate[] = 
   if (state.over) throw new Error('The Games are over');
   const rng = rngFromState(state.rng);
   const env = choosePhaseEnv(state, rng);
-  const moveTo = env.hazard ? HAZARDS[env.hazard].moveAllTo : null;
+  const moveTo = env.mode === 'feast' ? 'cornucopia' : env.hazard ? HAZARDS[env.hazard].moveAllTo : null;
   if (moveTo) for (const t of state.tributes) if (t.alive) t.zone = moveTo;
 
   const record = resolvePhase(state, env, templates, rng);

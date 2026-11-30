@@ -1,6 +1,6 @@
 import { test, expect } from 'vitest';
 import { resolvePhase, } from '../src/engine/phase';
-import { unitsOf, type PhaseEnv } from '../src/engine/select';
+import { optionsFor, unitsOf, type PhaseEnv } from '../src/engine/select';
 import { applyEffects } from '../src/engine/effects';
 import { createRng } from '../src/engine/rng';
 import type { GameState, EventTemplate, ZoneId } from '../src/engine/types';
@@ -114,4 +114,15 @@ test('unitsOf groups alliances and solos', () => {
 test('throws when a unit has no eligible option', () => {
   const s = mkState(2);
   expect(() => resolvePhase(s, env(s), [], createRng(1))).toThrow(/No eligible event/);
+});
+
+test('meet weight is shared across partners, capped at 3 partners worth', () => {
+  const plainMeet: EventTemplate = { ...ALLY, when: undefined, tags: [], vSize: [1, 6], uSize: [1, 6], effects: [] };
+  for (const n of [1, 2, 3, 10, 20]) {
+    const s = mkState(n + 1);
+    const partners = s.tributes.slice(1).map(t => [t.id]);
+    const opts = optionsFor(s, ['t0'], partners, env(s), [plainMeet], createRng(1));
+    const total = opts.reduce((sum, o) => sum + o.weight, 0);
+    expect(total).toBeCloseTo(Math.min(n, 3), 6);
+  }
 });
