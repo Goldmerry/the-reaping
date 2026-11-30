@@ -44,7 +44,7 @@ test('rejects wrong type', () => {
 test('rejects newer formatVersion', () => {
   const obj = JSON.parse(serializeSetup(sampleSetup()));
   obj.formatVersion = 2;
-  expectImportError(() => parseSetup(JSON.stringify(obj)), 'This file was made with a newer version of the simulator.');
+  expectImportError(() => parseSetup(JSON.stringify(obj)), 'This file was made with a newer version of The Reaping.');
 });
 
 test('rejects corrupt JSON', () => {
@@ -102,7 +102,7 @@ test('makeRecording throws before the end', () => {
 
 test('safeFileName', () => {
   expect(safeFileName('My Games! #1')).toBe('my-games-1');
-  expect(safeFileName('   ')).toBe('hunger-games');
+  expect(safeFileName('   ')).toBe('the-reaping');
 });
 
 describe('damaged recordings are rejected at import', () => {

@@ -10,4 +10,4 @@
 - `npm run dev`: local dev server
 - `npm test`: full test suite (includes a ~3,000-game soak test, ~15s)
 - `npm run build`: hosted PWA → `dist/` (GitHub Pages deploys this from `main` via `.github/workflows/deploy.yml`)
-- `npm run build:single`: single self-contained HTML → `dist-single/hunger-games-simulator.html`
+- `npm run build:single`: single self-contained HTML → `dist-single/the-reaping.html`

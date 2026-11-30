@@ -1,6 +1,6 @@
-# Hunger Games Simulator
+# The Reaping
 
-A text-based Hunger Games simulator that runs in the browser. Build a cast of tributes, one set per District, with a name, gender and picture for each. Press **Begin the Games** and watch the Games unfold, morning, afternoon and night, until one victor remains.
+The Reaping is a text-based battle royale simulator that runs in the browser. Build a cast of tributes, one set per District, with a name, gender and picture for each. Press **Begin the Games** and watch the Games unfold, morning, afternoon and night, until one victor remains.
 
 The simulation keeps real state for every tribute, so the story stays consistent from phase to phase:
 
@@ -24,7 +24,7 @@ npm install        # once
 npm run dev        # local development server
 npm test           # run the test suite
 npm run build      # hosted web app -> dist/
-npm run build:single   # one self-contained HTML file -> dist-single/hunger-games-simulator.html
+npm run build:single   # one self-contained HTML file -> dist-single/the-reaping.html
 ```
 
 Project layout:
@@ -40,6 +40,6 @@ Project layout:
 
 ## Sending the single file
 
-`npm run build:single` produces `dist-single/hunger-games-simulator.html`. It's one file with everything inside, so you can email it or put it on a USB stick. It opens in any desktop browser and works offline.
+`npm run build:single` produces `dist-single/the-reaping.html`. It's one file with everything inside, so you can email it or put it on a USB stick. It opens in any desktop browser and works offline.
 
 Phones often won't run an HTML file opened from email or a files app, so send phone users the [hosted link](https://goldmerry.github.io/the-reaping/) instead. Some browsers block storage for files opened from disk. The app still works in that case, but it shows a notice that autosave is off.

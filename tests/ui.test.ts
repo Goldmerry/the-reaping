@@ -273,3 +273,8 @@ test('placeholder avatars keep the same color from setup to the Games', async ()
   const roster = [...root.querySelectorAll('.roster-item')].find(r => r.textContent!.includes('Quinn Ash'))!;
   expect(roster.querySelector('img')!.getAttribute('src')).toBe(setupSrc);
 });
+
+test('the app is branded The Reaping', async () => {
+  const { root } = await mount();
+  expect(root.querySelector('.app-header h1')!.textContent).toBe('The Reaping');
+});

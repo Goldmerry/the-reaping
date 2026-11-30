@@ -15,5 +15,5 @@ export function exportFile(filename: string, text: string, mime: string): void {
 
 export function safeFileName(s: string): string {
   const cleaned = s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40).replace(/-+$/, '');
-  return cleaned || 'hunger-games';
+  return cleaned || 'the-reaping';
 }

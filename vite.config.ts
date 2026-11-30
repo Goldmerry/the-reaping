@@ -10,8 +10,8 @@ export default defineConfig({
       injectRegister: false,
       pwaAssets: { config: true },
       manifest: {
-        name: 'Hunger Games Simulator',
-        short_name: 'HG Sim',
+        name: 'The Reaping',
+        short_name: 'The Reaping',
         description: 'Customize your tributes and watch the Games unfold.',
         display: 'standalone',
         start_url: './',

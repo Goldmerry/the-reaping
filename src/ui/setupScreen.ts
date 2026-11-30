@@ -239,7 +239,7 @@ export function renderSetupScreen(ctx: AppCtx): HTMLElement {
     h('div', { class: 'toolbar' },
       h('button', { type: 'button', class: 'btn randomize-all', onclick: () => { ctx.setup = randomizeSetup(s, createRng(randomSeed())); ctx.saveSetup(); ctx.rerender(); } }, icon(ICONS.dice), 'Randomize all'),
       h('button', { type: 'button', class: 'btn', onclick: () => { ui.importOpen = !ui.importOpen; ctx.importError = null; ctx.rerender(); } }, icon(ICONS.upload), 'Import'),
-      h('button', { type: 'button', class: 'btn', onclick: () => exportFile('hunger-games.setup.json', serializeSetup(ctx.setup), 'application/json') }, icon(ICONS.download), 'Export'),
+      h('button', { type: 'button', class: 'btn', onclick: () => exportFile('the-reaping.setup.json', serializeSetup(ctx.setup), 'application/json') }, icon(ICONS.download), 'Export'),
       h('button', {
         type: 'button', class: 'btn', onclick: () => void copyCode(ctx),
         title: canEncodeAsCode(s) ? 'Copy a short code you can paste to a friend' : 'Setups with uploaded photos can only be shared as a file',
@@ -262,7 +262,7 @@ export function renderSetupScreen(ctx: AppCtx): HTMLElement {
 
   return h('main', { class: 'screen setup-screen' },
     h('header', { class: 'app-header' },
-      h('h1', null, 'Hunger Games ', h('span', null, 'Simulator')),
+      h('h1', null, 'The ', h('span', null, 'Reaping')),
       h('p', { class: 'muted' }, 'Name your tributes, give them faces, and send them into the arena.')),
     resume, storage,
     controls,

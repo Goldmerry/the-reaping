@@ -1,12 +1,12 @@
 {
-  "name": "hunger-games-simulator",
+  "name": "the-reaping",
   "private": true,
   "version": "0.1.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
-    "build:single": "tsc --noEmit && vite build --config vite.single.config.ts --mode single && node -e \"import('node:fs').then(f=>f.renameSync('dist-single/index.html','dist-single/hunger-games-simulator.html'))\"",
+    "build:single": "tsc --noEmit && vite build --config vite.single.config.ts --mode single && node -e \"import('node:fs').then(f=>f.renameSync('dist-single/index.html','dist-single/the-reaping.html'))\"",
     "preview": "vite preview",
     "test": "vitest run"
   },
