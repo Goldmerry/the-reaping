@@ -1,0 +1,106 @@
+import { test, expect } from 'vitest';
+import { serializeSetup, parseSetup } from '../src/io/setupFile';
+import { canEncodeAsCode, encodeSetupCode, decodeSetupCode } from '../src/io/textCode';
+import { makeRecording, serializeRecording, parseRecording } from '../src/io/recording';
+import { ImportError } from '../src/io/errors';
+import { safeFileName } from '../src/io/exportFile';
+import { defaultSetup, randomizeSetup, resizeSetup } from '../src/engine/setup';
+import { advance, newGame } from '../src/engine/game';
+import { createRng } from '../src/engine/rng';
+import type { Setup } from '../src/engine/types';
+import pkg from '../package.json';
+
+function sampleSetup(): Setup {
+  const s = randomizeSetup(resizeSetup(defaultSetup(), 3, 2), createRng(4));
+  s.tributes[0]![0]!.image = { kind: 'url', url: 'https://example.com/a.png' };
+  return s;
+}
+function finishedGame() {
+  const g = newGame(randomizeSetup(defaultSetup(), createRng(9)), 9);
+  while (!g.over) advance(g);
+  return g;
+}
+function expectImportError(fn: () => unknown, message: string) {
+  let err: unknown;
+  try { fn(); } catch (e) { err = e; }
+  expect(err).toBeInstanceOf(ImportError);
+  expect((err as Error).message).toBe(message);
+}
+
+test('setup file round-trips', () => {
+  const s = sampleSetup();
+  const text = serializeSetup(s);
+  const parsed = JSON.parse(text);
+  expect(parsed).toMatchObject({ type: 'hgs-setup', formatVersion: 1, appVersion: pkg.version });
+  expect(parseSetup(text)).toEqual(s);
+});
+
+test('rejects wrong type', () => {
+  const rec = serializeRecording(makeRecording(finishedGame()));
+  expectImportError(() => parseSetup(rec), "This file isn't a setup.");
+  expectImportError(() => parseRecording(serializeSetup(sampleSetup())), "This file isn't a recording.");
+});
+
+test('rejects newer formatVersion', () => {
+  const obj = JSON.parse(serializeSetup(sampleSetup()));
+  obj.formatVersion = 2;
+  expectImportError(() => parseSetup(JSON.stringify(obj)), 'This file was made with a newer version of the simulator.');
+});
+
+test('rejects corrupt JSON', () => {
+  expectImportError(() => parseSetup('{"type": "hgs-setup", '), "This file couldn't be read.");
+  expectImportError(() => parseRecording('not json'), "This file couldn't be read.");
+});
+
+test('rejects out-of-limit counts and malformed tributes', () => {
+  const obj = JSON.parse(serializeSetup(sampleSetup()));
+  obj.setup.districtCount = 99;
+  expect(() => parseSetup(JSON.stringify(obj))).toThrow(ImportError);
+  const obj2 = JSON.parse(serializeSetup(sampleSetup()));
+  obj2.setup.tributes[0][0].gender = 'robot';
+  expect(() => parseSetup(JSON.stringify(obj2))).toThrow(ImportError);
+  const obj3 = JSON.parse(serializeSetup(sampleSetup()));
+  obj3.setup.tributes[0][0].image = { kind: 'url', url: 'javascript:alert(1)' };
+  expect(() => parseSetup(JSON.stringify(obj3))).toThrow(ImportError);
+});
+
+test('text code round-trips', async () => {
+  const s = sampleSetup();
+  const code = await encodeSetupCode(s);
+  expect(code.startsWith('HGS1:')).toBe(true);
+  expect(code).toMatch(/^HGS1:[A-Za-z0-9_-]+$/);
+  expect(await decodeSetupCode(`  ${code}\n`)).toEqual(s);
+});
+
+test('canEncodeAsCode is false with data images', () => {
+  const s = sampleSetup();
+  expect(canEncodeAsCode(s)).toBe(true);
+  s.tributes[1]![1]!.image = { kind: 'data', dataUrl: 'data:image/jpeg;base64,AAAA' };
+  expect(canEncodeAsCode(s)).toBe(false);
+  return expect(encodeSetupCode(s)).rejects.toThrow();
+});
+
+test('rejects garbled code', async () => {
+  await expect(decodeSetupCode('HGS1:not-really-a-code')).rejects.toThrow("That setup code isn't valid.");
+  await expect(decodeSetupCode('hello')).rejects.toThrow("That setup code isn't valid.");
+  await expect(decodeSetupCode('hello')).rejects.toBeInstanceOf(ImportError);
+});
+
+test('recording round-trips and equals makeRecording', () => {
+  const g = finishedGame();
+  const r = makeRecording(g);
+  expect(r.type).toBe('hgs-recording');
+  expect(r.cast).toHaveLength(24);
+  expect(r.phases).toEqual(g.log);
+  expect(r.stats.victorId).toBe(g.victorId);
+  expect(parseRecording(serializeRecording(r))).toEqual(r);
+});
+
+test('makeRecording throws before the end', () => {
+  expect(() => makeRecording(newGame(defaultSetup(), 1))).toThrow();
+});
+
+test('safeFileName', () => {
+  expect(safeFileName('My Games! #1')).toBe('my-games-1');
+  expect(safeFileName('   ')).toBe('hunger-games');
+});
