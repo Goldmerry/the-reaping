@@ -1,0 +1,222 @@
+import type { EventTemplate, HazardId } from '../types';
+import { hasAnyItem, hasItem, hasWeapon } from '../conditions';
+import { ANY, ARENA, GROUP } from './common';
+
+const h = (...hazards: HazardId[]) => ({ modes: ARENA, hazards });
+const A_B_IN_U: EventTemplate['roles'] = [{ key: 'A', from: 'U' }, { key: 'B', from: 'U' }];
+const A_IN_U: EventTemplate['roles'] = [{ key: 'A', from: 'U' }];
+
+export const ARENA_EVENTS: EventTemplate[] = [
+  // --- Wildfire ---
+  {
+    id: 'arena.fire-escape', ...h('wildfire'), shape: 'unit', uSize: ANY, weight: 2,
+    effects: [{ kind: 'move', who: 'U' }],
+    text: '{U} {U#outruns|outrun} the flames and {U#reaches|reach} the safety of {zone}.',
+  },
+  {
+    id: 'arena.fire-burned', ...h('wildfire'), shape: 'unit', weight: 1,
+    effects: [{ kind: 'injure', who: 'A' }, { kind: 'move', who: 'U' }],
+    text: '{A} is caught by the edge of the fire and badly burned before reaching {zone}.',
+  },
+  {
+    id: 'arena.fire-death', ...h('wildfire'), shape: 'unit', weight: 0.8,
+    effects: [{ kind: 'kill', who: 'A', cause: 'burned in the wildfire' }],
+    text: '{A} is trapped between the flames and a cliff face, and cannot escape the fire.',
+  },
+  {
+    id: 'arena.fire-river', ...h('wildfire'), shape: 'unit', weight: 0.8,
+    effects: [{ kind: 'move', who: 'U', to: 'river' }],
+    text: '{A} dives into {zone} and waits out the fire underwater, surfacing only to breathe.',
+  },
+  {
+    id: 'arena.fire-drag', ...h('wildfire'), shape: 'unit', uSize: GROUP, roles: A_B_IN_U, weight: 1,
+    effects: [{ kind: 'move', who: 'U' }],
+    text: '{A} drags {B} through the smoke, and the group reaches {zone} together.',
+  },
+  {
+    id: 'arena.fire-left-behind', ...h('wildfire'), shape: 'unit', uSize: GROUP, roles: A_IN_U, weight: 0.5,
+    effects: [{ kind: 'kill', who: 'A', cause: 'burned in the wildfire' }, { kind: 'move', who: 'U' }],
+    text: 'The group runs from the fire toward {zone}, but {A} falls behind and is lost to the flames.',
+  },
+  // --- Flood (everyone starts in the hills) ---
+  {
+    id: 'arena.flood-climb', ...h('flood'), shape: 'unit', uSize: ANY, weight: 2,
+    effects: [],
+    text: '{U} {U#scrambles|scramble} higher into the hills, just ahead of the rising water.',
+  },
+  {
+    id: 'arena.flood-swept', ...h('flood'), shape: 'unit', weight: 0.8,
+    effects: [{ kind: 'kill', who: 'A', cause: 'drowned in the flood' }],
+    text: '{A} is knocked off {A.their} feet by the surging water and dragged under.',
+  },
+  {
+    id: 'arena.flood-loses-item', ...h('flood'), shape: 'unit', weight: 1, when: c => hasAnyItem(c.A),
+    effects: [{ kind: 'take', from: 'A', to: null, item: 'anyItem' }],
+    text: '{A} reaches high ground, but the water tears {A.their} {item} away.',
+  },
+  {
+    id: 'arena.flood-tree', ...h('flood'), shape: 'unit', weight: 1,
+    effects: [{ kind: 'injure', who: 'A' }],
+    text: '{A} clings to a tree as the flood batters {A.them}, and comes away bruised and half-drowned.',
+  },
+  {
+    id: 'arena.flood-rescue', ...h('flood'), shape: 'unit', uSize: GROUP, roles: A_B_IN_U, weight: 1,
+    effects: [],
+    text: '{A} hauls {B} out of the water just in time.',
+  },
+  {
+    id: 'arena.flood-group-loss', ...h('flood'), shape: 'unit', uSize: GROUP, roles: A_IN_U, weight: 0.5,
+    effects: [{ kind: 'kill', who: 'A', cause: 'drowned in the flood' }],
+    text: 'The group fights through the flood together, but the current tears {A} away from them.',
+  },
+  // --- Poison fog ---
+  {
+    id: 'arena.fog-flee', ...h('fog'), shape: 'unit', uSize: ANY, weight: 2,
+    effects: [{ kind: 'move', who: 'U' }],
+    text: '{U} {U#flees|flee} the fog and {U#finds|find} clean air in {zone}.',
+  },
+  {
+    id: 'arena.fog-blisters', ...h('fog'), shape: 'unit', weight: 1,
+    effects: [{ kind: 'injure', who: 'A' }, { kind: 'move', who: 'U' }],
+    text: 'The fog catches {A} before {A.they} can reach {zone}, leaving {A.their} skin blistered and raw.',
+  },
+  {
+    id: 'arena.fog-death', ...h('fog'), shape: 'unit', weight: 0.8,
+    effects: [{ kind: 'kill', who: 'A', cause: 'choked by poison fog' }],
+    text: '{A} stumbles blindly through the fog until {A.their} lungs give out.',
+  },
+  {
+    id: 'arena.fog-cloth', ...h('fog'), shape: 'unit', weight: 0.6,
+    effects: [],
+    text: '{A} soaks a strip of cloth and breathes through it, waiting out the fog with streaming eyes.',
+  },
+  {
+    id: 'arena.fog-carry', ...h('fog'), shape: 'unit', uSize: GROUP, roles: A_B_IN_U, weight: 1,
+    effects: [{ kind: 'injure', who: 'B' }, { kind: 'move', who: 'U' }],
+    text: '{B} collapses in the fog, and {A} carries {B.them} all the way to {zone}.',
+  },
+  // --- Mutations ---
+  {
+    id: 'arena.mutts-hide', ...h('mutts'), shape: 'unit', uSize: ANY, weight: 1.5,
+    effects: [],
+    text: '{U} {U#hides|hide} in silence while the beasts prowl past.',
+  },
+  {
+    id: 'arena.mutts-run', ...h('mutts'), shape: 'unit', uSize: ANY, weight: 1,
+    effects: [{ kind: 'move', who: 'U' }],
+    text: '{U} {U#runs|run} from the howling and {U#doesn\'t|don\'t} stop until reaching {zone}.',
+  },
+  {
+    id: 'arena.mutts-mauled', ...h('mutts'), shape: 'unit', weight: 1,
+    effects: [{ kind: 'injure', who: 'A' }],
+    text: '{A} is mauled by a mutt before scrambling up a tree out of reach.',
+  },
+  {
+    id: 'arena.mutts-killed', ...h('mutts'), shape: 'unit', weight: 0.8,
+    effects: [{ kind: 'kill', who: 'A', cause: 'killed by mutts' }],
+    text: '{A} is run down by a pack of mutts.',
+  },
+  {
+    id: 'arena.mutts-fight', ...h('mutts'), shape: 'unit', weight: 1, when: c => hasWeapon(c.A),
+    effects: [],
+    text: '{A} fights off a snarling mutt with {A.their} {A.weapon}.',
+  },
+  {
+    id: 'arena.mutts-group-bite', ...h('mutts'), shape: 'unit', uSize: GROUP, roles: A_IN_U, weight: 1,
+    effects: [{ kind: 'injure', who: 'A' }],
+    text: '{U} fight off the pack together, though {A} is badly bitten.',
+  },
+  {
+    id: 'arena.mutts-overrun', ...h('mutts'), shape: 'unit', uSize: GROUP, roles: A_IN_U, weight: 0.5,
+    effects: [{ kind: 'kill', who: 'A', cause: 'killed by mutts' }],
+    text: 'The mutts overrun the group\'s camp. {A} doesn\'t make it out.',
+  },
+  // --- Earthquake ---
+  {
+    id: 'arena.quake-brace', ...h('quake'), shape: 'unit', uSize: ANY, weight: 1.5,
+    effects: [],
+    text: '{U} {U#throws|throw} {U.themself} flat and {U#rides|ride} out the shaking.',
+  },
+  {
+    id: 'arena.quake-flee', ...h('quake'), shape: 'unit', uSize: ANY, weight: 1,
+    effects: [{ kind: 'move', who: 'U' }],
+    text: '{U} {U#flees|flee} the splitting ground for {zone}.',
+  },
+  {
+    id: 'arena.quake-crushed', ...h('quake'), shape: 'unit', weight: 0.6,
+    effects: [{ kind: 'kill', who: 'A', cause: 'crushed in the earthquake' }],
+    text: '{A} is crushed beneath a rockslide.',
+  },
+  {
+    id: 'arena.quake-chasm', ...h('quake'), shape: 'unit', weight: 0.3,
+    effects: [{ kind: 'kill', who: 'A', cause: 'fell into a chasm' }],
+    text: 'The ground opens beneath {A}, and in an instant {A.they} {A|is|are} gone.',
+  },
+  {
+    id: 'arena.quake-rib', ...h('quake'), shape: 'unit', weight: 1,
+    effects: [{ kind: 'injure', who: 'A' }],
+    text: '{A} is thrown against a boulder and cracks a rib.',
+  },
+  {
+    id: 'arena.quake-save', ...h('quake'), shape: 'unit', uSize: GROUP, roles: A_B_IN_U, weight: 1,
+    effects: [],
+    text: '{A} grabs {B} as the ground splits open and pulls {B.them} to safety.',
+  },
+  // --- Deep freeze ---
+  {
+    id: 'arena.freeze-burrow', ...h('freeze'), shape: 'unit', uSize: ANY, weight: 2,
+    effects: [],
+    text: '{U} {U#burrows|burrow} into a drift of leaves and {U#waits|wait} out the cold.',
+  },
+  {
+    id: 'arena.freeze-frostbite', ...h('freeze'), shape: 'unit', weight: 1,
+    effects: [{ kind: 'injure', who: 'A' }],
+    text: '{A} loses all feeling in {A.their} fingers to frostbite.',
+  },
+  {
+    id: 'arena.freeze-death', ...h('freeze'), shape: 'unit', weight: 0.8, when: c => !hasItem(c.A, 'sleepingBag'),
+    effects: [{ kind: 'kill', who: 'A', cause: 'froze to death' }],
+    text: '{A} curls up against the cold and never wakes up.',
+  },
+  {
+    id: 'arena.freeze-bag', ...h('freeze'), shape: 'unit', weight: 2, when: c => hasItem(c.A, 'sleepingBag'),
+    effects: [],
+    text: '{A}\'s sleeping bag keeps {A.them} alive through the freeze.',
+  },
+  {
+    id: 'arena.freeze-fire', ...h('freeze'), shape: 'unit', uSize: GROUP, weight: 1,
+    effects: [],
+    text: '{U} burn everything they can find to keep a fire alive until the freeze breaks.',
+  },
+  // --- The arena shrinks (everyone starts at the Cornucopia) ---
+  {
+    id: 'arena.shrink-driven', ...h('convergence'), shape: 'unit', uSize: ANY, weight: 1,
+    effects: [],
+    text: '{U} {U#is|are} driven back toward the Cornucopia by the closing walls.',
+  },
+  {
+    id: 'arena.shrink-scan', ...h('convergence'), shape: 'unit', uSize: ANY, weight: 1,
+    effects: [],
+    text: '{U} {U#reaches|reach} the Cornucopia and {U#scans|scan} the clearing for enemies.',
+  },
+  {
+    id: 'arena.shrink-hide', ...h('convergence'), shape: 'unit', weight: 0.6,
+    effects: [],
+    text: '{A} hides inside the mouth of the Cornucopia itself, barely breathing.',
+  },
+  {
+    id: 'arena.shrink-dig-in', ...h('convergence'), shape: 'unit', uSize: GROUP, weight: 0.8,
+    effects: [],
+    text: '{U} take up a defensive position behind the old supply crates.',
+  },
+  {
+    id: 'arena.shrink-clash', ...h('convergence'), shape: 'meet', uSize: ANY, vSize: ANY, roles: [{ key: 'A', from: 'U' }, { key: 'B', from: 'V' }], weight: 2,
+    effects: [{ kind: 'kill', who: 'B', by: 'A', cause: 'killed at the Cornucopia' }],
+    text: 'Forced together at the Cornucopia, {U} and {V} finally fight. {A} kills {B}.',
+  },
+  {
+    id: 'arena.shrink-faceoff', ...h('convergence'), shape: 'meet', uSize: ANY, vSize: ANY, weight: 0.6,
+    effects: [],
+    text: '{U} and {V} come face to face at the Cornucopia. Nobody blinks, and nobody moves.',
+  },
+];

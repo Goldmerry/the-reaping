@@ -6,6 +6,11 @@ import { ITEM_EVENTS } from './items';
 import { INJURY_EVENTS } from './injury';
 import { SPONSOR_EVENTS } from './sponsor';
 import { FEAST_EVENTS } from './feast';
+import { SOCIAL_EVENTS } from './social';
+import { COMBAT_EVENTS } from './combat';
+import { DEATH_EVENTS } from './deaths';
+import { FINAL_EVENTS } from './final';
+import { ARENA_EVENTS } from './arena';
 
 export const ALL_TEMPLATES: readonly EventTemplate[] = [
   ...OPENING_EVENTS,
@@ -15,4 +20,9 @@ export const ALL_TEMPLATES: readonly EventTemplate[] = [
   ...INJURY_EVENTS,
   ...SPONSOR_EVENTS,
   ...FEAST_EVENTS,
+  ...SOCIAL_EVENTS,
+  ...COMBAT_EVENTS,
+  ...DEATH_EVENTS,
+  ...FINAL_EVENTS,
+  ...ARENA_EVENTS,
 ];

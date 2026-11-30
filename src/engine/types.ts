@@ -94,7 +94,7 @@ export type Effect =
   | { kind: 'consume'; who: RoleKey; item: SupplyId }
   | { kind: 'eat'; who: Ref }
   | { kind: 'drink'; who: Ref }
-  | { kind: 'move'; who: UnitKey | 'UV'; to?: ZoneId }
+  | { kind: 'move'; who: Ref | 'UV'; to?: ZoneId }
   | { kind: 'ally'; a: UnitKey; b: UnitKey }
   | { kind: 'leave'; who: RoleKey; reason: AllianceEnd }
   | { kind: 'disband'; who: UnitKey; reason: AllianceEnd }

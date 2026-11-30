@@ -5,7 +5,37 @@ import type { EventTemplate, Gender, HazardId, PhaseMode, TimeOfDay } from '../s
 
 const MINIMUMS: Record<string, number> = {
   opening: 18, flavor: 25, survival: 18, items: 14, injury: 12, sponsor: 8, feast: 8,
+  social: 22, combat: 22, deaths: 12, final: 4, arena: 34,
 };
+
+test('total templates ≥ 150', () => {
+  expect(ALL_TEMPLATES.length).toBeGreaterThanOrEqual(150);
+});
+
+test('every random hazard has at least 5 templates and convergence at least 4 non-lethal', () => {
+  for (const h of ['wildfire', 'flood', 'fog', 'mutts', 'quake', 'freeze'] as HazardId[]) {
+    expect(ALL_TEMPLATES.filter(t => t.modes.includes('arena') && t.hazards?.includes(h)).length, h).toBeGreaterThanOrEqual(5);
+  }
+  expect(ALL_TEMPLATES.filter(t => t.modes.includes('arena') && t.hazards?.includes('convergence') &&
+    !t.effects.some(e => e.kind === 'kill')).length).toBeGreaterThanOrEqual(4);
+});
+
+test('final alliances of every size have a finalBreak template', () => {
+  for (let size = 2; size <= 6; size++) {
+    for (const time of TIMES) {
+      const ok = ALL_TEMPLATES.some(t => t.tags?.includes('finalBreak') && !t.when && t.modes.includes('normal') &&
+        (!t.times || t.times.includes(time)) && size >= (t.uSize?.[0] ?? 1) && size <= (t.uSize?.[1] ?? 1));
+      expect(ok, `final/${time}/${size}`).toBe(true);
+    }
+  }
+});
+
+test('alliance-forming templates guard the size cap', () => {
+  for (const t of ALL_TEMPLATES.filter(x => x.effects.some(e => e.kind === 'ally'))) {
+    expect(t.when, t.id).toBeTypeOf('function');
+    expect(t.tags, t.id).toContain('formsAlliance');
+  }
+});
 const TIMES: TimeOfDay[] = ['morning', 'afternoon', 'night'];
 const HAZARDS: HazardId[] = ['wildfire', 'flood', 'fog', 'mutts', 'quake', 'freeze', 'convergence'];
 
@@ -68,6 +98,7 @@ test('fallback coverage for every mode, time, hazard and unit size', () => {
       for (const mode of ['opening', 'normal', 'feast'] as PhaseMode[]) {
         expect(hasFallback(mode, time, size, null), `${mode}/${time}/${size}`).toBe(true);
       }
+      for (const h of HAZARDS) expect(hasFallback('arena', time, size, h), `arena/${h}/${time}/${size}`).toBe(true);
     }
   }
 });

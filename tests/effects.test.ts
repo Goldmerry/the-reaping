@@ -192,3 +192,10 @@ test('item vars include an article form', () => {
   const q = run(s, [{ kind: 'give', who: 'A', item: 'rope' }], solo('t0'));
   expect(q.vars.aItem).toBe('a coil of rope');
 });
+
+test('move a single role leaves the rest of the unit in place', () => {
+  const s = mkState(3);
+  allyAll(s, ['t0', 't1', 't2']);
+  run(s, [{ kind: 'leave', who: 'A', reason: 'split' }, { kind: 'move', who: 'A', to: 'caves' }], { U: ['t0', 't1', 't2'], V: [], roles: { A: 't1' } });
+  expect(s.tributes.map(t => t.zone)).toEqual(['cornucopia', 'caves', 'cornucopia']);
+});
