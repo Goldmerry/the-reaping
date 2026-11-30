@@ -43,7 +43,3 @@ Project layout:
 `npm run build:single` produces `dist-single/hunger-games-simulator.html`. It's one file with everything inside, so you can email it or put it on a USB stick. It opens in any desktop browser and works offline.
 
 Phones often won't run an HTML file opened from email or a files app, so send phone users the hosted link instead. Some browsers block storage for files opened from disk. The app still works in that case, but it shows a notice that autosave is off.
-
-## A note on the name
-
-"The Hunger Games" is a trademarked franchise. That's fine for a personal fan project. If you ever release this in an app store, give it an original name.
