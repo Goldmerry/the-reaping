@@ -38,22 +38,6 @@ Project layout:
 | `src/ui` | The screens (plain DOM, no framework) |
 | `docs/` | Design spec and implementation plan |
 
-## Publishing the hosted version (free, with GitHub Pages)
-
-The hosted version works on phones. It can be added to a home screen and keeps working offline after the first visit.
-
-1. Create a free account at [github.com](https://github.com) if you don't have one.
-2. Create a new **empty** repository, for example `hunger-games-simulator`.
-3. In this folder, connect it and push:
-   ```sh
-   git remote add origin https://github.com/<your-username>/hunger-games-simulator.git
-   git push -u origin main
-   ```
-4. On GitHub, open the repository's **Settings → Pages** and set **Source** to **GitHub Actions**.
-5. Every push to `main` now runs the tests and publishes the site to `https://<your-username>.github.io/hunger-games-simulator/`.
-
-Before pushing, check the email address on your commits (`git log`). It becomes public on GitHub. You can switch to GitHub's private no-reply address with `git config user.email "<id>+<username>@users.noreply.github.com"`.
-
 ## Sending the single file
 
 `npm run build:single` produces `dist-single/hunger-games-simulator.html`. It's one file with everything inside, so you can email it or put it on a USB stick. It opens in any desktop browser and works offline.
