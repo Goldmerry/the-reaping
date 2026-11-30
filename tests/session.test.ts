@@ -100,3 +100,11 @@ test('live session survives JSON round-trip and continues identically', () => {
   for (let i = 0; i < 10; i++) { a = proceed(a); b = proceed(b); }
   expect(JSON.parse(JSON.stringify(b))).toEqual(JSON.parse(JSON.stringify(a)));
 });
+
+test('a live session keeps its own copy of the setup', () => {
+  const su = setup();
+  const s = startLive(su, 3);
+  su.tributes[0]![0]!.name = 'Edited Later';
+  if (s.kind !== 'live') throw new Error();
+  expect(s.setup.tributes[0]![0]!.name).not.toBe('Edited Later');
+});

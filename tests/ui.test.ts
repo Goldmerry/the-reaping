@@ -215,3 +215,61 @@ test('shrinking then restoring the cast brings tributes back', async () => {
   change(root.querySelector('select[name="per"]')!, '2');
   expect(ctx.setup.tributes[11]![1]).toMatchObject({ name: 'Zed', image: { kind: 'url', url: 'https://example.com/z.png' } });
 });
+
+// ---------- Minor fixes ----------
+
+test('a pasted code without its prefix gets the code-specific message', async () => {
+  const { root, ctx } = await mount();
+  await handleImportText(ctx, 'lZJBT8MwDIbv');
+  expect(root.querySelector('.import-error')!.textContent).toBe("That setup code isn't valid.");
+});
+
+test('recording errors are not shown in the Import a setup panel', async () => {
+  const { root, ctx } = await mount();
+  await handleRecordingText(ctx, JSON.stringify({ type: 'hgs-setup', formatVersion: 1, setup: defaultSetup() }));
+  expect(root.querySelector('.import-panel')?.textContent ?? '').not.toContain("isn't a recording");
+  expect(root.querySelector('.recording-error')!.textContent).toContain("This file isn't a recording.");
+});
+
+test('the final Fallen screen is not called Nightfall when the Games end in daylight', async () => {
+  const { root, ctx } = await mount();
+  let g = newGame(defaultSetup(), 1);
+  for (let seed = 1; seed < 200; seed++) {
+    g = newGame(defaultSetup(), seed);
+    while (!g.over) advance(g);
+    if (g.log.at(-1)!.time !== 'night') break;
+  }
+  expect(g.log.at(-1)!.time).not.toBe('night');
+  ctx.setSession({ kind: 'replay', recording: makeRecording(g), cursor: 0 });
+  ctx.show('session');
+  click(root, 'button.skip');
+  const s = ctx.session!;
+  ctx.session = { ...s, cursor: s.cursor - 1 }; // the final Fallen screen sits just before the victor
+  ctx.rerender();
+  expect(root.querySelector('.fallen')).not.toBeNull();
+  expect(root.querySelector('.phase-title')!.textContent).not.toBe('Nightfall');
+});
+
+test('copy code reports an error when compression is unavailable', async () => {
+  const { root } = await mount();
+  const original = globalThis.CompressionStream;
+  // @ts-expect-error simulate an older browser
+  delete globalThis.CompressionStream;
+  try {
+    [...root.querySelectorAll('.toolbar button')].find(b => b.textContent!.includes('Copy code'))!.dispatchEvent(new Event('click'));
+    await new Promise(r => setTimeout(r, 20));
+    expect(root.querySelector('.toast.error')?.textContent).toMatch(/couldn't make a setup code/i);
+  } finally {
+    globalThis.CompressionStream = original;
+  }
+});
+
+test('placeholder avatars keep the same color from setup to the Games', async () => {
+  const { root } = await mount();
+  change(root.querySelectorAll('.tribute-card input.name')[3]!, 'Quinn Ash', 'input');
+  const setupSrc = root.querySelectorAll('.tribute-card img')[3]!.getAttribute('src');
+  click(root, 'button.start');
+  click(root, 'button.open-roster');
+  const roster = [...root.querySelectorAll('.roster-item')].find(r => r.textContent!.includes('Quinn Ash'))!;
+  expect(roster.querySelector('img')!.getAttribute('src')).toBe(setupSrc);
+});

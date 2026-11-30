@@ -6,12 +6,16 @@ import { createRng } from '../src/engine/rng';
 import { getStats } from '../src/engine/stats';
 import type { GameState } from '../src/engine/types';
 
+// ~3,000 Games in total across even and odd cast shapes (spec §10: "thousands of simulated Games").
 const CASTS: { label: string; districts: number; per: number; games: number }[] = [
-  { label: '2 tributes (1×2)', districts: 1, per: 2, games: 150 },
-  { label: '3 tributes (3×1)', districts: 3, per: 1, games: 150 },
-  { label: '8 tributes (4×2)', districts: 4, per: 2, games: 150 },
-  { label: '24 tributes (12×2)', districts: 12, per: 2, games: 200 },
-  { label: '48 tributes (12×4)', districts: 12, per: 4, games: 40 },
+  { label: '2 tributes (1×2)', districts: 1, per: 2, games: 500 },
+  { label: '3 tributes (3×1)', districts: 3, per: 1, games: 500 },
+  { label: '3 tributes (1×3)', districts: 1, per: 3, games: 300 },
+  { label: '8 tributes (4×2)', districts: 4, per: 2, games: 400 },
+  { label: '21 tributes (7×3)', districts: 7, per: 3, games: 300 },
+  { label: '24 tributes (12×2)', districts: 12, per: 2, games: 600 },
+  { label: '24 tributes (24×1)', districts: 24, per: 1, games: 200 },
+  { label: '48 tributes (12×4)', districts: 12, per: 4, games: 150 },
 ];
 
 const fired = new Map<string, number>();

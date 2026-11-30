@@ -34,7 +34,7 @@ function header(s: Session, screen: Screen, remaining: number): HTMLElement {
     ({ kicker, title, special } = phaseHeading(phases[screen.index]!));
   } else if (screen.kind === 'fallen') {
     kicker = `Day ${screen.day}`;
-    title = 'Nightfall';
+    title = phases.filter(p => p.day === screen.day).at(-1)?.time === 'night' ? 'Nightfall' : 'The Fallen';
   } else if (screen.kind === 'victor') {
     kicker = 'The Games are over';
     title = 'Victor';

@@ -19,7 +19,7 @@ const GENDERS: { value: Gender; label: string; title: string }[] = [
 ];
 
 // Transient UI state that survives re-renders but not reloads.
-const ui = { importOpen: false, shownCode: null as string | null, linkOpen: new Set<string>(), reserve: [] as TributeSetup[][] };
+const ui = { importOpen: false, shownCode: null as string | null, linkOpen: new Set<string>(), reserve: [] as TributeSetup[][], recordingError: null as string | null };
 
 /** Resizes the cast without losing anyone: trimmed tributes are kept in memory and come back if the cast grows again. */
 function resizeKeeping(ctx: AppCtx, districts: number, per: number): void {
@@ -35,7 +35,8 @@ const errorMessage = (e: unknown) => (e instanceof ImportError ? e.message : 'So
 /** Loads a setup from a file's text or a pasted setup code. Shows errors inline; never touches the setup on failure. */
 export async function handleImportText(ctx: AppCtx, text: string): Promise<void> {
   try {
-    const setup = text.trim().startsWith('HGS1:') ? await decodeSetupCode(text) : parseSetup(text);
+    // Files are JSON; anything else is treated as a pasted setup code.
+    const setup = text.trim().startsWith('{') ? parseSetup(text) : await decodeSetupCode(text);
     ctx.setup = setup;
     ui.reserve = [];
     ctx.importError = null;
@@ -61,12 +62,11 @@ export async function handleRecordingText(ctx: AppCtx, text: string): Promise<vo
   try {
     const recording = parseRecording(text);
     if (!okToReplace(ctx)) return;
-    ctx.importError = null;
+    ui.recordingError = null;
     ctx.setSession({ kind: 'replay', recording, cursor: 0 });
     ctx.show('session');
   } catch (e) {
-    ctx.importError = errorMessage(e);
-    ui.importOpen = true;
+    ui.recordingError = errorMessage(e);
     ctx.rerender();
   }
 }
@@ -83,7 +83,8 @@ function filePicker(accept: string, onFile: (f: File) => void): HTMLInputElement
 
 function tributeCard(ctx: AppCtx, d: number, slot: number, t: TributeSetup): HTMLElement {
   const key = `${d}-${slot}`;
-  const colorKey = `d${d}-${slot}`;
+  // Same key as the tribute's id once the Games start, so placeholder colors match.
+  const colorKey = `t${d * ctx.setup.perDistrict + slot}`;
   const pic = portrait(t.image, t.name, colorKey, { size: 'lg' });
 
   const nameInput = h('input', {
@@ -192,7 +193,13 @@ async function copyCode(ctx: AppCtx): Promise<void> {
     ctx.toast('Setups with uploaded photos can only be shared as a file. Use Export instead.', 'error');
     return;
   }
-  const code = await encodeSetupCode(ctx.setup);
+  let code: string;
+  try {
+    code = await encodeSetupCode(ctx.setup);
+  } catch {
+    ctx.toast("Couldn't make a setup code in this browser. Use Export instead.", 'error');
+    return;
+  }
   try {
     await navigator.clipboard.writeText(code);
     ctx.toast('Setup code copied.');
@@ -259,6 +266,9 @@ export function renderSetupScreen(ctx: AppCtx): HTMLElement {
       h('p', { class: 'muted' }, 'Name your tributes, give them faces, and send them into the arena.')),
     resume, storage,
     controls,
+    ui.recordingError && h('div', { class: 'banner error recording-error', role: 'alert' },
+      h('span', null, `Couldn't open that recording. ${ui.recordingError}`),
+      h('button', { type: 'button', class: 'icon-btn', title: 'Dismiss', onclick: () => { ui.recordingError = null; ctx.rerender(); } }, icon(ICONS.x))),
     ui.importOpen && importPanel(ctx),
     ui.shownCode && codePanel(ctx, ui.shownCode),
     districts,

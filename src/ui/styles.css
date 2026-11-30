@@ -260,3 +260,4 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .placement { grid-template-columns: 36px auto minmax(0, 1fr) auto; }
 .placement .who small { display: block; overflow-wrap: anywhere; }
 .alliances strong, .alliances small { overflow-wrap: anywhere; }
+.banner.error { background: var(--danger-soft); border-color: var(--danger); color: #f1a196; }

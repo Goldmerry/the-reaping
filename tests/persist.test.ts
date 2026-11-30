@@ -39,3 +39,9 @@ test('falls back to memory when indexedDB is missing', async () => {
     globalThis.indexedDB = original;
   }
 });
+
+test('falls back to memory when indexedDB never answers', async () => {
+  vi.spyOn(globalThis.indexedDB, 'open').mockImplementation(() => ({}) as IDBOpenDBRequest);
+  const store = await openStore(50);
+  expect(store.available).toBe(false);
+});

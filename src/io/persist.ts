@@ -39,11 +39,15 @@ function openDb(): Promise<IDBDatabase> {
   });
 }
 
-export async function openStore(): Promise<Store> {
+/** Opens browser storage, falling back to memory if it's unavailable or doesn't answer within `timeoutMs`. */
+export async function openStore(timeoutMs = 2000): Promise<Store> {
   let db: IDBDatabase;
   try {
     if (typeof indexedDB === 'undefined') return memoryStore();
-    db = await openDb();
+    db = await Promise.race([
+      openDb(),
+      new Promise<never>((_, reject) => setTimeout(() => reject(new Error('timeout')), timeoutMs)),
+    ]);
   } catch {
     return memoryStore();
   }

@@ -39,9 +39,10 @@ export function currentScreen(s: Session): Screen {
 
 /** Starts a new live session and resolves the opening phase. */
 export function startLive(setup: Setup, seed: number): Session {
-  const game = newGame(setup, seed);
+  const own = structuredClone(setup);
+  const game = newGame(own, seed);
   advance(game);
-  return { kind: 'live', setup, game, cursor: 0 };
+  return { kind: 'live', setup: own, game, cursor: 0 };
 }
 
 export function canProceed(s: Session): boolean {
