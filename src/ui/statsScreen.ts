@@ -31,7 +31,10 @@ export function renderStatsBody(stats: GameStats, cast: CastMap): HTMLElement {
         return h('li', { class: `placement${p.place === 1 ? ' first' : ''}` },
           h('span', { class: 'place', title: `${ordinal(p.place)} place` }, String(p.place)),
           face(cast, p.id, { dead: p.place !== 1, size: 'sm' }),
-          h('div', { class: 'who' }, h('strong', null, c?.name ?? '?'), h('small', null, detail)),
+          h('div', { class: 'who' },
+            h('strong', null, c?.name ?? '?'),
+            h('small', null, detail),
+            h('small', { class: 'survived' }, `Survived ${p.daysSurvived} ${p.daysSurvived === 1 ? 'day' : 'days'}`)),
           h('div', { class: 'kills' }, h('strong', null, String(p.kills)), p.kills === 1 ? 'kill' : 'kills'));
       })),
     h('h2', null, 'Alliances'),

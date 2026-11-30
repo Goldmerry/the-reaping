@@ -1,4 +1,4 @@
-import { test, expect } from 'vitest';
+import { test, expect, describe } from 'vitest';
 import { serializeSetup, parseSetup } from '../src/io/setupFile';
 import { canEncodeAsCode, encodeSetupCode, decodeSetupCode } from '../src/io/textCode';
 import { makeRecording, serializeRecording, parseRecording } from '../src/io/recording';
@@ -103,4 +103,26 @@ test('makeRecording throws before the end', () => {
 test('safeFileName', () => {
   expect(safeFileName('My Games! #1')).toBe('my-games-1');
   expect(safeFileName('   ')).toBe('hunger-games');
+});
+
+describe('damaged recordings are rejected at import', () => {
+  const base = () => JSON.parse(serializeRecording(makeRecording(finishedGame())));
+  const cases: [string, (r: any) => void][] = [
+    ['missing alliances', r => { delete r.stats.alliances; }],
+    ['non-string cause', r => { r.stats.placements[1].cause = 42; }],
+    ['bad placement time', r => { r.stats.placements[1].time = 'evening'; }],
+    ['non-object placements', r => { r.stats.placements = [1, 2]; }],
+    ['placement for unknown tribute', r => { r.stats.placements[1].id = 'nobody'; }],
+    ['missing phase time', r => { delete r.phases[0].time; }],
+    ['bad phase mode', r => { r.phases[0].mode = 'party'; }],
+    ['bad alliance reason', r => { if (r.stats.alliances.length) r.stats.alliances[0].ended = { day: 1, time: 'night', reason: 'nap' }; else r.stats.alliances = [{ id: 'a', members: 'x' }]; }],
+    ['formatVersion 0', r => { r.formatVersion = 0; }],
+  ];
+  for (const [name, mutate] of cases) {
+    test(name, () => {
+      const r = base();
+      mutate(r);
+      expect(() => parseRecording(JSON.stringify(r))).toThrow(ImportError);
+    });
+  }
 });

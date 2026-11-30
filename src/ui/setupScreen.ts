@@ -19,7 +19,15 @@ const GENDERS: { value: Gender; label: string; title: string }[] = [
 ];
 
 // Transient UI state that survives re-renders but not reloads.
-const ui = { importOpen: false, shownCode: null as string | null, linkOpen: new Set<string>() };
+const ui = { importOpen: false, shownCode: null as string | null, linkOpen: new Set<string>(), reserve: [] as TributeSetup[][] };
+
+/** Resizes the cast without losing anyone: trimmed tributes are kept in memory and come back if the cast grows again. */
+function resizeKeeping(ctx: AppCtx, districts: number, per: number): void {
+  ctx.setup.tributes.forEach((row, d) => row.forEach((t, slot) => { (ui.reserve[d] ??= [])[slot] = t; }));
+  ctx.setup = resizeSetup({ ...ctx.setup, tributes: ui.reserve }, districts, per);
+  ctx.saveSetup();
+  ctx.rerender();
+}
 
 const range = (lo: number, hi: number) => Array.from({ length: hi - lo + 1 }, (_, i) => lo + i);
 const errorMessage = (e: unknown) => (e instanceof ImportError ? e.message : 'Something went wrong reading that.');
@@ -29,6 +37,7 @@ export async function handleImportText(ctx: AppCtx, text: string): Promise<void>
   try {
     const setup = text.trim().startsWith('HGS1:') ? await decodeSetupCode(text) : parseSetup(text);
     ctx.setup = setup;
+    ui.reserve = [];
     ctx.importError = null;
     ui.importOpen = false;
     ctx.saveSetup();
@@ -41,9 +50,17 @@ export async function handleImportText(ctx: AppCtx, text: string): Promise<void>
   }
 }
 
-async function handleRecordingFile(ctx: AppCtx, file: File): Promise<void> {
+/** There is one session slot: replacing a resumable Games needs the user's OK. */
+function okToReplace(ctx: AppCtx): boolean {
+  if (!ctx.resumable) return true;
+  const what = ctx.resumable.kind === 'replay' ? 'the recording you were watching' : 'your Games in progress';
+  return window.confirm(`This will end ${what}. Continue?`);
+}
+
+export async function handleRecordingText(ctx: AppCtx, text: string): Promise<void> {
   try {
-    const recording = parseRecording(await file.text());
+    const recording = parseRecording(text);
+    if (!okToReplace(ctx)) return;
     ctx.importError = null;
     ctx.setSession({ kind: 'replay', recording, cursor: 0 });
     ctx.show('session');
@@ -188,7 +205,7 @@ async function copyCode(ctx: AppCtx): Promise<void> {
 export function renderSetupScreen(ctx: AppCtx): HTMLElement {
   const s = ctx.setup;
   const problems = validateSetup(s);
-  const recordingInput = filePicker('.json,application/json', f => handleRecordingFile(ctx, f));
+  const recordingInput = filePicker('.json,application/json', async f => handleRecordingText(ctx, await f.text()));
 
   const select = (name: string, label: string, value: number, lo: number, hi: number, onChange: (v: number) => void) => {
     const el = h('select', { name, 'aria-label': label }, range(lo, hi).map(n => h('option', { value: String(n), selected: n === value }, String(n))));
@@ -209,8 +226,8 @@ export function renderSetupScreen(ctx: AppCtx): HTMLElement {
 
   const controls = h('section', { class: 'panel controls' },
     h('div', { class: 'counts' },
-      select('districts', 'Districts', s.districtCount, LIMITS.minDistricts, LIMITS.maxDistricts, v => { ctx.setup = resizeSetup(s, v, s.perDistrict); ctx.saveSetup(); ctx.rerender(); }),
-      select('per', 'Tributes per District', s.perDistrict, LIMITS.minPer, LIMITS.maxPer, v => { ctx.setup = resizeSetup(s, s.districtCount, v); ctx.saveSetup(); ctx.rerender(); }),
+      select('districts', 'Districts', s.districtCount, LIMITS.minDistricts, LIMITS.maxDistricts, v => resizeKeeping(ctx, v, s.perDistrict)),
+      select('per', 'Tributes per District', s.perDistrict, LIMITS.minPer, LIMITS.maxPer, v => resizeKeeping(ctx, s.districtCount, v)),
       h('p', { class: 'total muted' }, `${s.districtCount * s.perDistrict} tributes`)),
     h('div', { class: 'toolbar' },
       h('button', { type: 'button', class: 'btn randomize-all', onclick: () => { ctx.setup = randomizeSetup(s, createRng(randomSeed())); ctx.saveSetup(); ctx.rerender(); } }, icon(ICONS.dice), 'Randomize all'),
@@ -233,7 +250,7 @@ export function renderSetupScreen(ctx: AppCtx): HTMLElement {
     problems.length > 0 && h('ul', { class: 'problems' }, problems.map(p => h('li', null, p))),
     h('button', {
       type: 'button', class: 'btn primary start', disabled: problems.length > 0,
-      onclick: () => { ctx.setSession(startLive(ctx.setup, randomSeed())); ctx.show('session'); },
+      onclick: () => { if (!okToReplace(ctx)) return; ctx.setSession(startLive(ctx.setup, randomSeed())); ctx.show('session'); },
     }, icon(ICONS.play), 'Begin the Games'));
 
   return h('main', { class: 'screen setup-screen' },

@@ -199,3 +199,16 @@ test('move a single role leaves the rest of the unit in place', () => {
   run(s, [{ kind: 'leave', who: 'A', reason: 'split' }, { kind: 'move', who: 'A', to: 'caves' }], { U: ['t0', 't1', 't2'], V: [], roles: { A: 't1' } });
   expect(s.tributes.map(t => t.zone)).toEqual(['cornucopia', 'caves', 'cornucopia']);
 });
+
+test('mourning needs an ally who actually died, not just any grudge', async () => {
+  const { ALL_TEMPLATES } = await import('../src/engine/events');
+  const { makeCtx } = await import('../src/engine/select');
+  const mourn = ALL_TEMPLATES.find(t => t.id === 'social.mourn')!;
+  const s = mkState(4);
+  const env = { mode: 'normal' as const, time: 'morning' as const, hazard: null, alive: 4, finalAlliance: false, encounterBoost: 0 };
+  trib(s, 't0').grudges.push('t1'); // e.g. from a theft or quarrel
+  expect(mourn.when!(makeCtx(s, env, { U: ['t0'], V: [], roles: { A: 't0' } }))).toBe(false);
+  allyAll(s, ['t0', 't2']);
+  run(s, [{ kind: 'kill', who: 'B', by: 'A', cause: 'x' }], solo('t3', 't2'));
+  expect(mourn.when!(makeCtx(s, env, { U: ['t0'], V: [], roles: { A: 't0' } }))).toBe(true);
+});

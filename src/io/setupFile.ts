@@ -19,7 +19,7 @@ export function readEnvelope(text: string, type: string, wrongType: string): Rec
   }
   if (!isObj(data)) throw new ImportError(MESSAGES.unreadable);
   if (data.type !== type) throw new ImportError(wrongType);
-  if (typeof data.formatVersion !== 'number') throw new ImportError(MESSAGES.unreadable);
+  if (typeof data.formatVersion !== 'number' || data.formatVersion < 1) throw new ImportError(MESSAGES.unreadable);
   if (data.formatVersion > FORMAT_VERSION) throw new ImportError(MESSAGES.newer);
   return data;
 }

@@ -1,5 +1,5 @@
 import type { EventTemplate } from '../types';
-import { anyIn, canAlly, endgameFactor, hasAnyItem, hasWeapon, sameDistrict } from '../conditions';
+import { anyIn, canAlly, endgameFactor, hasAnyItem, hasWeapon, lostAlly, sameDistrict } from '../conditions';
 import { DAY, GROUP, NIGHT, NORMAL } from './common';
 
 const AB_IN_U: EventTemplate['roles'] = [{ key: 'A', from: 'U' }, { key: 'B', from: 'U' }];
@@ -130,7 +130,7 @@ export const SOCIAL_EVENTS: EventTemplate[] = [
   // --- Grief ---
   {
     id: 'social.mourn', modes: NORMAL, shape: 'unit', uSize: [1, 6], weight: 0.6,
-    when: c => anyIn(c.U, t => t.grudges.length > 0),
+    when: c => anyIn(c.U, t => lostAlly(c, t)),
     effects: [],
     text: '{U} {U#takes|take} a quiet moment to mourn the allies {U.they} {U|has|have} lost.',
   },

@@ -2,7 +2,7 @@
 import { test, expect } from 'vitest';
 import { portrait, placeholderAvatar } from '../src/ui/portrait';
 import { mountApp } from '../src/ui/app';
-import { handleImportText } from '../src/ui/setupScreen';
+import { handleImportText, handleRecordingText } from '../src/ui/setupScreen';
 import { openStore } from '../src/io/persist';
 import { makeRecording, serializeRecording } from '../src/io/recording';
 import { advance, newGame } from '../src/engine/game';
@@ -149,4 +149,69 @@ test('leaving a live game keeps it resumable', async () => {
   expect(root.querySelector('.setup-screen')).not.toBeNull();
   expect(root.textContent).toContain('You have Games in progress.');
   expect(ctx.resumable).not.toBeNull();
+});
+
+test('starting new Games asks before replacing Games in progress', async () => {
+  const { root, ctx } = await startGame();
+  click(root, 'button.proceed');
+  click(root, 'button.to-setup');
+  const saved = ctx.resumable;
+  const original = window.confirm;
+  try {
+    window.confirm = () => false;
+    click(root, 'button.start');
+    expect(root.querySelector('.setup-screen')).not.toBeNull();
+    expect(ctx.resumable).toBe(saved);
+    window.confirm = () => true;
+    click(root, 'button.start');
+    expect(root.querySelector('.phase-title')!.textContent).toBe('The Cornucopia');
+  } finally {
+    window.confirm = original;
+  }
+});
+
+test('watching a recording asks before replacing Games in progress', async () => {
+  const { root, ctx } = await startGame();
+  click(root, 'button.to-setup');
+  const saved = ctx.resumable;
+  const g = newGame(defaultSetup(), 31);
+  while (!g.over) advance(g);
+  const original = window.confirm;
+  try {
+    window.confirm = () => false;
+    await handleRecordingText(ctx, serializeRecording(makeRecording(g)));
+    expect(ctx.resumable).toBe(saved);
+    expect(root.querySelector('.setup-screen')).not.toBeNull();
+  } finally {
+    window.confirm = original;
+  }
+});
+
+test('stats rows show days survived', async () => {
+  const { root, ctx } = await mount();
+  const g = newGame(defaultSetup(), 41);
+  while (!g.over) advance(g);
+  ctx.setSession({ kind: 'replay', recording: makeRecording(g), cursor: 0 });
+  ctx.show('session');
+  click(root, 'button.skip');
+  click(root, 'button.view-stats');
+  const rows = [...root.querySelectorAll('.placement')];
+  const stats = makeRecording(g).stats;
+  rows.forEach((row, i) => {
+    const d = stats.placements[i]!.daysSurvived;
+    expect(row.textContent).toContain(`Survived ${d} ${d === 1 ? 'day' : 'days'}`);
+  });
+});
+
+test('shrinking then restoring the cast brings tributes back', async () => {
+  const { root, ctx } = await mount();
+  const last = [...root.querySelectorAll('.tribute-card input.name')].at(-1)!;
+  change(last, 'Zed', 'input');
+  ctx.setup.tributes[11]![1]!.image = { kind: 'url', url: 'https://example.com/z.png' };
+  change(root.querySelector('select[name="districts"]')!, '1');
+  change(root.querySelector('select[name="per"]')!, '1');
+  expect(cards(root)).toHaveLength(1);
+  change(root.querySelector('select[name="districts"]')!, '12');
+  change(root.querySelector('select[name="per"]')!, '2');
+  expect(ctx.setup.tributes[11]![1]).toMatchObject({ name: 'Zed', image: { kind: 'url', url: 'https://example.com/z.png' } });
 });

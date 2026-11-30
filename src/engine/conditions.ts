@@ -21,3 +21,7 @@ export const inZone = (c: Ctx, zone: Tribute['zone']) => c.U[0]?.zone === zone;
 /** Whether merging U and V stays within the alliance cap and doesn't join two existing alliances. */
 export const canAlly = (c: Ctx) =>
   c.U.length + c.V.length <= 6 && !(c.U.some(t => t.allianceId) && c.V.some(t => t.allianceId));
+/** True if someone who was ever in an alliance with `t` has died. */
+export const lostAlly = (c: Ctx, t: Tribute) =>
+  c.state.alliances.some(a => a.everMembers.includes(t.id) &&
+    a.everMembers.some(id => id !== t.id && c.state.tributes.find(x => x.id === id)?.alive === false));

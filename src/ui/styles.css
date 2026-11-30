@@ -251,3 +251,12 @@ button, input, select, textarea { font: inherit; color: inherit; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 .fallen-card .portrait.dead img { filter: grayscale(1) brightness(.85); }
+
+/* Layout hardening: big group events and long names never squeeze or overflow. */
+.event { grid-template-columns: auto minmax(0, 1fr); }
+.event.crowd { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.event.crowd .faces { flex-wrap: wrap; gap: 6px; }
+.event.crowd .faces .portrait + .portrait { margin-left: 0; }
+.placement { grid-template-columns: 36px auto minmax(0, 1fr) auto; }
+.placement .who small { display: block; overflow-wrap: anywhere; }
+.alliances strong, .alliances small { overflow-wrap: anywhere; }

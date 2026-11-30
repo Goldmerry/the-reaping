@@ -37,7 +37,44 @@ export function serializeRecording(r: Recording): string {
 }
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
-const isStrArr = (v: unknown) => Array.isArray(v) && v.every(x => typeof x === 'string');
+const isStrArr = (v: unknown): v is string[] => Array.isArray(v) && v.every(x => typeof x === 'string');
+const isNum = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
+const TIMES = ['morning', 'afternoon', 'night'];
+const MODES = ['opening', 'normal', 'arena', 'feast'];
+const ENDS = ['split', 'quarrel', 'betrayal', 'death', 'final'];
+const fail = (): never => { throw new Error('invalid'); };
+
+function checkPhase(p: unknown, ids: Set<string>): void {
+  if (!isObj(p) || !isNum(p.day) || !TIMES.includes(p.time as string) || !MODES.includes(p.mode as string) ||
+    typeof p.title !== 'string' || !(p.intro === null || typeof p.intro === 'string') ||
+    !Array.isArray(p.events) || !isStrArr(p.deaths)) fail();
+  const phase = p as Record<string, unknown>;
+  for (const id of phase.deaths as string[]) if (!ids.has(id)) fail();
+  for (const e of phase.events as unknown[]) {
+    if (!isObj(e) || typeof e.text !== 'string' || !isStrArr(e.participants) || !isStrArr(e.deaths)) fail();
+    const ev = e as Record<string, unknown>;
+    for (const id of [...(ev.participants as string[]), ...(ev.deaths as string[])]) if (!ids.has(id)) fail();
+  }
+}
+
+function checkStats(stats: unknown, ids: Set<string>): void {
+  if (!isObj(stats) || typeof stats.victorId !== 'string' || !ids.has(stats.victorId) || !isNum(stats.days) ||
+    !Array.isArray(stats.placements) || !Array.isArray(stats.alliances)) fail();
+  const st = stats as Record<string, unknown>;
+  for (const p of st.placements as unknown[]) {
+    if (!isObj(p) || typeof p.id !== 'string' || !ids.has(p.id) || !isNum(p.place) || !isNum(p.kills) || !isNum(p.daysSurvived) ||
+      !(p.cause === null || typeof p.cause === 'string') ||
+      !(p.killerId === null || (typeof p.killerId === 'string' && ids.has(p.killerId))) ||
+      !(p.day === null || isNum(p.day)) || !(p.time === null || TIMES.includes(p.time as string))) fail();
+  }
+  for (const a of st.alliances as unknown[]) {
+    if (!isObj(a) || !isStrArr(a.members) || !isNum(a.formedDay) || !TIMES.includes(a.formedTime as string)) fail();
+    const al = a as Record<string, unknown>;
+    for (const id of al.members as string[]) if (!ids.has(id)) fail();
+    const end = al.ended;
+    if (end !== null && (!isObj(end) || !isNum(end.day) || !TIMES.includes(end.time as string) || !ENDS.includes(end.reason as string))) fail();
+  }
+}
 
 export function parseRecording(text: string): Recording {
   const data = readEnvelope(text, 'hgs-recording', MESSAGES.notRecording);
@@ -51,14 +88,8 @@ export function parseRecording(text: string): Recording {
       ids.add(c.id);
       return { id: c.id, name: c.name, gender: c.gender as Gender, district: c.district, image: parseImage(c.image) };
     });
-    for (const p of phases) {
-      if (!isObj(p) || typeof p.day !== 'number' || typeof p.title !== 'string' || !Array.isArray(p.events) || !isStrArr(p.deaths)) throw new Error();
-      for (const e of p.events) {
-        if (!isObj(e) || typeof e.text !== 'string' || !isStrArr(e.participants) || !isStrArr(e.deaths)) throw new Error();
-        for (const id of e.participants as string[]) if (!ids.has(id)) throw new Error();
-      }
-    }
-    if (typeof stats.victorId !== 'string' || !ids.has(stats.victorId) || !Array.isArray(stats.placements)) throw new Error();
+    for (const p of phases) checkPhase(p, ids);
+    checkStats(stats, ids);
     return {
       type: 'hgs-recording',
       formatVersion: 1,
