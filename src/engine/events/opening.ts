@@ -58,32 +58,32 @@ export const OPENING_EVENTS: EventTemplate[] = [
   },
   // --- Violence ---
   {
-    id: 'opening.kill-blade', modes: OPENING, shape: 'meet', weight: 1,
+    id: 'opening.kill-blade', modes: OPENING, shape: 'meet', weight: 1.7,
     effects: [{ kind: 'give', who: 'A', item: 'randomWeapon' }, { kind: 'kill', who: 'B', by: 'A', cause: 'cut down at the Cornucopia' }],
     text: '{A} grabs {aItem} and cuts down {B} before {B.they} can reach the supplies.',
   },
   {
-    id: 'opening.kill-throw', modes: OPENING, shape: 'meet', weight: 0.8,
+    id: 'opening.kill-throw', modes: OPENING, shape: 'meet', weight: 1.3,
     effects: [{ kind: 'give', who: 'A', item: 'spear' }, { kind: 'kill', who: 'B', by: 'A', cause: 'struck by a thrown spear' }],
     text: '{A} hurls {aItem} across the clearing. It finds {B}, who falls and does not get up.',
   },
   {
-    id: 'opening.kill-backpack', modes: OPENING, shape: 'meet', weight: 0.8,
+    id: 'opening.kill-backpack', modes: OPENING, shape: 'meet', weight: 1.3,
     effects: [{ kind: 'give', who: 'A', item: 'randomSupply' }, { kind: 'kill', who: 'B', by: 'A', cause: 'killed fighting over a backpack' }],
     text: '{A} and {B} wrestle over the same backpack. {A} comes away with it; {B} never gets up.',
   },
   {
-    id: 'opening.kill-chase', modes: OPENING, shape: 'meet', weight: 0.8,
+    id: 'opening.kill-chase', modes: OPENING, shape: 'meet', weight: 1.3,
     effects: [{ kind: 'give', who: 'A', item: 'knife' }, { kind: 'kill', who: 'B', by: 'A', cause: 'chased down at the edge of the clearing' }, { kind: 'move', who: 'U' }],
     text: '{A} snatches {aItem}, chases {B} to the edge of the clearing and kills {B.them}, then disappears into {zone}.',
   },
   {
-    id: 'opening.kill-trample', modes: OPENING, shape: 'meet', weight: 0.5,
+    id: 'opening.kill-trample', modes: OPENING, shape: 'meet', weight: 0.8,
     effects: [{ kind: 'kill', who: 'B', by: 'A', cause: 'shoved into the fighting' }],
     text: '{A} shoves {B} out of the way in the scramble, straight into the path of a swinging blade. {B} dies in the crush.',
   },
   {
-    id: 'opening.kill-axe', modes: OPENING, shape: 'meet', weight: 0.6,
+    id: 'opening.kill-axe', modes: OPENING, shape: 'meet', weight: 1,
     effects: [{ kind: 'give', who: 'A', item: 'axe' }, { kind: 'kill', who: 'B', by: 'A', cause: 'killed with an axe' }],
     text: '{A} wrenches {aItem} free of the pile and swings it at {B}. {B} is dead before {B.they} {B|hits|hit} the ground.',
   },

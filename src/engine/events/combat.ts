@@ -7,12 +7,12 @@ const A_IN_U_B_IN_V: EventTemplate['roles'] = [{ key: 'A', from: 'U' }, { key: '
 export const COMBAT_EVENTS: EventTemplate[] = [
   // --- Solo vs solo kills ---
   {
-    id: 'combat.ambush-armed', modes: NORMAL, shape: 'meet', weight: 0.7, when: c => hasWeapon(c.A),
+    id: 'combat.ambush-armed', modes: NORMAL, shape: 'meet', weight: 1, when: c => hasWeapon(c.A),
     effects: [{ kind: 'kill', who: 'B', by: 'A', cause: 'ambushed' }],
     text: '{A} ambushes {B} with {A.their} {A.weapon}. It is over in seconds.',
   },
   {
-    id: 'combat.struggle', modes: NORMAL, shape: 'meet', weight: 0.35,
+    id: 'combat.struggle', modes: NORMAL, shape: 'meet', weight: 0.5,
     effects: [{ kind: 'kill', who: 'B', by: 'A', cause: 'killed in a struggle' }],
     text: '{A} jumps {B} from behind a boulder. {B} fights back hard, but does not survive the struggle.',
   },
@@ -102,7 +102,7 @@ export const COMBAT_EVENTS: EventTemplate[] = [
   },
   // --- Groups ---
   {
-    id: 'combat.group-corner', modes: NORMAL, shape: 'meet', uSize: GROUP, roles: A_IN_U_B_IN_V, weight: 0.7,
+    id: 'combat.group-corner', modes: NORMAL, shape: 'meet', uSize: GROUP, roles: A_IN_U_B_IN_V, weight: 1,
     effects: [{ kind: 'kill', who: 'B', by: 'A', cause: 'hunted down by an alliance' }],
     text: '{U} corner {B}. {A} delivers the killing blow.',
   },

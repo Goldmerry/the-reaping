@@ -46,7 +46,7 @@ export const FLAVOR_EVENTS: EventTemplate[] = [
     text: '{U} {U#stares|stare} up at the cold stars, wondering how many nights are left.',
   },
   {
-    id: 'flavor.sleep-fitful', modes: NORMAL, times: NIGHT, shape: 'unit', uSize: ANY, weight: 1.2,
+    id: 'flavor.sleep-fitful', modes: NORMAL, times: NIGHT, shape: 'unit', uSize: ANY, weight: 0.6,
     effects: [],
     text: '{U} {U#sleeps|sleep} fitfully, waking at every snapped twig.',
   },

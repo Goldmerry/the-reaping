@@ -20,7 +20,7 @@ export const DEATH_EVENTS: EventTemplate[] = [
     text: '{A} is too weak from hunger to go on, and slips away quietly.',
   },
   {
-    id: 'deaths.dehydration', modes: NORMAL, shape: 'unit', weight: 3, when: c => isParched(c.A),
+    id: 'deaths.dehydration', modes: NORMAL, shape: 'unit', weight: 1.5, when: c => isParched(c.A),
     effects: [{ kind: 'kill', who: 'A', cause: 'died of thirst' }],
     text: '{A} collapses from thirst and never wakes up.',
   },
@@ -43,7 +43,7 @@ export const DEATH_EVENTS: EventTemplate[] = [
     text: 'There is nothing left to eat. {A} is the first of the group to starve.',
   },
   {
-    id: 'deaths.group-thirst', modes: NORMAL, shape: 'unit', uSize: GROUP, roles: [{ key: 'A', from: 'U' }], weight: 3,
+    id: 'deaths.group-thirst', modes: NORMAL, shape: 'unit', uSize: GROUP, roles: [{ key: 'A', from: 'U' }], weight: 1.5,
     when: c => isParched(c.A),
     effects: [{ kind: 'kill', who: 'A', cause: 'died of thirst' }],
     text: 'The group searches desperately for water, but {A} doesn\'t last long enough to drink.',

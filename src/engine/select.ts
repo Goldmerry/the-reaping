@@ -95,7 +95,7 @@ function modifiedWeight(t: EventTemplate, c: Ctx, env: PhaseEnv, state: GameStat
   let w = typeof t.weight === 'function' ? t.weight(c) : t.weight;
   if (w <= 0) return 0;
   if (t.effects.some(e => e.kind === 'kill')) {
-    w *= 1 + 0.1 * (state.day - 1) + 0.25 * state.phasesSinceDeath;
+    w *= 1 + 0.25 * (state.day - 1) + 0.25 * state.phasesSinceDeath;
     if (state.day >= 30) w *= 5;
   }
   if (t.shape === 'meet') w *= 1 + env.encounterBoost;

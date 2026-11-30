@@ -55,7 +55,7 @@ export const SOCIAL_EVENTS: EventTemplate[] = [
   {
     id: 'social.back-away', modes: NORMAL, shape: 'meet', uSize: [1, 6], vSize: [1, 6], weight: 0.7,
     effects: [{ kind: 'move', who: 'V' }],
-    text: '{U} and {V} spot each other across a clearing. Nobody wants a fight today; {V} {V#backs|back} off toward {zone}.',
+    text: '{U} {U#spots|spot} {V} across a clearing. Nobody wants a fight today, and {V} {V#backs|back} off toward {zone}.',
   },
   {
     id: 'social.mercy', modes: NORMAL, shape: 'meet', weight: 0.4, when: c => hasWeapon(c.A),

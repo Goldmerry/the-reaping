@@ -5,7 +5,7 @@ import { AFTERNOON, ANY, DAY, GROUP, NIGHT, NORMAL } from './common';
 const hungryBoost = (base: number) => (c: Parameters<NonNullable<EventTemplate['when']>>[0]) =>
   base * (anyIn(c.U, t => isHungry(t)) ? 3 : 1);
 const thirstyBoost = (base: number) => (c: Parameters<NonNullable<EventTemplate['when']>>[0]) =>
-  base * (anyIn(c.U, t => isThirsty(t)) ? 3 : 1);
+  base * (anyIn(c.U, t => isThirsty(t)) ? 5 : 1);
 
 export const SURVIVAL_EVENTS: EventTemplate[] = [
   {
@@ -22,7 +22,7 @@ export const SURVIVAL_EVENTS: EventTemplate[] = [
   {
     id: 'survival.spring', modes: NORMAL, shape: 'unit', uSize: ANY, weight: thirstyBoost(0.8),
     effects: [{ kind: 'drink', who: 'U' }],
-    text: '{U} {U#finds|find} a clear spring and {U#drinks|drink} until {U.their} stomach aches.',
+    text: '{U} {U#finds|find} a clear spring and {U#drinks|drink} {U.their} fill.',
   },
   {
     id: 'survival.rainwater', modes: NORMAL, shape: 'unit', uSize: ANY, weight: thirstyBoost(0.4),
