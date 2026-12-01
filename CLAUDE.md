@@ -11,3 +11,6 @@
 - `npm test`: full test suite (includes a ~3,000-game soak test, ~15s)
 - `npm run build`: hosted PWA → `dist/` (GitHub Pages deploys this from `main` via `.github/workflows/deploy.yml`)
 - `npm run build:single`: single self-contained HTML → `dist-single/the-reaping.html`
+
+## Releases
+- To publish an end-user release: `npm version X.Y.Z --no-git-tag-version`, add `docs/release-notes/vX.Y.Z.md`, commit and push `main`, then `git tag vX.Y.Z && git push origin vX.Y.Z`. `.github/workflows/release.yml` tests, builds and publishes the GitHub release with `the-reaping.html` and `the-reaping-web.zip` attached. The tag must match package.json.
