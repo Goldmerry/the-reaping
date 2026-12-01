@@ -8,9 +8,31 @@ export type Screen =
   | { kind: 'victor' }
   | { kind: 'stats' };
 
+/** `step`: reveal step within the current phase screen (missing = 0; always 0 on other screens). */
 export type Session =
-  | { kind: 'live'; setup: Setup; game: GameState; cursor: number }
-  | { kind: 'replay'; recording: Recording; cursor: number };
+  | { kind: 'live'; setup: Setup; game: GameState; cursor: number; step?: number }
+  | { kind: 'replay'; recording: Recording; cursor: number; step?: number };
+
+/** Reveal steps in a phase: one per unit section, one per action in an encounter (at least 1). */
+export function stepsIn(rec: PhaseRecord): number {
+  const n = rec.sections.reduce((sum, sec) => sum + (sec.kind === 'encounter' ? sec.actions.length : 1), 0);
+  return Math.max(1, n);
+}
+
+/** What's visible at `step`: how many sections, and how many actions of the last one. */
+export function revealed(rec: PhaseRecord, step: number): { sections: number; actionsInLast: number } {
+  let remaining = step + 1;
+  for (let i = 0; i < rec.sections.length; i++) {
+    const sec = rec.sections[i]!;
+    const cost = sec.kind === 'encounter' ? sec.actions.length : 1;
+    if (remaining <= cost) return { sections: i + 1, actionsInLast: sec.kind === 'encounter' ? remaining : sec.actions.length };
+    remaining -= cost;
+  }
+  const last = rec.sections[rec.sections.length - 1];
+  return { sections: rec.sections.length, actionsInLast: last ? last.actions.length : 0 };
+}
+
+const stepOf = (s: Session) => s.step ?? 0;
 
 export function screensOf(phases: PhaseRecord[], over: boolean): Screen[] {
   const screens: Screen[] = [];
@@ -42,7 +64,7 @@ export function startLive(setup: Setup, seed: number): Session {
   const own = structuredClone(setup);
   const game = newGame(own, seed);
   advance(game);
-  return { kind: 'live', setup: own, game, cursor: 0 };
+  return { kind: 'live', setup: own, game, cursor: 0, step: 0 };
 }
 
 export function canProceed(s: Session): boolean {
@@ -51,19 +73,31 @@ export function canProceed(s: Session): boolean {
 
 /** Moves to the next screen, simulating the next phase first when a live session is at its end. */
 export function proceed(s: Session): Session {
+  const screen = currentScreen(s);
+  if (screen.kind === 'phase') {
+    const rec = phasesOf(s)[screen.index]!;
+    if (stepOf(s) < stepsIn(rec) - 1) return { ...s, step: stepOf(s) + 1 };
+  }
   const screens = sessionScreens(s);
-  if (s.cursor < screens.length - 1) return { ...s, cursor: s.cursor + 1 };
+  if (s.cursor < screens.length - 1) return { ...s, cursor: s.cursor + 1, step: 0 };
   if (s.kind === 'live' && !s.game.over) {
     advance(s.game);
-    return { ...s, cursor: s.cursor + 1 };
+    return { ...s, cursor: s.cursor + 1, step: 0 };
   }
   return s;
+}
+
+/** Reveals the rest of the current phase at once (no-op on other screens). */
+export function skipPhase(s: Session): Session {
+  const screen = currentScreen(s);
+  if (screen.kind !== 'phase') return { ...s, step: 0 };
+  return { ...s, step: stepsIn(phasesOf(s)[screen.index]!) - 1 };
 }
 
 export function skipToResults(s: Session): Session {
   if (s.kind !== 'replay') return s;
   const idx = sessionScreens(s).findIndex(x => x.kind === 'victor');
-  return idx < 0 ? s : { ...s, cursor: idx };
+  return idx < 0 ? s : { ...s, cursor: idx, step: 0 };
 }
 
 export function castOf(s: Session): CastMember[] {
@@ -77,10 +111,30 @@ function phasesShown(phases: PhaseRecord[], screen: Screen): number {
   return phases.length;
 }
 
-/** Tributes still alive as of `screen` — never reveals later deaths. */
-export function aliveAt(s: Session, screen: Screen): Set<string> {
+/** Deaths revealed in a phase by `step`. */
+function revealedDeaths(rec: PhaseRecord, step: number): string[] {
+  const { sections, actionsInLast } = revealed(rec, step);
+  return rec.sections.slice(0, sections).flatMap((sec, i) =>
+    (i === sections - 1 ? sec.actions.slice(0, actionsInLast) : sec.actions).flatMap(a => a.deaths));
+}
+
+/**
+ * Tributes still alive as of `screen`: never reveals later deaths. On a phase screen, only deaths in
+ * actions revealed so far count (`step` defaults to the session's step when it's the current screen,
+ * otherwise the whole phase).
+ */
+export function aliveAt(s: Session, screen: Screen, step?: number): Set<string> {
   const phases = phasesOf(s);
-  const dead = new Set(phases.slice(0, phasesShown(phases, screen)).flatMap(p => p.deaths));
+  let dead: Set<string>;
+  if (screen.kind === 'phase') {
+    const cur = currentScreen(s);
+    const isCurrent = cur.kind === 'phase' && cur.index === screen.index;
+    const rec = phases[screen.index]!;
+    const at = step ?? (isCurrent ? stepOf(s) : stepsIn(rec) - 1);
+    dead = new Set([...phases.slice(0, screen.index).flatMap(p => p.deaths), ...revealedDeaths(rec, at)]);
+  } else {
+    dead = new Set(phases.slice(0, phasesShown(phases, screen)).flatMap(p => p.deaths));
+  }
   return new Set(castOf(s).map(c => c.id).filter(id => !dead.has(id)));
 }
 

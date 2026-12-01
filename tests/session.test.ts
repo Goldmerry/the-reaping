@@ -42,12 +42,12 @@ test('startLive resolves the opening phase', () => {
 test('live proceed advances the game only at the end', () => {
   let s = startLive(setup(), 2);
   if (s.kind !== 'live') throw new Error();
-  s = proceed(s); // afternoon generated
-  s = proceed(s); // night generated
+  s = proceed(skipPhase(s)); // afternoon generated (after revealing the whole opening)
+  s = proceed(skipPhase(s)); // night generated
   if (s.kind !== 'live') throw new Error();
   expect(s.game.log).toHaveLength(3);
   const back = { ...s, cursor: 0 };
-  const forward = proceed(back);
+  const forward = proceed(skipPhase(back));
   if (forward.kind !== 'live') throw new Error();
   expect(forward.game.log).toHaveLength(3);
   expect(forward.cursor).toBe(1);
@@ -107,4 +107,75 @@ test('a live session keeps its own copy of the setup', () => {
   su.tributes[0]![0]!.name = 'Edited Later';
   if (s.kind !== 'live') throw new Error();
   expect(s.setup.tributes[0]![0]!.name).not.toBe('Edited Later');
+});
+
+// ---------- Reveal steps ----------
+import { stepsIn, revealed, skipPhase } from '../src/session/session';
+import type { SectionRecord } from '../src/engine/types';
+import type { Recording } from '../src/io/recording';
+
+const act = (text: string, step: 'solo' | 'approach' | 'clash' | 'aftermath', participants: string[], deaths: string[] = []) =>
+  ({ templateId: 'x', text, participants, deaths, step });
+const unitSec = (id: string, n: number): SectionRecord =>
+  ({ kind: 'unit', sideA: [id], sideB: [], zone: 'forest', actions: [...Array(n)].map((_, i) => act(`${id} ${i}`, 'solo', [id])) });
+const fight: SectionRecord = {
+  kind: 'encounter', sideA: ['t1'], sideB: ['t2'], zone: 'river',
+  actions: [act('approach', 'approach', ['t1', 't2']), act('clash', 'clash', ['t1', 't2'], ['t2']), act('loot', 'aftermath', ['t1', 't2'])],
+};
+const handPhase: PhaseRecord = {
+  day: 1, time: 'morning', mode: 'normal', hazard: null, title: '', intro: null,
+  sections: [unitSec('t0', 2), fight, unitSec('t3', 1)], deaths: ['t2'],
+};
+function handReplay(): Session {
+  const cast = ['t0', 't1', 't2', 't3'].map((id, i) => ({ id, name: `N${i}`, gender: 'female' as const, district: 1, image: null }));
+  const recording = { type: 'hgs-recording', formatVersion: 2, appVersion: 'x', createdAt: '', cast,
+    phases: [handPhase, { ...handPhase, time: 'afternoon', sections: [unitSec('t0', 1)], deaths: [] }],
+    stats: { victorId: 't0', days: 1, placements: [], alliances: [] } } as unknown as Recording;
+  return { kind: 'replay', recording, cursor: 0, step: 0 };
+}
+
+test('stepsIn counts encounter actions individually', () => {
+  expect(stepsIn(handPhase)).toBe(1 + 3 + 1);
+  expect(stepsIn({ ...handPhase, sections: [] })).toBe(1);
+});
+
+test('revealed maps steps to sections and actions', () => {
+  expect(revealed(handPhase, 0)).toEqual({ sections: 1, actionsInLast: 2 });
+  expect(revealed(handPhase, 1)).toEqual({ sections: 2, actionsInLast: 1 });
+  expect(revealed(handPhase, 3)).toEqual({ sections: 2, actionsInLast: 3 });
+  expect(revealed(handPhase, 4)).toEqual({ sections: 3, actionsInLast: 1 });
+});
+
+test('proceed walks every step before leaving a phase', () => {
+  let s = handReplay();
+  const seen: string[] = [];
+  for (let i = 0; i < 6; i++) { seen.push(`${s.cursor}:${s.step ?? 0}`); s = proceed(s); }
+  expect(seen).toEqual(['0:0', '0:1', '0:2', '0:3', '0:4', '1:0']);
+});
+
+test('skipPhase reveals the whole phase', () => {
+  const s = skipPhase(handReplay());
+  expect(s.step).toBe(4);
+  expect(skipPhase({ ...s, cursor: 1 }).step).toBe(0);
+});
+
+test('aliveAt hides deaths not yet revealed', () => {
+  const s = handReplay();
+  const screen = { kind: 'phase' as const, index: 0 };
+  expect(aliveAt({ ...s, step: 1 }, screen).has('t2')).toBe(true); // approach shown, clash not yet
+  expect(aliveAt({ ...s, step: 2 }, screen).has('t2')).toBe(false); // clash revealed
+  expect(aliveAt({ ...s, cursor: 1, step: 0 }, { kind: 'phase', index: 1 }).has('t2')).toBe(false);
+});
+
+test('replay steps match live steps', () => {
+  const live = playLive(9);
+  if (live.kind !== 'live') throw new Error();
+  const replay: Session = { kind: 'replay', recording: makeRecording(live.game), cursor: 0, step: 0 };
+  const walk = (start: Session) => {
+    const out: string[] = [];
+    let s = start;
+    for (let i = 0; i < 400 && currentScreen(s).kind !== 'stats'; i++) { out.push(`${s.cursor}:${s.step ?? 0}`); s = proceed(s); }
+    return out;
+  };
+  expect(walk({ ...live, cursor: 0, step: 0 })).toEqual(walk(replay));
 });

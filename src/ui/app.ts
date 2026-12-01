@@ -2,6 +2,7 @@ import type { Setup } from '../engine/types';
 import { defaultSetup } from '../engine/setup';
 import { KEYS, type Store } from '../io/persist';
 import type { Session } from '../session/session';
+import { upgradeSession } from '../io/legacy';
 import { h } from './dom';
 import { renderSetupScreen } from './setupScreen';
 
@@ -37,7 +38,7 @@ function isSetup(v: unknown): v is Setup {
 
 export async function mountApp(root: HTMLElement, store: Store): Promise<AppCtx> {
   const savedSetup = await store.get<Setup>(KEYS.setup);
-  const savedSession = await store.get<Session>(KEYS.session);
+  const savedSession = await store.get<unknown>(KEYS.session);
   let setupTimer: ReturnType<typeof setTimeout> | null = null;
   let warnedSaveFail = false;
   const toastHost = h('div', { class: 'toasts', role: 'status', 'aria-live': 'polite' });
@@ -55,7 +56,7 @@ export async function mountApp(root: HTMLElement, store: Store): Promise<AppCtx>
     session: null,
     setup: isSetup(savedSetup) ? savedSetup : defaultSetup(),
     view: 'setup',
-    resumable: savedSession && typeof savedSession === 'object' && 'kind' in savedSession ? savedSession : null,
+    resumable: upgradeSession(savedSession),
     importError: null,
     show(view) {
       ctx.view = view;

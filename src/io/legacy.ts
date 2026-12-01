@@ -1,4 +1,6 @@
-import type { ActionRecord, GameState, PhaseRecord, SectionRecord } from '../engine/types';
+import type { ActionRecord, GameState, PhaseRecord, SectionRecord, Setup } from '../engine/types';
+import type { Recording } from './recording';
+import type { Session } from '../session/session';
 
 interface V1Event { templateId: string; text: string; participants: string[]; deaths: string[] }
 
@@ -20,4 +22,23 @@ export function upgradePhase(p: unknown): PhaseRecord {
 /** Upgrades every phase in a saved game's log. */
 export function upgradeState(g: GameState): GameState {
   return { ...g, log: g.log.map(upgradePhase) };
+}
+
+const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
+
+/**
+ * Upgrades a saved session from any earlier version: converts old phase records and adds the
+ * reveal step (0). Returns null when the value isn't a usable session.
+ */
+export function upgradeSession(raw: unknown): Session | null {
+  if (!isObj(raw) || typeof raw.cursor !== 'number') return null;
+  const step = typeof raw.step === 'number' ? raw.step : 0;
+  if (raw.kind === 'live' && isObj(raw.game) && Array.isArray((raw.game as Record<string, unknown>).log) && isObj(raw.setup)) {
+    return { kind: 'live', setup: raw.setup as unknown as Setup, game: upgradeState(raw.game as unknown as GameState), cursor: raw.cursor, step };
+  }
+  if (raw.kind === 'replay' && isObj(raw.recording) && Array.isArray((raw.recording as Record<string, unknown>).phases)) {
+    const rec = raw.recording as unknown as Recording;
+    return { kind: 'replay', recording: { ...rec, phases: rec.phases.map(upgradePhase) }, cursor: raw.cursor, step };
+  }
+  return null;
 }

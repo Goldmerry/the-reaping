@@ -78,9 +78,18 @@ test('randomize all fills every name', async () => {
 // ---------- Session screens ----------
 import '../src/ui/sessionScreens';
 import { cannonText } from '../src/ui/fallenScreen';
-import { currentScreen, type Session } from '../src/session/session';
+import { aliveAt, currentScreen, type Session } from '../src/session/session';
 
 const click = (root: HTMLElement, selector: string) => (root.querySelector(selector) as HTMLButtonElement).click();
+/** Taps Proceed until the screen title changes (phases now reveal over several steps). */
+function nextScreen(root: HTMLElement) {
+  const before = root.querySelector('.phase-title')?.textContent;
+  for (let i = 0; i < 200; i++) {
+    click(root, 'button.proceed');
+    if (root.querySelector('.phase-title')?.textContent !== before) return;
+  }
+  throw new Error('screen never changed');
+}
 
 async function startGame() {
   const m = await mount();
@@ -92,7 +101,7 @@ test('proceed button advances and renders the next screen', async () => {
   const { root } = await startGame();
   expect(root.querySelector('.phase-title')!.textContent).toBe('The Cornucopia');
   expect(root.querySelectorAll('.event').length).toBeGreaterThan(0);
-  click(root, 'button.proceed');
+  nextScreen(root);
   expect(root.querySelector('.phase-title')!.textContent).toBe('Afternoon');
 });
 
@@ -104,9 +113,9 @@ test('fallen screen copy for 0, 1, 3 deaths', () => {
 
 test('fallen screen appears after the night', async () => {
   const { root } = await startGame();
-  click(root, 'button.proceed'); // afternoon
-  click(root, 'button.proceed'); // night
-  click(root, 'button.proceed'); // fallen
+  nextScreen(root); // afternoon
+  nextScreen(root); // night
+  nextScreen(root); // fallen
   expect(root.querySelector('.fallen h2')!.textContent).toContain('Fallen Tributes');
 });
 
@@ -115,7 +124,9 @@ test('tributes panel greys only tributes dead by the current screen', async () =
   click(root, 'button.open-roster');
   const s = ctx.session!;
   if (s.kind !== 'live') throw new Error();
-  expect(root.querySelectorAll('.roster-item.dead').length).toBe(s.game.log[0]!.deaths.length);
+  // Only deaths revealed so far (step 0 of the opening) are greyed.
+  const revealedDead = 24 - aliveAt(s, currentScreen(s)).size;
+  expect(root.querySelectorAll('.roster-item.dead').length).toBe(revealedDead);
   expect(root.querySelectorAll('.roster-item').length).toBe(24);
 });
 
@@ -277,4 +288,17 @@ test('placeholder avatars keep the same color from setup to the Games', async ()
 test('the app is branded The Reaping', async () => {
   const { root } = await mount();
   expect(root.querySelector('.app-header h1')!.textContent).toBe('The Reaping');
+});
+
+test('a session saved by the previous version resumes', async () => {
+  const fs = await import('node:fs');
+  const { KEYS } = await import('../src/io/persist');
+  const store = await openStore();
+  await store.set(KEYS.session, JSON.parse(fs.readFileSync('tests/fixtures/v1-session.json', 'utf8')));
+  const root = document.createElement('div');
+  document.body.replaceChildren(root);
+  await mountApp(root, store);
+  [...root.querySelectorAll('.banner button')].find(b => b.textContent === 'Resume')!.dispatchEvent(new Event('click'));
+  expect(root.querySelector('.phase-title, .fallen')).not.toBeNull();
+  nextScreen(root);
 });
