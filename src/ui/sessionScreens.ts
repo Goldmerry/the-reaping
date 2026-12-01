@@ -3,7 +3,7 @@ import { randomSeed } from '../engine/rng';
 import { makeRecording, serializeRecording } from '../io/recording';
 import { exportFile, safeFileName } from '../io/exportFile';
 import {
-  aliveAt, castOf, currentScreen, phasesOf, proceed, sessionScreens, skipToResults, startLive, type Screen, type Session,
+  aliveAt, castOf, currentScreen, phasesOf, proceed, sessionScreens, skipPhase, skipToResults, startLive, stepsIn, type Screen, type Session,
 } from '../session/session';
 import { registerSessionRenderer, type AppCtx } from './app';
 import { h, icon, ICONS } from './dom';
@@ -60,11 +60,14 @@ export function renderSessionScreen(ctx: AppCtx): HTMLElement {
   const alive = aliveAt(s, screen);
   const phases = phasesOf(s);
 
+  const dead = new Set(castList.map(c => c.id).filter(id => !alive.has(id)));
   const go = (next: Session) => {
+    const newScreen = next.cursor !== s.cursor;
     ctx.session = next;
     ctx.saveSession();
     ctx.rerender();
-    window.scrollTo?.(0, 0);
+    if (newScreen) window.scrollTo?.(0, 0);
+    else revealNewest();
   };
   const toSetup = (keep: boolean) => {
     ui.rosterOpen = false;
@@ -75,7 +78,7 @@ export function renderSessionScreen(ctx: AppCtx): HTMLElement {
   };
 
   let body: HTMLElement;
-  if (screen.kind === 'phase') body = renderPhaseBody(phases[screen.index]!, cast);
+  if (screen.kind === 'phase') body = renderPhaseBody(phases[screen.index]!, cast, s.step ?? 0, dead);
   else if (screen.kind === 'fallen') body = renderFallenBody(phases, screen.day, cast);
   else if (screen.kind === 'victor') {
     body = renderVictorBody(statsOf(s), cast, {
@@ -88,14 +91,16 @@ export function renderSessionScreen(ctx: AppCtx): HTMLElement {
 
   const atEnd = screen.kind === 'victor' || screen.kind === 'stats';
   const nextKind = screens[s.cursor + 1]?.kind;
-  const proceedLabel = nextKind === 'victor' ? 'Crown the victor' : 'Proceed';
+  const stepsLeft = screen.kind === 'phase' && (s.step ?? 0) < stepsIn(phases[screen.index]!) - 1;
+  const proceedLabel = stepsLeft ? 'Continue' : nextKind === 'victor' ? 'Crown the victor' : 'Next';
 
   const footer = h('footer', { class: 'footer-bar' },
     h('div', { class: 'footer-inner' },
       h('div', { class: 'footer-left' },
         h('button', { type: 'button', class: 'btn ghost small to-setup', onclick: () => toSetup(!atEnd), title: atEnd ? 'Back to setup' : 'Back to setup (you can resume later)' }, icon(ICONS.back), 'Setup'),
         h('button', { type: 'button', class: 'btn small open-roster', onclick: () => { ui.rosterOpen = true; ctx.rerender(); } }, icon(ICONS.users), 'Tributes'),
-        s.kind === 'replay' && !atEnd && h('button', { type: 'button', class: 'btn small skip', onclick: () => go(skipToResults(s)) }, icon(ICONS.skip), 'Skip to results')),
+        stepsLeft && h('button', { type: 'button', class: 'btn small skip-phase', title: 'Show the rest of this phase', onclick: () => go(skipPhase(s)) }, icon(ICONS.skip), 'Skip'),
+        s.kind === 'replay' && !atEnd && h('button', { type: 'button', class: 'btn small ghost skip', onclick: () => go(skipToResults(s)) }, 'Skip to results')),
       screen.kind === 'stats'
         ? h('button', { type: 'button', class: 'btn primary export-recording', onclick: () => exportRecording(s, cast) }, icon(ICONS.download), 'Export recording')
         : !atEnd && h('button', {
@@ -117,6 +122,14 @@ export function renderSessionScreen(ctx: AppCtx): HTMLElement {
     body,
     footer,
     roster);
+}
+
+/** Brings the newest revealed section/action into view after a step. */
+function revealNewest(): void {
+  const items = document.querySelectorAll('.timeline li.just-revealed');
+  const el = items[items.length - 1] as HTMLElement | undefined;
+  const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+  el?.scrollIntoView?.({ block: 'nearest', behavior: reduced ? 'auto' : 'smooth' });
 }
 
 registerSessionRenderer(renderSessionScreen);

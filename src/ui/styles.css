@@ -261,3 +261,30 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .placement .who small { display: block; overflow-wrap: anywhere; }
 .alliances strong, .alliances small { overflow-wrap: anywhere; }
 .banner.error { background: var(--danger-soft); border-color: var(--danger); color: #f1a196; }
+
+/* ---------- Sectioned phases (multi-action turns) ---------- */
+.section-counter { margin: 12px 0 0; text-align: center; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.sections { display: grid; gap: 12px; margin-top: 12px; }
+.section { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+.section.encounter { border-color: rgba(217, 96, 79, .5); background: linear-gradient(180deg, rgba(217, 96, 79, .10), var(--surface) 55%); }
+.section-head {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 12px;
+  background: var(--surface-2); border-bottom: 1px solid var(--border);
+}
+.section.encounter .section-head { background: rgba(217, 96, 79, .08); }
+.section-faces { display: inline-flex; flex-wrap: wrap; }
+.section-faces .portrait + .portrait { margin-left: -10px; }
+.section-faces .portrait { box-shadow: 0 0 0 2px var(--surface-2); }
+.vs { font-size: 11px; font-weight: 800; letter-spacing: .12em; color: var(--danger); }
+.section-names { font-weight: 650; min-width: 0; overflow-wrap: anywhere; }
+.section-tag { margin-left: auto; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.section-tag.red { color: var(--danger); }
+.timeline { list-style: none; margin: 0; padding: 10px 14px 12px 34px; position: relative; display: grid; gap: 6px; }
+.timeline::before { content: ''; position: absolute; left: 18px; top: 16px; bottom: 18px; width: 2px; border-radius: 2px; background: var(--border); }
+.timeline li { position: relative; overflow-wrap: anywhere; }
+.timeline li::before {
+  content: ''; position: absolute; left: -20px; top: .55em; width: 10px; height: 10px; border-radius: 50%;
+  background: var(--accent); box-shadow: 0 0 0 3px var(--surface);
+}
+.timeline li.death { color: #f1a196; }
+.timeline li.death::before { background: var(--danger); box-shadow: 0 0 0 3px rgba(217, 96, 79, .25); }

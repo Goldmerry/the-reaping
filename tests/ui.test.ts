@@ -100,7 +100,7 @@ async function startGame() {
 test('proceed button advances and renders the next screen', async () => {
   const { root } = await startGame();
   expect(root.querySelector('.phase-title')!.textContent).toBe('The Cornucopia');
-  expect(root.querySelectorAll('.event').length).toBeGreaterThan(0);
+  expect(root.querySelectorAll('.section').length).toBeGreaterThan(0);
   nextScreen(root);
   expect(root.querySelector('.phase-title')!.textContent).toBe('Afternoon');
 });
@@ -301,4 +301,95 @@ test('a session saved by the previous version resumes', async () => {
   [...root.querySelectorAll('.banner button')].find(b => b.textContent === 'Resume')!.dispatchEvent(new Event('click'));
   expect(root.querySelector('.phase-title, .fallen')).not.toBeNull();
   nextScreen(root);
+});
+
+// ---------- Sectioned phases & tap-to-reveal ----------
+import type { PhaseRecord as PR, SectionRecord as SR } from '../src/engine/types';
+import type { Recording as Rec } from '../src/io/recording';
+
+const a7 = (text: string, step: 'solo' | 'approach' | 'clash' | 'aftermath', participants: string[], deaths: string[] = []) =>
+  ({ templateId: 'x', text, participants, deaths, step });
+const unit7 = (id: string, n: number): SR =>
+  ({ kind: 'unit', sideA: [id], sideB: [], zone: 'forest', actions: [...Array(n)].map((_, i) => a7(`solo ${id} ${i}`, 'solo', [id])) });
+const fight7: SR = {
+  kind: 'encounter', sideA: ['t1'], sideB: ['t2'], zone: 'river',
+  actions: [a7('N1 closes in on N2.', 'approach', ['t1', 't2']), a7('N1 kills N2.', 'clash', ['t1', 't2'], ['t2']), a7('N1 takes a knife.', 'aftermath', ['t1', 't2'])],
+};
+const phase7: PR = { day: 1, time: 'morning', mode: 'normal', hazard: null, title: '', intro: null, sections: [unit7('t0', 2), fight7, unit7('t3', 1)], deaths: ['t2'] };
+async function mountHand() {
+  const m = await mount();
+  const cast = ['t0', 't1', 't2', 't3'].map((id, i) => ({ id, name: `N${i}`, gender: 'female' as const, district: i + 1, image: null }));
+  const recording = { type: 'hgs-recording', formatVersion: 2, appVersion: 'x', createdAt: '', cast,
+    phases: [phase7, { ...phase7, time: 'afternoon', sections: [unit7('t0', 1)], deaths: [] }],
+    stats: { victorId: 't0', days: 1, placements: [], alliances: [] } } as unknown as Rec;
+  m.ctx.setSession({ kind: 'replay', recording, cursor: 0, step: 0 });
+  m.ctx.show('session');
+  return m;
+}
+const sections = (root: HTMLElement) => [...root.querySelectorAll('.section')];
+const items = (el: Element) => el.querySelectorAll('.timeline li').length;
+const remain = (root: HTMLElement) => Number(root.querySelector('.remaining strong')!.textContent);
+
+test('a unit section reveals all its actions in one step', async () => {
+  const { root } = await mountHand();
+  expect(sections(root)).toHaveLength(1);
+  expect(items(sections(root)[0]!)).toBe(2);
+});
+
+test('an encounter reveals one action per Continue', async () => {
+  const { root } = await mountHand();
+  click(root, 'button.proceed');
+  expect(sections(root)).toHaveLength(2);
+  expect(items(sections(root)[1]!)).toBe(1);
+  click(root, 'button.proceed');
+  expect(items(sections(root)[1]!)).toBe(2);
+  click(root, 'button.proceed');
+  expect(items(sections(root)[1]!)).toBe(3);
+  click(root, 'button.proceed');
+  expect(sections(root)).toHaveLength(3);
+});
+
+test('counter and Continue/Next labels', async () => {
+  const { root } = await mountHand();
+  expect(root.querySelector('.section-counter')!.textContent).toBe('Section 1 of 3');
+  expect(root.querySelector('button.proceed')!.textContent).toContain('Continue');
+  for (let i = 0; i < 4; i++) click(root, 'button.proceed');
+  expect(root.querySelector('.section-counter')!.textContent).toBe('Section 3 of 3');
+  expect(root.querySelector('button.proceed')!.textContent).toContain('Next');
+});
+
+test('Skip reveals the whole phase', async () => {
+  const { root } = await mountHand();
+  click(root, 'button.skip-phase');
+  expect(sections(root)).toHaveLength(3);
+  expect(items(sections(root)[1]!)).toBe(3);
+  expect(root.querySelector('button.skip-phase')).toBeNull();
+});
+
+test('remain counter only drops when the death is revealed', async () => {
+  const { root } = await mountHand();
+  click(root, 'button.proceed'); // approach
+  expect(remain(root)).toBe(4);
+  click(root, 'button.proceed'); // clash (N2 dies)
+  expect(remain(root)).toBe(3);
+});
+
+test('tributes panel only greys revealed deaths', async () => {
+  const { root } = await mountHand();
+  click(root, 'button.proceed'); // approach
+  click(root, 'button.open-roster');
+  expect(root.querySelectorAll('.roster-item.dead')).toHaveLength(0);
+  click(root, 'button.close-roster');
+  click(root, 'button.proceed'); // clash
+  click(root, 'button.open-roster');
+  expect(root.querySelectorAll('.roster-item.dead')).toHaveLength(1);
+});
+
+test('encounter header shows both sides and VS', async () => {
+  const { root } = await mountHand();
+  click(root, 'button.proceed');
+  const enc = root.querySelector('.section.encounter')!;
+  expect(enc.querySelector('.vs')!.textContent).toBe('VS');
+  expect(enc.querySelector('.section-names')!.textContent).toBe('N1 vs N2');
+  expect(sections(root)[0]!.querySelector('.section-tag')!.textContent).toBe('the forest');
 });

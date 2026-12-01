@@ -1,5 +1,8 @@
-import type { PhaseRecord, TimeOfDay } from '../engine/types';
+import type { PhaseRecord, SectionRecord, TimeOfDay } from '../engine/types';
 import type { CastMember } from '../io/recording';
+import { nameList } from '../engine/text';
+import { ZONES } from '../engine/catalog';
+import { revealed } from '../session/session';
 import { h } from './dom';
 import { portrait } from './portrait';
 
@@ -22,14 +25,47 @@ export function phaseHeading(rec: PhaseRecord): { kicker: string; title: string;
     : { kicker, title: rec.title, special: true };
 }
 
-export function renderPhaseBody(rec: PhaseRecord, cast: CastMap): HTMLElement {
+function sectionHeader(sec: SectionRecord, cast: CastMap, dead: Set<string>): HTMLElement {
+  const names = (ids: string[]) => nameList(ids.map(id => cast.get(id)?.name ?? '?'));
+  const faces = (ids: string[]) => h('span', { class: 'section-faces' }, ids.map(id => face(cast, id, { dead: dead.has(id), size: 'sm' })));
+  if (sec.kind === 'encounter') {
+    return h('div', { class: 'section-head' },
+      faces(sec.sideA), h('span', { class: 'vs' }, 'VS'), faces(sec.sideB),
+      h('span', { class: 'section-names' }, `${names(sec.sideA)} vs ${names(sec.sideB)}`),
+      h('span', { class: 'section-tag red' }, 'Encounter'));
+  }
+  return h('div', { class: 'section-head' },
+    faces(sec.sideA),
+    h('span', { class: 'section-names' }, names(sec.sideA)),
+    sec.zone && h('span', { class: 'section-tag' }, ZONES[sec.zone].name));
+}
+
+/**
+ * Renders a phase up to reveal `step`: earlier sections in full, the newest one with only its
+ * revealed actions. `dead` holds tributes whose deaths have been revealed (portraits go grey).
+ */
+export function renderPhaseBody(rec: PhaseRecord, cast: CastMap, step: number, dead: Set<string>): HTMLElement {
+  const shown = revealed(rec, step);
+  const visible = rec.sections.slice(0, shown.sections);
   return h('section', { class: 'phase' },
     rec.intro && h('p', { class: 'intro' }, rec.intro),
-    h('ol', { class: 'events' },
-      rec.sections.flatMap(s => s.actions).map((e, i) => {
-        const died = e.deaths.length > 0;
-        return h('li', { class: `event${died ? ' death' : ''}${e.participants.length > 3 ? ' crowd' : ''}`, style: { animationDelay: `${Math.min(i, 12) * 40}ms` } },
-          h('div', { class: 'faces' }, e.participants.map(id => face(cast, id, { dead: e.deaths.includes(id), size: 'md' }))),
-          h('p', null, died && h('span', { class: 'visually-hidden' }, 'Death: '), e.text));
+    rec.sections.length > 0 && h('p', { class: 'section-counter' }, `Section ${shown.sections} of ${rec.sections.length}`),
+    h('div', { class: 'sections' },
+      visible.map((sec, i) => {
+        const newest = i === visible.length - 1;
+        const actions = newest ? sec.actions.slice(0, shown.actionsInLast) : sec.actions;
+        const lastAction = actions[actions.length - 1];
+        const flash = newest && !!lastAction && lastAction.deaths.length > 0;
+        const cls = ['section', sec.kind === 'encounter' ? 'encounter' : '', newest ? 'just-revealed' : '', flash ? 'flash' : '']
+          .filter(Boolean).join(' ');
+        return h('article', { class: cls },
+          sectionHeader(sec, cast, dead),
+          h('ol', { class: 'timeline' },
+            actions.map((a, j) => {
+              const died = a.deaths.length > 0;
+              const fresh = newest && j === actions.length - 1;
+              return h('li', { class: [died ? 'death' : '', fresh ? 'just-revealed' : ''].filter(Boolean).join(' ') || null },
+                died && h('span', { class: 'visually-hidden' }, 'Death: '), a.text);
+            })));
       })));
 }
