@@ -49,16 +49,27 @@ function subjectsFor(state: GameState, b: Binding): Record<string, TextSubject> 
   return subjects;
 }
 
-/** Which subject (if any) a follow-up action may refer to by pronoun: the section's own subject. */
-function pronounFor(template: string, subjectSize: number): string | undefined {
-  const k = leadingSubject(template);
-  return k === 'U' || (k === 'A' && subjectSize === 1) ? k : undefined;
+/**
+ * Which subject (if any) a follow-up action may refer to by pronoun: the section's own subject.
+ * A single nonbinary tribute becomes "they", which needs a plural verb, so their name is kept
+ * unless the template's opening verb agrees via a {X#…} or {X|…} placeholder.
+ */
+function pronounFor(state: GameState, o: Option): string | undefined {
+  const text = o.template.text;
+  const k = leadingSubject(text);
+  const solo = o.binding.U.length === 1;
+  if (!(k === 'U' || (k === 'A' && solo))) return undefined;
+  const subjectId = k === 'A' ? o.binding.roles.A : o.binding.U[0];
+  const nonbinarySolo = solo && !!subjectId && tributeOf(state, subjectId).gender === 'nonbinary';
+  const agreesWithThey = text.startsWith(`{${k}} {${k}#`) || text.startsWith(`{${k}} {${k}|`);
+  if (nonbinarySolo && !agreesWithThey) return undefined;
+  return k;
 }
 
 /** Plans, renders and applies one chosen option; returns its record. */
 function perform(state: GameState, o: Option, step: ActionStep, rng: Rng, phaseIndex: number, followUp: boolean): ActionRecord {
   const planned = planEffects(state, o.template, o.binding, rng);
-  const pronounSubject = followUp ? pronounFor(o.template.text, o.binding.U.length) : undefined;
+  const pronounSubject = followUp ? pronounFor(state, o) : undefined;
   const text = render(o.template.text, subjectsFor(state, o.binding), planned.vars, { pronounSubject });
   applyEffects(state, planned, phaseIndex);
   return {
@@ -138,7 +149,9 @@ export function playTurn(
     if (members.length === 0 || livingCount(state) <= 1) break;
     const hazardFollowUp = env.mode === 'arena' && i > 0;
     const pickEnv: PhaseEnv = hazardFollowUp ? { ...env, mode: 'normal', hazard: null } : env;
-    const filter = hazardFollowUp ? (t: EventTemplate) => !t.role && !!t.tags?.includes('followUp') : undefined;
+    // A section never repeats an action it already contains.
+    const usedHere = new Set(own?.actions.map(a => a.templateId) ?? []);
+    const filter = (t: EventTemplate) => !usedHere.has(t.id) && (hazardFollowUp ? !t.role && !!t.tags?.includes('followUp') : !t.role);
     const livePartners = partners.map(p => living(state, p)).filter(p => p.length > 0);
     const options = optionsFor(state, members, livePartners, pickEnv, templates, rng, filter);
     if (options.length === 0) {

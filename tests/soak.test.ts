@@ -19,6 +19,9 @@ const CASTS: { label: string; districts: number; per: number; games: number }[] 
 ];
 
 const fired = new Map<string, number>();
+const BY_ID = new Map(ALL_TEMPLATES.map(t => [t.id, t]));
+const advanceMs48: number[] = [];
+const soloCounts = [0, 0, 0, 0];
 const finalDays24: number[] = [];
 const openingDeathShare24: number[] = [];
 
@@ -32,8 +35,40 @@ function playChecked(districts: number, per: number, seed: number): GameState {
     for (const t of s.tributes) {
       if (t.alive && t.allianceId) alliancesBefore.set(t.allianceId, [...(alliancesBefore.get(t.allianceId) ?? []), t.id]);
     }
+    const t0 = performance.now();
     const rec = advance(s);
+    if (s.totalTributes === 48) advanceMs48.push(performance.now() - t0);
     phases++;
+    // Turn limits per phase mode, and encounter step structure.
+    for (const sec of rec.sections) {
+      const steps = sec.actions.map(a => a.step);
+      if (sec.kind === 'unit') {
+        expect(steps.every(x => x === 'solo')).toBe(true);
+        const n = sec.actions.length;
+        if (rec.mode === 'normal') { expect(n).toBeLessThanOrEqual(3); soloCounts[n]!++; }
+        if (rec.mode === 'opening' || rec.mode === 'feast') expect(n).toBe(1);
+        if (rec.mode === 'arena') {
+          expect(n).toBeLessThanOrEqual(2);
+          if (n === 2) expect(BY_ID.get(sec.actions[1]!.templateId)?.tags).toContain('followUp');
+        }
+        // A turn ends right after an alliance-changing action.
+        sec.actions.slice(0, -1).forEach(a => {
+          const t = BY_ID.get(a.templateId)!;
+          const changes = t.effects.some(e => e.kind === 'ally' || e.kind === 'leave' || e.kind === 'disband') || !!t.tags?.includes('betrayal');
+          expect(changes, a.templateId).toBe(false);
+        });
+      } else {
+        expect(['clash', 'approach,clash', 'clash,aftermath', 'approach,clash,aftermath']).toContain(steps.join(','));
+        if (rec.mode !== 'normal') expect(steps).toEqual(['clash']);
+      }
+    }
+    // Within the phase, nobody acts after the action that killed them.
+    const deadInPhase = new Set<string>();
+    for (const a of rec.sections.flatMap(x => x.actions)) {
+      const actingIds = a.step === 'aftermath' ? [] : a.participants;
+      for (const id of actingIds) expect(deadInPhase.has(id), `${id} acted after dying`).toBe(false);
+      a.deaths.forEach(d => deadInPhase.add(d));
+    }
     const seen = rec.sections.flatMap(sec => [...sec.sideA, ...sec.sideB]);
     // Participants are living at phase start; each is in at most one unit and one encounter section.
     for (const id of seen) expect(aliveBefore.has(id)).toBe(true);
@@ -91,10 +126,18 @@ describe('soak', () => {
     const median = sorted[Math.floor(sorted.length / 2)]!;
     const openingAvg = openingDeathShare24.reduce((a, b) => a + b, 0) / openingDeathShare24.length;
     console.log(`24-tribute median final day ${median}, range ${sorted[0]}–${sorted[sorted.length - 1]}, avg opening deaths ${(openingAvg * 100).toFixed(1)}%`);
-    expect(median).toBeGreaterThanOrEqual(4);
-    expect(median).toBeLessThanOrEqual(12);
-    expect(openingAvg).toBeGreaterThanOrEqual(0.15);
-    expect(openingAvg).toBeLessThanOrEqual(0.45);
+    const total = soloCounts[1]! + soloCounts[2]! + soloCounts[3]!;
+    console.log(`normal unit sections: 1 action ${(100 * soloCounts[1]! / total).toFixed(0)}%, 2 ${(100 * soloCounts[2]! / total).toFixed(0)}%, 3 ${(100 * soloCounts[3]! / total).toFixed(0)}%`);
+    expect(median).toBeGreaterThanOrEqual(6);
+    expect(median).toBeLessThanOrEqual(9);
+    expect(openingAvg).toBeGreaterThanOrEqual(0.20);
+    expect(openingAvg).toBeLessThanOrEqual(0.35);
+  });
+
+  test('48-tribute phases resolve quickly', () => {
+    const mean = advanceMs48.reduce((a, b) => a + b, 0) / advanceMs48.length;
+    console.log(`48-tribute mean advance() ${mean.toFixed(2)} ms`);
+    expect(mean).toBeLessThan(50);
   });
 
   test('every template fires at least once', () => {

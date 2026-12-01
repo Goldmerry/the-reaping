@@ -13,7 +13,7 @@ export const APPROACH_EVENTS: EventTemplate[] = [
   { ...base, id: 'approach.snap', uSize: ANY, vSize: ANY, weight: 1, effects: [],
     text: 'A snapped branch gives {V} away, and {U} {U#turns|turn} toward the sound.' },
   { ...base, id: 'approach.stumble', uSize: ANY, vSize: ANY, weight: 1, effects: [],
-    text: '{U} and {V} stumble into each other at the edge of a clearing.' },
+    text: '{V} {V#stumbles|stumble} right into {U} at the edge of a clearing.' },
   { ...base, id: 'approach.smoke', times: DAY, uSize: ANY, vSize: ANY, weight: 0.8, effects: [],
     text: "{U} {U#spots|spot} a thin line of smoke and {U#creeps|creep} toward {V}'s camp." },
   { ...base, id: 'approach.firelight', times: NIGHT, uSize: ANY, vSize: ANY, weight: 1, effects: [],

@@ -14,6 +14,9 @@ const env = (s: GameState, over: Partial<PhaseEnv> = {}): PhaseEnv => ({
 });
 const ZONES: ZoneId[] = ['cornucopia', 'forest', 'river', 'hills', 'caves', 'meadow'];
 const ENCOUNTER_SET: EventTemplate[] = [FLAVOR, KILL, ALLY, TEST_APPROACH, TEST_AFTERMATH_LOOT];
+const PLAIN_FIND: EventTemplate = { id: 'test.plain-find', modes: ['normal'], shape: 'unit', weight: 1, effects: [], text: '{A} finds a stick.' };
+const PLAIN_DROP: EventTemplate = { id: 'test.plain-drop', modes: ['normal'], shape: 'unit', weight: 1, effects: [], text: '{A} drops the stick.' };
+const SOLO_SET: EventTemplate[] = [FLAVOR, TEST_FOLLOWUP, PLAIN_FIND];
 function ally(s: GameState, ids: string[]) {
   applyEffects(s, { effects: [{ kind: 'ally', a: [ids[0]!], b: ids.slice(1) }], vars: {}, deaths: [] }, 0);
 }
@@ -41,7 +44,7 @@ test('normal-phase turns produce 1–3 solo actions per unit section', () => {
   for (let seed = 1; seed <= 50; seed++) {
     const s = mkState(12, seed);
     s.tributes.forEach((t, i) => { t.zone = ZONES[i % 6]!; });
-    const rec = resolvePhase(s, env(s), [FLAVOR], createRng(seed));
+    const rec = resolvePhase(s, env(s), SOLO_SET, createRng(seed));
     expect(rec.sections).toHaveLength(12);
     for (const sec of rec.sections) {
       expect(sec.kind).toBe('unit');
@@ -168,7 +171,7 @@ test('follow-up actions use the pronoun subject', () => {
   for (let seed = 1; seed <= 20; seed++) {
     const s = mkState(6, seed);
     s.tributes.forEach((t, i) => { t.zone = ZONES[i]!; });
-    const rec = resolvePhase(s, env(s), [FLAVOR], createRng(seed));
+    const rec = resolvePhase(s, env(s), [FLAVOR, TEST_FOLLOWUP], createRng(seed));
     for (const sec of rec.sections.filter(x => x.actions.length > 1)) {
       expect(sec.actions[0]!.text.startsWith('T')).toBe(true);
       for (const a of sec.actions.slice(1)) expect(a.text).toMatch(/^(She|He|They) /);
@@ -188,6 +191,32 @@ test('phase stops right after the last kill', () => {
     if (idx >= 0) {
       expect(rec.sections).toHaveLength(idx + 1);
       expect(rec.sections[idx]!.actions.at(-1)!.deaths.length).toBeGreaterThan(0);
+      checked++;
+    }
+  }
+  expect(checked).toBeGreaterThan(0);
+});
+
+test('a section never repeats the same action', () => {
+  for (let seed = 1; seed <= 60; seed++) {
+    const s = mkState(12, seed);
+    s.tributes.forEach((t, i) => { t.zone = ZONES[i % 6]!; });
+    const rec = resolvePhase(s, env(s), SOLO_SET, createRng(seed));
+    for (const sec of rec.sections) {
+      const ids = sec.actions.map(a => a.templateId);
+      expect(new Set(ids).size).toBe(ids.length);
+    }
+  }
+});
+
+test('a single nonbinary subject keeps their name unless the verb agrees with "they"', () => {
+  let checked = 0;
+  for (let seed = 1; seed <= 40; seed++) {
+    const s = mkState(4, seed);
+    s.tributes.forEach((t, i) => { t.zone = ZONES[i]!; t.gender = 'nonbinary'; });
+    const rec = resolvePhase(s, env(s), [PLAIN_FIND, PLAIN_DROP], createRng(seed));
+    for (const sec of rec.sections.filter(x => x.actions.length > 1)) {
+      for (const a of sec.actions.slice(1)) expect(a.text).toMatch(/^T[0-9] /);
       checked++;
     }
   }
