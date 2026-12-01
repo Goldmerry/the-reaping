@@ -3,14 +3,14 @@ import type { Gender, ImageRef, Setup, TributeSetup } from '../engine/types';
 import { validateSetup } from '../engine/setup';
 import { ImportError, MESSAGES } from './errors';
 
-export const FORMAT_VERSION = 1;
+export const SETUP_FORMAT = 1;
 export const APP_VERSION: string = pkg.version;
 
 const GENDERS: Gender[] = ['male', 'female', 'nonbinary'];
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 
 /** Parses JSON and checks the envelope's type and version. */
-export function readEnvelope(text: string, type: string, wrongType: string): Record<string, unknown> {
+export function readEnvelope(text: string, type: string, wrongType: string, maxVersion = SETUP_FORMAT): Record<string, unknown> {
   let data: unknown;
   try {
     data = JSON.parse(text);
@@ -20,7 +20,7 @@ export function readEnvelope(text: string, type: string, wrongType: string): Rec
   if (!isObj(data)) throw new ImportError(MESSAGES.unreadable);
   if (data.type !== type) throw new ImportError(wrongType);
   if (typeof data.formatVersion !== 'number' || data.formatVersion < 1) throw new ImportError(MESSAGES.unreadable);
-  if (data.formatVersion > FORMAT_VERSION) throw new ImportError(MESSAGES.newer);
+  if (data.formatVersion > maxVersion) throw new ImportError(MESSAGES.newer);
   return data;
 }
 
@@ -63,7 +63,7 @@ export function coerceSetup(v: unknown): Setup {
 }
 
 export function serializeSetup(s: Setup): string {
-  return JSON.stringify({ type: 'hgs-setup', formatVersion: FORMAT_VERSION, appVersion: APP_VERSION, setup: s });
+  return JSON.stringify({ type: 'hgs-setup', formatVersion: SETUP_FORMAT, appVersion: APP_VERSION, setup: s });
 }
 
 export function parseSetup(text: string): Setup {

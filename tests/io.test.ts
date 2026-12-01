@@ -126,3 +126,48 @@ describe('damaged recordings are rejected at import', () => {
     });
   }
 });
+
+describe('recording format v2', () => {
+  test('recording v2 round-trips', () => {
+    const r = makeRecording(finishedGame());
+    expect(r.formatVersion).toBe(2);
+    expect(parseRecording(serializeRecording(r))).toEqual(r);
+  });
+  test('the pre-upgrade v1 fixture parses and converts', async () => {
+    const fs = await import('node:fs');
+    const text = fs.readFileSync('tests/fixtures/v1-recording.json', 'utf8');
+    const raw = JSON.parse(text);
+    const r = parseRecording(text);
+    expect(r.phases).toHaveLength(raw.phases.length);
+    r.phases.forEach((p, i) => {
+      const oldTexts = raw.phases[i].events.map((e: { text: string }) => e.text);
+      expect(p.sections.map(s => s.actions[0]!.text)).toEqual(oldTexts);
+      expect(p.sections.every(s => s.actions.length === 1 && s.kind === 'unit' && s.zone === null)).toBe(true);
+    });
+    expect(r.stats).toEqual(raw.stats);
+  });
+  test('rejects formatVersion 3', () => {
+    const r = JSON.parse(serializeRecording(makeRecording(finishedGame())));
+    r.formatVersion = 3;
+    expectImportError(() => parseRecording(JSON.stringify(r)), 'This file was made with a newer version of The Reaping.');
+  });
+  test('rejects encounter section without exactly one clash', () => {
+    const r = JSON.parse(serializeRecording(makeRecording(finishedGame())));
+    const s = r.phases[0].sections[0];
+    s.kind = 'encounter'; s.sideB = []; s.actions = s.actions.map((a: { step: string }) => ({ ...a, step: 'solo' }));
+    expect(() => parseRecording(JSON.stringify(r))).toThrow(ImportError);
+  });
+  test('rejects unknown step', () => {
+    const r = JSON.parse(serializeRecording(makeRecording(finishedGame())));
+    r.phases[0].sections[0].actions[0].step = 'dance';
+    expect(() => parseRecording(JSON.stringify(r))).toThrow(ImportError);
+  });
+  test('rejects unknown zone', () => {
+    const r = JSON.parse(serializeRecording(makeRecording(finishedGame())));
+    r.phases[0].sections[0].zone = 'moon';
+    expect(() => parseRecording(JSON.stringify(r))).toThrow(ImportError);
+  });
+  test('setup files stay at format 1', () => {
+    expect(JSON.parse(serializeSetup(sampleSetup())).formatVersion).toBe(1);
+  });
+});

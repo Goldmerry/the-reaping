@@ -1,13 +1,17 @@
 import type { Gender, GameState, ImageRef, PhaseRecord } from '../engine/types';
 import { getStats, type GameStats } from '../engine/stats';
 import { ImportError, MESSAGES } from './errors';
-import { APP_VERSION, FORMAT_VERSION, parseImage, readEnvelope } from './setupFile';
+import { APP_VERSION, parseImage, readEnvelope } from './setupFile';
+import { upgradePhase } from './legacy';
+
+/** v2: phases hold sections of actions. v1 (flat events) is still accepted and converted. */
+export const RECORDING_FORMAT = 2;
 
 export interface CastMember { id: string; name: string; gender: Gender; district: number; image: ImageRef | null }
 
 export interface Recording {
   type: 'hgs-recording';
-  formatVersion: 1;
+  formatVersion: 2;
   appVersion: string;
   createdAt: string;
   cast: CastMember[];
@@ -23,7 +27,7 @@ export function makeRecording(state: GameState): Recording {
   if (!state.over) throw new Error('Recordings can only be made once the Games are over');
   return {
     type: 'hgs-recording',
-    formatVersion: FORMAT_VERSION,
+    formatVersion: RECORDING_FORMAT,
     appVersion: APP_VERSION,
     createdAt: new Date().toISOString(),
     cast: castFromState(state),
@@ -42,18 +46,35 @@ const isNum = (v: unknown): v is number => typeof v === 'number' && Number.isFin
 const TIMES = ['morning', 'afternoon', 'night'];
 const MODES = ['opening', 'normal', 'arena', 'feast'];
 const ENDS = ['split', 'quarrel', 'betrayal', 'death', 'final'];
+const ZONE_IDS = ['cornucopia', 'forest', 'river', 'hills', 'caves', 'meadow'];
+const STEPS = ['solo', 'approach', 'clash', 'aftermath'];
 const fail = (): never => { throw new Error('invalid'); };
 
-function checkPhase(p: unknown, ids: Set<string>): void {
+function checkPhase(p: unknown, ids: Set<string>, version: number): void {
   if (!isObj(p) || !isNum(p.day) || !TIMES.includes(p.time as string) || !MODES.includes(p.mode as string) ||
     typeof p.title !== 'string' || !(p.intro === null || typeof p.intro === 'string') ||
-    !Array.isArray(p.events) || !isStrArr(p.deaths)) fail();
+    !isStrArr(p.deaths)) fail();
   const phase = p as Record<string, unknown>;
   for (const id of phase.deaths as string[]) if (!ids.has(id)) fail();
-  for (const e of phase.events as unknown[]) {
-    if (!isObj(e) || typeof e.text !== 'string' || !isStrArr(e.participants) || !isStrArr(e.deaths)) fail();
-    const ev = e as Record<string, unknown>;
-    for (const id of [...(ev.participants as string[]), ...(ev.deaths as string[])]) if (!ids.has(id)) fail();
+  const known = (arr: unknown) => isStrArr(arr) && arr.every(id => ids.has(id));
+  const checkAction = (e: unknown, v1: boolean) => {
+    if (!isObj(e) || typeof e.text !== 'string' || typeof e.templateId !== 'string' || !known(e.participants) || !known(e.deaths)) fail();
+    if (!v1 && !STEPS.includes((e as Record<string, unknown>).step as string)) fail();
+  };
+  if (version === 1) {
+    if (!Array.isArray(phase.events)) fail();
+    for (const e of phase.events as unknown[]) checkAction(e, true);
+    return;
+  }
+  if (!Array.isArray(phase.sections)) fail();
+  for (const sec of phase.sections as unknown[]) {
+    if (!isObj(sec) || !['unit', 'encounter'].includes(sec.kind as string) || !known(sec.sideA) || !known(sec.sideB) ||
+      !(sec.zone === null || ZONE_IDS.includes(sec.zone as string)) || !Array.isArray(sec.actions) || sec.actions.length < 1) fail();
+    const section = sec as Record<string, unknown>;
+    for (const a of section.actions as unknown[]) checkAction(a, false);
+    const clashes = (section.actions as { step: string }[]).filter(a => a.step === 'clash').length;
+    if (section.kind === 'encounter' && clashes !== 1) fail();
+    if (section.kind === 'unit' && clashes !== 0) fail();
   }
 }
 
@@ -77,7 +98,7 @@ function checkStats(stats: unknown, ids: Set<string>): void {
 }
 
 export function parseRecording(text: string): Recording {
-  const data = readEnvelope(text, 'hgs-recording', MESSAGES.notRecording);
+  const data = readEnvelope(text, 'hgs-recording', MESSAGES.notRecording, RECORDING_FORMAT);
   try {
     const { cast, phases, stats } = data;
     if (!Array.isArray(cast) || cast.length < 2 || !Array.isArray(phases) || phases.length < 1 || !isObj(stats)) throw new Error();
@@ -88,15 +109,15 @@ export function parseRecording(text: string): Recording {
       ids.add(c.id);
       return { id: c.id, name: c.name, gender: c.gender as Gender, district: c.district, image: parseImage(c.image) };
     });
-    for (const p of phases) checkPhase(p, ids);
+    for (const p of phases) checkPhase(p, ids, data.formatVersion as number);
     checkStats(stats, ids);
     return {
       type: 'hgs-recording',
-      formatVersion: 1,
+      formatVersion: RECORDING_FORMAT,
       appVersion: typeof data.appVersion === 'string' ? data.appVersion : 'unknown',
       createdAt: typeof data.createdAt === 'string' ? data.createdAt : '',
       cast: parsedCast,
-      phases: phases as PhaseRecord[],
+      phases: phases.map(upgradePhase),
       stats: stats as unknown as GameStats,
     };
   } catch {

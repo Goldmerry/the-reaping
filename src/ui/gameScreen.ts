@@ -26,7 +26,7 @@ export function renderPhaseBody(rec: PhaseRecord, cast: CastMap): HTMLElement {
   return h('section', { class: 'phase' },
     rec.intro && h('p', { class: 'intro' }, rec.intro),
     h('ol', { class: 'events' },
-      rec.events.map((e, i) => {
+      rec.sections.flatMap(s => s.actions).map((e, i) => {
         const died = e.deaths.length > 0;
         return h('li', { class: `event${died ? ' death' : ''}${e.participants.length > 3 ? ' crowd' : ''}`, style: { animationDelay: `${Math.min(i, 12) * 40}ms` } },
           h('div', { class: 'faces' }, e.participants.map(id => face(cast, id, { dead: e.deaths.includes(id), size: 'md' }))),

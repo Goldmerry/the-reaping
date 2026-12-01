@@ -34,7 +34,7 @@ function playChecked(districts: number, per: number, seed: number): GameState {
     }
     const rec = advance(s);
     phases++;
-    const seen = rec.events.flatMap(e => e.participants);
+    const seen = rec.sections.flatMap(s => s.actions).flatMap(e => e.participants);
     // Participants are living at phase start and appear once.
     expect(new Set(seen).size).toBe(seen.length);
     for (const id of seen) expect(aliveBefore.has(id)).toBe(true);
@@ -42,16 +42,16 @@ function playChecked(districts: number, per: number, seed: number): GameState {
     if (!s.over) expect(seen.length).toBe(aliveBefore.size);
     // Allies at phase start appear in the same event (unless the phase stopped before them).
     for (const members of alliancesBefore.values()) {
-      const idx = new Set(members.filter(m => seen.includes(m)).map(m => rec.events.findIndex(e => e.participants.includes(m))));
+      const idx = new Set(members.filter(m => seen.includes(m)).map(m => rec.sections.flatMap(s => s.actions).findIndex(e => e.participants.includes(m))));
       expect(idx.size).toBeLessThanOrEqual(1);
       if (!s.over) expect(members.every(m => seen.includes(m))).toBe(true);
     }
-    for (const e of rec.events) fired.set(e.templateId, (fired.get(e.templateId) ?? 0) + 1);
+    for (const e of rec.sections.flatMap(s => s.actions)) fired.set(e.templateId, (fired.get(e.templateId) ?? 0) + 1);
     expect(s.day).toBeLessThanOrEqual(40);
   }
   // Nobody appears after their death.
   s.log.forEach((rec, i) => {
-    for (const id of rec.events.flatMap(e => e.participants)) {
+    for (const id of rec.sections.flatMap(s => s.actions).flatMap(e => e.participants)) {
       const d = s.tributes.find(t => t.id === id)!.death;
       if (d) expect(d.phaseIndex).toBeGreaterThanOrEqual(i);
     }

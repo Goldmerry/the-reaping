@@ -45,7 +45,18 @@ export interface Alliance {
   ended: { day: number; time: TimeOfDay; reason: AllianceEnd } | null;
 }
 
-export interface EventRecord { templateId: string; text: string; participants: string[]; deaths: string[] }
+export type ActionStep = 'solo' | 'approach' | 'clash' | 'aftermath';
+export interface ActionRecord { templateId: string; text: string; participants: string[]; deaths: string[]; step: ActionStep }
+export interface SectionRecord {
+  kind: 'unit' | 'encounter';
+  /** unit: the acting unit's members. encounter: side A (initiators). */
+  sideA: string[];
+  /** encounter only: side B. Empty for unit sections. */
+  sideB: string[];
+  /** Where the section ends (after any moves). Null for sections converted from v1 recordings. */
+  zone: ZoneId | null;
+  actions: ActionRecord[];
+}
 
 export interface PhaseRecord {
   day: number;
@@ -54,7 +65,7 @@ export interface PhaseRecord {
   hazard: HazardId | null;
   title: string;
   intro: string | null;
-  events: EventRecord[];
+  sections: SectionRecord[];
   deaths: string[];
 }
 

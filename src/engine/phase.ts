@@ -1,5 +1,5 @@
 import type { Rng } from './rng';
-import type { EventRecord, EventTemplate, GameState, PhaseRecord, Tribute } from './types';
+import type { ActionRecord, EventTemplate, GameState, PhaseRecord, SectionRecord, Tribute } from './types';
 import { applyEffects, planEffects, type Binding } from './effects';
 import { optionsFor, unitsOf, type PhaseEnv } from './select';
 import { render, type TextSubject } from './text';
@@ -35,7 +35,7 @@ export function resolvePhase(
   const phaseIndex = state.log.length;
   const record: PhaseRecord = {
     day: state.day, time: state.time, mode: env.mode, hazard: env.hazard,
-    title: env.title ?? '', intro: env.intro ?? null, events: [], deaths: [],
+    title: env.title ?? '', intro: env.intro ?? null, sections: [], deaths: [],
   };
   const isAlive = (id: string) => state.tributes.find(t => t.id === id)?.alive === true;
   const livingCount = () => state.tributes.filter(t => t.alive).length;
@@ -60,8 +60,17 @@ export function resolvePhase(
     applyEffects(state, planned, phaseIndex);
     const participants = [...choice.binding.U, ...choice.binding.V];
     participants.forEach(id => used.add(id));
-    const event: EventRecord = { templateId: choice.template.id, text, participants, deaths: [...planned.deaths] };
-    record.events.push(event);
+    const isMeet = choice.template.shape === 'meet';
+    const action: ActionRecord = {
+      templateId: choice.template.id, text, participants, deaths: [...planned.deaths], step: isMeet ? 'clash' : 'solo',
+    };
+    const sideA = choice.binding.U.map(id => state.tributes.find(t => t.id === id) as Tribute);
+    const zoneOf = sideA.find(t => t.alive) ?? sideA[sideA.length - 1];
+    const section: SectionRecord = {
+      kind: isMeet ? 'encounter' : 'unit', sideA: [...choice.binding.U], sideB: isMeet ? [...choice.binding.V] : [],
+      zone: zoneOf ? zoneOf.zone : null, actions: [action],
+    };
+    record.sections.push(section);
     record.deaths.push(...planned.deaths);
   }
   return record;

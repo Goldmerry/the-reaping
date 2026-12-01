@@ -9,7 +9,7 @@ import type { PhaseRecord } from '../src/engine/types';
 
 const setup = () => randomizeSetup(defaultSetup(), createRng(3));
 const rec = (day: number, time: PhaseRecord['time'], deaths: string[] = []): PhaseRecord => ({
-  day, time, mode: 'normal', hazard: null, title: '', intro: null, events: [], deaths,
+  day, time, mode: 'normal', hazard: null, title: '', intro: null, sections: [], deaths,
 });
 
 function playLive(seed = 5): Session {
@@ -63,7 +63,7 @@ test('replay of a recording yields the same screens and event text as the live s
   if (live.kind !== 'live') throw new Error();
   const replay: Session = { kind: 'replay', recording: makeRecording(live.game), cursor: 0 };
   expect(sessionScreens(replay)).toEqual(sessionScreens(live));
-  const texts = (phases: PhaseRecord[]) => phases.flatMap(p => p.events.map(e => e.text));
+  const texts = (phases: PhaseRecord[]) => phases.flatMap(p => p.sections.flatMap(s => s.actions).map(e => e.text));
   if (replay.kind === 'replay') expect(texts(replay.recording.phases)).toEqual(texts(live.game.log));
   expect(castOf(replay)).toEqual(castOf(live));
 });
