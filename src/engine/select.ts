@@ -119,7 +119,8 @@ export function optionsFor(
   const alive = state.tributes.filter(t => t.alive).length;
   const finalUnit = env.finalAlliance && unit.length > 1 && unit.length === alive;
   const zone = map.get(unit[0] as string)?.zone;
-  const partnersHere = partners.filter(p => map.get(p[0] as string)?.zone === zone);
+  // Aftermaths belong to an encounter that already happened, so the other side may have fled elsewhere.
+  const partnersHere = env.clash ? partners : partners.filter(p => map.get(p[0] as string)?.zone === zone);
   const options: Option[] = [];
 
   // A meet template's weight is shared across nearby partners, so crowds raise encounter odds

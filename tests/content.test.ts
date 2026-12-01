@@ -6,6 +6,7 @@ import type { EventTemplate, Gender, HazardId, PhaseMode, TimeOfDay } from '../s
 const MINIMUMS: Record<string, number> = {
   opening: 18, flavor: 25, survival: 18, items: 14, injury: 12, sponsor: 8, feast: 8,
   social: 22, combat: 22, deaths: 12, final: 4, arena: 34,
+  approach: 20, aftermath: 20, followup: 15,
 };
 
 test('total templates ≥ 150', () => {
@@ -123,6 +124,55 @@ test('every template renders for all genders and group sizes', () => {
           expect(out, t.id).not.toContain('{');
           expect(out, t.id).not.toContain('}');
         }
+      }
+    }
+  }
+});
+
+// ---------- Multi-action turn content ----------
+const SIZES = [1, 2, 3, 4, 5, 6];
+const fitsSize = (n: number, r: [number, number] | undefined) => n >= (r?.[0] ?? 1) && n <= (r?.[1] ?? 1);
+
+test('follow-up actions are tagged, unit-shaped and normal-mode', () => {
+  const ups = ALL_TEMPLATES.filter(t => category(t) === 'followup');
+  for (const t of ups) {
+    expect(t.tags, t.id).toContain('followUp');
+    expect(t.shape, t.id).toBe('unit');
+    expect(t.modes, t.id).toEqual(['normal']);
+    expect(t.role, t.id).toBeUndefined();
+  }
+  expect(ALL_TEMPLATES.filter(t => t.tags?.includes('followUp')).length).toBeGreaterThanOrEqual(15);
+  for (const time of TIMES) {
+    const ok = ups.some(t => !t.when && fitsSize(1, t.uSize) && fitsSize(6, t.uSize) && (!t.times || t.times.includes(time)));
+    expect(ok, `followUp fallback ${time}`).toBe(true);
+  }
+});
+
+test('role templates only in their own files and with their rules', () => {
+  for (const t of ALL_TEMPLATES) {
+    if (t.role) expect(category(t), t.id).toBe(t.role);
+    if (category(t) === 'approach' || category(t) === 'aftermath') {
+      expect(t.role, t.id).toBe(category(t));
+      expect(t.shape, t.id).toBe('meet');
+      expect(t.modes, t.id).toEqual(['normal']);
+    }
+    if (t.role === 'approach') {
+      for (const e of t.effects) expect(e.kind, t.id).toBe('grudge');
+    }
+    if (t.role === 'aftermath') {
+      expect(t.when, t.id).toBeTypeOf('function');
+      for (const e of t.effects) expect(['kill', 'ally', 'leave', 'disband'], t.id).not.toContain(e.kind);
+    }
+  }
+});
+
+test('approach fallback exists for every unit size pair', () => {
+  const approaches = ALL_TEMPLATES.filter(t => t.role === 'approach' && !t.when);
+  for (const time of TIMES) {
+    for (const u of SIZES) {
+      for (const v of SIZES) {
+        const ok = approaches.some(t => fitsSize(u, t.uSize) && fitsSize(v, t.vSize) && (!t.times || t.times.includes(time)));
+        expect(ok, `approach ${u}v${v} ${time}`).toBe(true);
       }
     }
   }

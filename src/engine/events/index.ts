@@ -11,6 +11,9 @@ import { COMBAT_EVENTS } from './combat';
 import { DEATH_EVENTS } from './deaths';
 import { FINAL_EVENTS } from './final';
 import { ARENA_EVENTS } from './arena';
+import { APPROACH_EVENTS } from './approach';
+import { AFTERMATH_EVENTS } from './aftermath';
+import { FOLLOW_UP_EVENTS } from './followup';
 
 export const ALL_TEMPLATES: readonly EventTemplate[] = [
   ...OPENING_EVENTS,
@@ -25,4 +28,7 @@ export const ALL_TEMPLATES: readonly EventTemplate[] = [
   ...DEATH_EVENTS,
   ...FINAL_EVENTS,
   ...ARENA_EVENTS,
+  ...APPROACH_EVENTS,
+  ...AFTERMATH_EVENTS,
+  ...FOLLOW_UP_EVENTS,
 ];
