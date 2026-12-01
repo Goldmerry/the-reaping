@@ -25,9 +25,13 @@ export function phaseHeading(rec: PhaseRecord): { kicker: string; title: string;
     : { kicker, title: rec.title, special: true };
 }
 
-function sectionHeader(sec: SectionRecord, cast: CastMap, dead: Set<string>): HTMLElement {
+function sectionHeader(sec: SectionRecord, cast: CastMap, dead: Set<string>, dying: Set<string>): HTMLElement {
   const names = (ids: string[]) => nameList(ids.map(id => cast.get(id)?.name ?? '?'));
-  const faces = (ids: string[]) => h('span', { class: 'section-faces' }, ids.map(id => face(cast, id, { dead: dead.has(id), size: 'sm' })));
+  const faces = (ids: string[]) => h('span', { class: 'section-faces' }, ids.map(id => {
+    const el = face(cast, id, { dead: dead.has(id), size: 'sm' });
+    if (dying.has(id)) el.classList.add('dying');
+    return el;
+  }));
   if (sec.kind === 'encounter') {
     return h('div', { class: 'section-head' },
       faces(sec.sideA), h('span', { class: 'vs' }, 'VS'), faces(sec.sideB),
@@ -44,7 +48,7 @@ function sectionHeader(sec: SectionRecord, cast: CastMap, dead: Set<string>): HT
  * Renders a phase up to reveal `step`: earlier sections in full, the newest one with only its
  * revealed actions. `dead` holds tributes whose deaths have been revealed (portraits go grey).
  */
-export function renderPhaseBody(rec: PhaseRecord, cast: CastMap, step: number, dead: Set<string>): HTMLElement {
+export function renderPhaseBody(rec: PhaseRecord, cast: CastMap, step: number, dead: Set<string>, animate = true): HTMLElement {
   const shown = revealed(rec, step);
   const visible = rec.sections.slice(0, shown.sections);
   return h('section', { class: 'phase' },
@@ -55,15 +59,16 @@ export function renderPhaseBody(rec: PhaseRecord, cast: CastMap, step: number, d
         const newest = i === visible.length - 1;
         const actions = newest ? sec.actions.slice(0, shown.actionsInLast) : sec.actions;
         const lastAction = actions[actions.length - 1];
-        const flash = newest && !!lastAction && lastAction.deaths.length > 0;
-        const cls = ['section', sec.kind === 'encounter' ? 'encounter' : '', newest ? 'just-revealed' : '', flash ? 'flash' : '']
+        const flash = animate && newest && !!lastAction && lastAction.deaths.length > 0;
+        const dying = new Set(flash && lastAction ? lastAction.deaths : []);
+        const cls = ['section', sec.kind === 'encounter' ? 'encounter' : '', animate && newest ? 'just-revealed' : '', flash ? 'flash' : '']
           .filter(Boolean).join(' ');
         return h('article', { class: cls },
-          sectionHeader(sec, cast, dead),
+          sectionHeader(sec, cast, dead, dying),
           h('ol', { class: 'timeline' },
             actions.map((a, j) => {
               const died = a.deaths.length > 0;
-              const fresh = newest && j === actions.length - 1;
+              const fresh = animate && newest && j === actions.length - 1;
               return h('li', { class: [died ? 'death' : '', fresh ? 'just-revealed' : ''].filter(Boolean).join(' ') || null },
                 died && h('span', { class: 'visually-hidden' }, 'Death: '), a.text);
             })));

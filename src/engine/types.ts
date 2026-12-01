@@ -127,10 +127,12 @@ export interface Ctx {
   alive: number;
 }
 
-export type TemplateTag = 'finalBreak' | 'betrayal' | 'formsAlliance' | 'sponsor' | 'revenge' | 'followUp';
+/** selfStaged: a clash whose text sets its own scene, so no approach step may precede it. */
+export type TemplateTag = 'finalBreak' | 'betrayal' | 'formsAlliance' | 'sponsor' | 'revenge' | 'followUp' | 'selfStaged';
 
 /** Summary of an encounter's clash, available to aftermath templates. */
-export interface ClashInfo { templateId: string; deaths: string[]; injured: string[]; allied: boolean; itemsMoved: boolean }
+/** `theft`: side A took something from side B (not a gift or trade). */
+export interface ClashInfo { templateId: string; deaths: string[]; injured: string[]; allied: boolean; itemsMoved: boolean; theft: boolean }
 
 export interface EventTemplate {
   id: string;

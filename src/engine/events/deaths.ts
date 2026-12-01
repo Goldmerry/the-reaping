@@ -7,7 +7,7 @@ export const DEATH_EVENTS: EventTemplate[] = [
   {
     id: 'deaths.wounds', modes: NORMAL, shape: 'unit', weight: 1.5, when: c => isCritical(c.A),
     effects: [{ kind: 'kill', who: 'A', cause: 'succumbed to wounds' }],
-    text: '{A} succumbs to {A.their} wounds.',
+    text: '{A} {A#succumbs|succumb} to {A.their} wounds.',
   },
   {
     id: 'deaths.fever', modes: NORMAL, times: NIGHT, shape: 'unit', weight: 1, when: c => isCritical(c.A),
@@ -17,12 +17,12 @@ export const DEATH_EVENTS: EventTemplate[] = [
   {
     id: 'deaths.starvation', modes: NORMAL, shape: 'unit', weight: 3, when: c => isStarving(c.A),
     effects: [{ kind: 'kill', who: 'A', cause: 'starved' }],
-    text: '{A} is too weak from hunger to go on, and slips away quietly.',
+    text: '{A} {A#is|are} too weak from hunger to go on, and slips away quietly.',
   },
   {
     id: 'deaths.dehydration', modes: NORMAL, shape: 'unit', weight: 1.5, when: c => isParched(c.A),
     effects: [{ kind: 'kill', who: 'A', cause: 'died of thirst' }],
-    text: '{A} collapses from thirst and never wakes up.',
+    text: '{A} {A#collapses|collapse} from thirst and never wakes up.',
   },
   {
     id: 'deaths.cold', modes: NORMAL, times: NIGHT, shape: 'unit', weight: 0.3,
@@ -57,12 +57,12 @@ export const DEATH_EVENTS: EventTemplate[] = [
   {
     id: 'deaths.current', modes: NORMAL, shape: 'unit', weight: 0.12, when: c => inZone(c, 'river'),
     effects: [{ kind: 'kill', who: 'A', cause: 'drowned' }],
-    text: '{A} misjudges the river crossing and is swept away by the current.',
+    text: '{A} {A#misjudges|misjudge} the river crossing and is swept away by the current.',
   },
   {
     id: 'deaths.cliff', modes: NORMAL, shape: 'unit', weight: 0.12, when: c => inZone(c, 'hills'),
     effects: [{ kind: 'kill', who: 'A', cause: 'fell from a cliff' }],
-    text: '{A} loses {A.their} footing on a crumbling ledge and falls.',
+    text: '{A} {A#loses|lose} {A.their} footing on a crumbling ledge and falls.',
   },
   {
     id: 'deaths.cave-in', modes: NORMAL, shape: 'unit', weight: 0.1, when: c => inZone(c, 'caves'),
@@ -72,16 +72,16 @@ export const DEATH_EVENTS: EventTemplate[] = [
   {
     id: 'deaths.mire', modes: NORMAL, shape: 'unit', weight: 0.1, when: c => inZone(c, 'meadow'),
     effects: [{ kind: 'kill', who: 'A', cause: 'swallowed by a mire' }],
-    text: '{A} wanders into a hidden mire at the edge of the meadow and cannot pull {A.themself} free.',
+    text: '{A} {A#wanders|wander} into a hidden mire at the edge of the meadow and cannot pull {A.themself} free.',
   },
   {
     id: 'deaths.snake', modes: NORMAL, shape: 'unit', weight: 0.06,
     effects: [{ kind: 'kill', who: 'A', cause: 'bitten by a venomous snake' }],
-    text: '{A} is bitten by a venomous snake and is dead within the hour.',
+    text: '{A} {A#is|are} bitten by a venomous snake and is dead within the hour.',
   },
   {
     id: 'deaths.mine', modes: NORMAL, shape: 'unit', weight: 0.06,
     effects: [{ kind: 'kill', who: 'A', cause: 'triggered a hidden mine' }],
-    text: '{A} steps on a pressure plate the Gamemakers buried in the dirt.',
+    text: '{A} {A#steps|step} on a pressure plate the Gamemakers buried in the dirt.',
   },
 ];

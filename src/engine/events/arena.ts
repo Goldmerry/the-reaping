@@ -16,22 +16,22 @@ export const ARENA_EVENTS: EventTemplate[] = [
   {
     id: 'arena.fire-burned', ...h('wildfire'), shape: 'unit', weight: 1,
     effects: [{ kind: 'injure', who: 'A' }, { kind: 'move', who: 'U' }],
-    text: '{A} is caught by the edge of the fire and badly burned before reaching {zone}.',
+    text: '{A} {A#is|are} caught by the edge of the fire and badly burned before reaching {zone}.',
   },
   {
     id: 'arena.fire-death', ...h('wildfire'), shape: 'unit', weight: 0.8,
     effects: [{ kind: 'kill', who: 'A', cause: 'burned in the wildfire' }],
-    text: '{A} is trapped between the flames and a cliff face, and cannot escape the fire.',
+    text: '{A} {A#is|are} trapped between the flames and a cliff face, and cannot escape the fire.',
   },
   {
     id: 'arena.fire-river', ...h('wildfire'), shape: 'unit', weight: 0.8,
     effects: [{ kind: 'move', who: 'U', to: 'river' }],
-    text: '{A} dives into {zone} and waits out the fire underwater, surfacing only to breathe.',
+    text: '{A} {A#dives|dive} into {zone} and waits out the fire underwater, surfacing only to breathe.',
   },
   {
     id: 'arena.fire-drag', ...h('wildfire'), shape: 'unit', uSize: GROUP, roles: A_B_IN_U, weight: 1,
     effects: [{ kind: 'move', who: 'U' }],
-    text: '{A} drags {B} through the smoke, and the group reaches {zone} together.',
+    text: '{A} {A#drags|drag} {B} through the smoke, and the group reaches {zone} together.',
   },
   {
     id: 'arena.fire-left-behind', ...h('wildfire'), shape: 'unit', uSize: GROUP, roles: A_IN_U, weight: 0.5,
@@ -47,22 +47,22 @@ export const ARENA_EVENTS: EventTemplate[] = [
   {
     id: 'arena.flood-swept', ...h('flood'), shape: 'unit', weight: 0.8,
     effects: [{ kind: 'kill', who: 'A', cause: 'drowned in the flood' }],
-    text: '{A} is knocked off {A.their} feet by the surging water and dragged under.',
+    text: '{A} {A#is|are} knocked off {A.their} feet by the surging water and dragged under.',
   },
   {
     id: 'arena.flood-loses-item', ...h('flood'), shape: 'unit', weight: 1, when: c => hasAnyItem(c.A),
     effects: [{ kind: 'take', from: 'A', to: null, item: 'anyItem' }],
-    text: '{A} reaches high ground, but the water tears {A.their} {item} away.',
+    text: '{A} {A#reaches|reach} high ground, but the water tears {A.their} {item} away.',
   },
   {
     id: 'arena.flood-tree', ...h('flood'), shape: 'unit', weight: 1,
     effects: [{ kind: 'injure', who: 'A' }],
-    text: '{A} clings to a tree as the flood batters {A.them}, and comes away bruised and half-drowned.',
+    text: '{A} {A#clings|cling} to a tree as the flood batters {A.them}, and comes away bruised and half-drowned.',
   },
   {
     id: 'arena.flood-rescue', ...h('flood'), shape: 'unit', uSize: GROUP, roles: A_B_IN_U, weight: 1,
     effects: [],
-    text: '{A} hauls {B} out of the water just in time.',
+    text: '{A} {A#hauls|haul} {B} out of the water just in time.',
   },
   {
     id: 'arena.flood-group-loss', ...h('flood'), shape: 'unit', uSize: GROUP, roles: A_IN_U, weight: 0.5,
@@ -83,12 +83,12 @@ export const ARENA_EVENTS: EventTemplate[] = [
   {
     id: 'arena.fog-death', ...h('fog'), shape: 'unit', weight: 0.8,
     effects: [{ kind: 'kill', who: 'A', cause: 'choked by poison fog' }],
-    text: '{A} stumbles blindly through the fog until {A.their} lungs give out.',
+    text: '{A} {A#stumbles|stumble} blindly through the fog until {A.their} lungs give out.',
   },
   {
     id: 'arena.fog-cloth', ...h('fog'), shape: 'unit', weight: 0.6,
     effects: [],
-    text: '{A} soaks a strip of cloth and breathes through it, waiting out the fog with streaming eyes.',
+    text: '{A} {A#soaks|soak} a strip of cloth and breathes through it, waiting out the fog with streaming eyes.',
   },
   {
     id: 'arena.fog-carry', ...h('fog'), shape: 'unit', uSize: GROUP, roles: A_B_IN_U, weight: 1,
@@ -109,17 +109,17 @@ export const ARENA_EVENTS: EventTemplate[] = [
   {
     id: 'arena.mutts-mauled', ...h('mutts'), shape: 'unit', weight: 1,
     effects: [{ kind: 'injure', who: 'A' }],
-    text: '{A} is mauled by a mutt before scrambling up a tree out of reach.',
+    text: '{A} {A#is|are} mauled by a mutt before scrambling up a tree out of reach.',
   },
   {
     id: 'arena.mutts-killed', ...h('mutts'), shape: 'unit', weight: 0.8,
     effects: [{ kind: 'kill', who: 'A', cause: 'killed by mutts' }],
-    text: '{A} is run down by a pack of mutts.',
+    text: '{A} {A#is|are} run down by a pack of mutts.',
   },
   {
     id: 'arena.mutts-fight', ...h('mutts'), shape: 'unit', weight: 1, when: c => hasWeapon(c.A),
     effects: [],
-    text: '{A} fights off a snarling mutt with {A.their} {A.weapon}.',
+    text: '{A} {A#fights|fight} off a snarling mutt with {A.their} {A.weapon}.',
   },
   {
     id: 'arena.mutts-group-bite', ...h('mutts'), shape: 'unit', uSize: GROUP, roles: A_IN_U, weight: 1,
@@ -145,7 +145,7 @@ export const ARENA_EVENTS: EventTemplate[] = [
   {
     id: 'arena.quake-crushed', ...h('quake'), shape: 'unit', weight: 0.6,
     effects: [{ kind: 'kill', who: 'A', cause: 'crushed in the earthquake' }],
-    text: '{A} is crushed beneath a rockslide.',
+    text: '{A} {A#is|are} crushed beneath a rockslide.',
   },
   {
     id: 'arena.quake-chasm', ...h('quake'), shape: 'unit', weight: 0.3,
@@ -155,12 +155,12 @@ export const ARENA_EVENTS: EventTemplate[] = [
   {
     id: 'arena.quake-rib', ...h('quake'), shape: 'unit', weight: 1,
     effects: [{ kind: 'injure', who: 'A' }],
-    text: '{A} is thrown against a boulder and cracks a rib.',
+    text: '{A} {A#is|are} thrown against a boulder and cracks a rib.',
   },
   {
     id: 'arena.quake-save', ...h('quake'), shape: 'unit', uSize: GROUP, roles: A_B_IN_U, weight: 1,
     effects: [],
-    text: '{A} grabs {B} as the ground splits open and pulls {B.them} to safety.',
+    text: '{A} {A#grabs|grab} {B} as the ground splits open and pulls {B.them} to safety.',
   },
   // --- Deep freeze ---
   {
@@ -171,12 +171,12 @@ export const ARENA_EVENTS: EventTemplate[] = [
   {
     id: 'arena.freeze-frostbite', ...h('freeze'), shape: 'unit', weight: 1,
     effects: [{ kind: 'injure', who: 'A' }],
-    text: '{A} loses all feeling in {A.their} fingers to frostbite.',
+    text: '{A} {A#loses|lose} all feeling in {A.their} fingers to frostbite.',
   },
   {
     id: 'arena.freeze-death', ...h('freeze'), shape: 'unit', weight: 0.8, when: c => !hasItem(c.A, 'sleepingBag'),
     effects: [{ kind: 'kill', who: 'A', cause: 'froze to death' }],
-    text: '{A} curls up against the cold and never wakes up.',
+    text: '{A} {A#curls|curl} up against the cold and never wakes up.',
   },
   {
     id: 'arena.freeze-bag', ...h('freeze'), shape: 'unit', weight: 2, when: c => hasItem(c.A, 'sleepingBag'),
@@ -202,7 +202,7 @@ export const ARENA_EVENTS: EventTemplate[] = [
   {
     id: 'arena.shrink-hide', ...h('convergence'), shape: 'unit', weight: 0.6,
     effects: [],
-    text: '{A} hides inside the mouth of the Cornucopia itself, barely breathing.',
+    text: '{A} {A#hides|hide} inside the mouth of the Cornucopia itself, barely breathing.',
   },
   {
     id: 'arena.shrink-dig-in', ...h('convergence'), shape: 'unit', uSize: GROUP, weight: 0.8,

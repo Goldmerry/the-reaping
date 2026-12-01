@@ -70,3 +70,8 @@ test('leadingSubject', () => {
   expect(leadingSubject('{zone} is quiet.')).toBeNull();
   expect(leadingSubject("{A}'s wound turns red.")).toBeNull();
 });
+
+test('pronoun subject replaces only the first mention', () => {
+  expect(render('{A} charges {B}. {A} barely escapes.', { A: ava, B: sam }, {}, { pronounSubject: 'A' }))
+    .toBe('She charges Sam. Ava barely escapes.');
+});

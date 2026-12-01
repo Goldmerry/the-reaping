@@ -117,7 +117,8 @@ export function parseRecording(text: string): Recording {
       appVersion: typeof data.appVersion === 'string' ? data.appVersion : 'unknown',
       createdAt: typeof data.createdAt === 'string' ? data.createdAt : '',
       cast: parsedCast,
-      phases: phases.map(upgradePhase),
+      // v1 phases are always rebuilt from their validated events; any `sections` they carry is ignored.
+      phases: phases.map(p => upgradePhase(data.formatVersion === 1 ? { ...(p as object), sections: undefined } : p)),
       stats: stats as unknown as GameStats,
     };
   } catch {

@@ -22,6 +22,32 @@ const fired = new Map<string, number>();
 const BY_ID = new Map(ALL_TEMPLATES.map(t => [t.id, t]));
 const advanceMs48: number[] = [];
 const soloCounts = [0, 0, 0, 0];
+const lint: string[] = [];
+const nb = { sections: 0, allNamed: 0 };
+const PRONOUN_START = /^(She|He|They)/;
+
+/** Prose checks over one phase's sections (consistency is the product's top priority). */
+function lintPhase(s: GameState, rec: GameState['log'][number]): void {
+  for (const sec of rec.sections) {
+    let sideADied = false;
+    sec.actions.forEach((a, i) => {
+      if (/[.!?] [a-z]/.test(a.text)) lint.push(`lowercase sentence: ${a.text}`);
+      if (/^They [a-z]+s /.test(a.text)) lint.push(`they + singular verb: ${a.text}`);
+      if (/^They /.test(a.text) && / (and|but|then) (wraps|repacks|kills|slips|waits|escapes|disappears|counts|wounds|takes|vanishes|swings|sprints|roasts|packs|heads|drinks|digs|cuts|cracks|bandages|grits|holds|drops|falls|follows|fires|finishes|lands|lets|makes|mutters|pulls|signals|sleeps|strikes|swears|wrenches) /.test(a.text)) lint.push(`they + later singular verb: ${a.text}`);
+      if (i > 0 && sideADied && PRONOUN_START.test(a.text)) lint.push(`pronoun after a death: ${sec.actions.map(x => x.text).join(' | ')}`);
+      if (a.deaths.some(d => sec.sideA.includes(d))) sideADied = true;
+      const prev = sec.actions[i - 1];
+      if (prev && (a.templateId === 'aftermath.prize' || a.templateId === 'aftermath.get-it-back') &&
+        (prev.templateId === 'items.trade' || prev.templateId === 'social.ally-gift')) lint.push(`theft aftermath after a gift: ${prev.text} | ${a.text}`);
+      if (prev && prev.step === 'approach' && BY_ID.get(a.templateId)?.tags?.includes('selfStaged')) lint.push(`approach before self-staged clash: ${prev.text} | ${a.text}`);
+    });
+    const solo = sec.kind === 'unit' && sec.sideA.length === 1 && sec.actions.length > 1 ? s.tributes.find(t => t.id === sec.sideA[0]) : undefined;
+    if (solo?.gender === 'nonbinary') {
+      nb.sections++;
+      if (sec.actions.every(a => a.text.startsWith(solo.name + ' ') || a.text.startsWith(solo.name + "'s "))) nb.allNamed++;
+    }
+  }
+}
 const finalDays24: number[] = [];
 const openingDeathShare24: number[] = [];
 
@@ -39,6 +65,7 @@ function playChecked(districts: number, per: number, seed: number): GameState {
     const rec = advance(s);
     if (s.totalTributes === 48) advanceMs48.push(performance.now() - t0);
     phases++;
+    lintPhase(s, rec);
     // Turn limits per phase mode, and encounter step structure.
     for (const sec of rec.sections) {
       const steps = sec.actions.map(a => a.step);
@@ -138,6 +165,13 @@ describe('soak', () => {
     const mean = advanceMs48.reduce((a, b) => a + b, 0) / advanceMs48.length;
     console.log(`48-tribute mean advance() ${mean.toFixed(2)} ms`);
     expect(mean).toBeLessThan(50);
+  });
+
+  test('prose lint finds no continuity slips', () => {
+    expect(lint.slice(0, 10)).toEqual([]);
+    const share = nb.allNamed / Math.max(1, nb.sections);
+    console.log(`nonbinary solo multi-action sections naming them every time: ${(share * 100).toFixed(1)}%`);
+    expect(share).toBeLessThan(0.10);
   });
 
   test('every template fires at least once', () => {

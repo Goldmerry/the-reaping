@@ -11,7 +11,7 @@ export const SURVIVAL_EVENTS: EventTemplate[] = [
   {
     id: 'survival.forage', modes: NORMAL, times: DAY, shape: 'unit', uSize: ANY, weight: hungryBoost(0.8),
     effects: [{ kind: 'eat', who: 'U' }],
-    text: '{U} {U#forages|forage} for roots and berries and {U#scrapes|scrape} together a decent meal.',
+    text: '{U} {U#forages|forage} for roots and wild berries and {U#scrapes|scrape} together a decent meal.',
   },
   {
     id: 'survival.fish', modes: NORMAL, times: DAY, shape: 'unit', uSize: ANY, weight: hungryBoost(1.5),
@@ -42,7 +42,7 @@ export const SURVIVAL_EVENTS: EventTemplate[] = [
   {
     id: 'survival.shelter', modes: NORMAL, times: AFTERNOON, shape: 'unit', uSize: ANY, weight: 0.7,
     effects: [],
-    text: '{U} {U#builds|build} a lean-to from branches and leaves before dark.',
+    text: '{U} {U#builds|build} a lean-to from fallen branches before dark.',
   },
   {
     id: 'survival.cave-corner', modes: NORMAL, shape: 'unit', uSize: ANY, weight: 1,
@@ -54,13 +54,13 @@ export const SURVIVAL_EVENTS: EventTemplate[] = [
     id: 'survival.hunt', modes: NORMAL, times: DAY, shape: 'unit', weight: hungryBoost(1),
     when: c => hasWeapon(c.A),
     effects: [{ kind: 'eat', who: 'A' }],
-    text: '{A} brings down a rabbit with {A.their} {A.weapon} and roasts it over a tiny fire.',
+    text: '{A} {A#brings|bring} down a rabbit with {A.their} {A.weapon} and {A#roasts|roast} it over a tiny fire.',
   },
   {
     id: 'survival.snares', modes: NORMAL, times: DAY, shape: 'unit', weight: hungryBoost(1),
     when: c => hasItem(c.A, 'rope'),
     effects: [{ kind: 'eat', who: 'A' }],
-    text: '{A} uses {A.their} rope to set snares, and by evening has caught a meal.',
+    text: '{A} {A#uses|use} {A.their} rope to set snares, and by evening has caught a meal.',
   },
   {
     id: 'survival.fire', modes: NORMAL, times: NIGHT, shape: 'unit', uSize: ANY, weight: 1,
@@ -72,13 +72,13 @@ export const SURVIVAL_EVENTS: EventTemplate[] = [
     id: 'survival.sleeping-bag', modes: NORMAL, times: NIGHT, shape: 'unit', weight: 1,
     when: c => hasItem(c.A, 'sleepingBag'),
     effects: [],
-    text: '{A} zips {A.themself} into {A.their} sleeping bag and sleeps soundly.',
+    text: '{A} {A#zips|zip} {A.themself} into {A.their} sleeping bag and sleeps soundly.',
   },
   {
     id: 'survival.shiver', modes: NORMAL, times: NIGHT, shape: 'unit', weight: 0.6,
     when: c => !hasItem(c.A, 'sleepingBag'),
     effects: [],
-    text: '{A} shivers through the night with nothing to keep {A.them} warm.',
+    text: '{A} {A#shivers|shiver} through the night with nothing to keep {A.them} warm.',
   },
   {
     id: 'survival.dig-water', modes: NORMAL, shape: 'unit', weight: 1.5,
@@ -96,33 +96,33 @@ export const SURVIVAL_EVENTS: EventTemplate[] = [
     id: 'survival.river-wash', modes: NORMAL, times: DAY, shape: 'unit', weight: 1,
     when: c => inZone(c, 'river'),
     effects: [{ kind: 'drink', who: 'A' }],
-    text: '{A} washes the grime from {A.their} face in the river and drinks deeply.',
+    text: '{A} {A#washes|wash} the grime from {A.their} face in the river and {A#drinks|drink} deeply.',
   },
   {
     id: 'survival.eat-rations', modes: NORMAL, shape: 'unit', weight: 1.5,
     when: c => hasItem(c.A, 'food') && (c.A?.hunger ?? 0) >= 3,
     effects: [{ kind: 'consume', who: 'A', item: 'food' }],
-    text: '{A} eats a careful portion of {A.their} rations.',
+    text: '{A} {A#eats|eat} a careful portion of {A.their} rations.',
   },
   {
     id: 'survival.group-share-food', modes: NORMAL, shape: 'unit', uSize: GROUP, weight: hungryBoost(1),
     roles: [{ key: 'A', from: 'U' }],
     when: c => hasItem(c.A, 'food'),
     effects: [{ kind: 'consume', who: 'A', item: 'food' }, { kind: 'eat', who: 'U' }],
-    text: '{A} shares {A.their} food with the rest of the group.',
+    text: '{A} {A#shares|share} {A.their} food with the rest of the group.',
   },
   {
     id: 'survival.group-share-water', modes: NORMAL, shape: 'unit', uSize: GROUP, weight: thirstyBoost(1),
     roles: [{ key: 'A', from: 'U' }],
     when: c => hasItem(c.A, 'water'),
     effects: [{ kind: 'consume', who: 'A', item: 'water' }, { kind: 'drink', who: 'U' }],
-    text: '{A} passes around {A.their} flask of water, and everyone gets a mouthful.',
+    text: '{A} {A#passes|pass} around {A.their} flask of water, and everyone gets a mouthful.',
   },
   {
     id: 'survival.group-hunt', modes: NORMAL, times: DAY, shape: 'unit', uSize: GROUP, weight: hungryBoost(0.8),
     roles: [{ key: 'A', from: 'U' }],
     when: c => hasWeapon(c.A),
     effects: [{ kind: 'eat', who: 'U' }],
-    text: '{A} leads a hunt with {A.their} {A.weapon}, and the whole group eats that night.',
+    text: '{A} {A#leads|lead} a hunt with {A.their} {A.weapon}, and the whole group eats that night.',
   },
 ];

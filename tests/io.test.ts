@@ -171,3 +171,12 @@ describe('recording format v2', () => {
     expect(JSON.parse(serializeSetup(sampleSetup())).formatVersion).toBe(1);
   });
 });
+
+test('a v1 recording cannot smuggle in unvalidated sections', async () => {
+  const fs = await import('node:fs');
+  const raw = JSON.parse(fs.readFileSync('tests/fixtures/v1-recording.json', 'utf8'));
+  raw.phases[0].sections = [{ kind: 'bogus', sideA: ['nobody'], actions: 'x' }];
+  const r = parseRecording(JSON.stringify(raw));
+  expect(r.phases[0]!.sections.every(s => s.kind === 'unit' && Array.isArray(s.actions))).toBe(true);
+  expect(r.phases[0]!.sections.map(s => s.actions[0]!.text)).toEqual(raw.phases[0].events.map((e: { text: string }) => e.text));
+});

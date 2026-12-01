@@ -59,64 +59,64 @@ export const FLAVOR_EVENTS: EventTemplate[] = [
   {
     id: 'flavor.climb-tree', modes: NORMAL, times: DAY, shape: 'unit', weight: 0.6,
     effects: [],
-    text: '{A} climbs high into a tree to get a look at the arena.',
+    text: '{A} {A#climbs|climb} high into a tree to get a look at the arena.',
   },
   {
     id: 'flavor.practice', modes: NORMAL, times: DAY, shape: 'unit', weight: 0.8, when: c => hasWeapon(c.A),
     effects: [],
-    text: '{A} practices with {A.their} {A.weapon} until {A.their} arms ache.',
+    text: '{A} {A#practices|practice} with {A.their} {A.weapon} until {A.their} arms ache.',
   },
   {
     id: 'flavor.homesick', modes: NORMAL, times: NIGHT, shape: 'unit', weight: 0.7,
     effects: [],
-    text: '{A} thinks about home and quietly cries {A.themself} to sleep.',
+    text: '{A} {A#thinks|think} about home and quietly cries {A.themself} to sleep.',
   },
   {
     id: 'flavor.nightmare', modes: NORMAL, times: NIGHT, shape: 'unit', weight: 0.6,
     effects: [],
-    text: '{A} wakes from a nightmare and doesn\'t close {A.their} eyes again until dawn.',
+    text: '{A} {A#wakes|wake} from a nightmare and doesn\'t close {A.their} eyes again until dawn.',
   },
   {
     id: 'flavor.thicket', modes: NORMAL, shape: 'unit', weight: 0.7,
     effects: [],
-    text: '{A} hides in a thicket and waits for the danger {A.they} {A|imagines|imagine} to pass.',
+    text: '{A} {A#hides|hide} in a thicket and {A#waits|wait} for the danger {A.they} {A|imagines|imagine} to pass.',
   },
   {
     id: 'flavor.stock-take', modes: NORMAL, times: AFTERNOON, shape: 'unit', weight: 0.6,
     effects: [],
-    text: '{A} takes stock of what little {A.they} {A|has|have} left, then counts it all again.',
+    text: '{A} {A#takes|take} stock of what little {A.they} {A|has|have} left, then {A#counts|count} it all again.',
   },
   {
     id: 'flavor.footprints', modes: NORMAL, times: MORNING, shape: 'unit', weight: 0.6,
     effects: [{ kind: 'move', who: 'U' }],
-    text: '{A} finds fresh footprints near {A.their} camp and quickly relocates to {zone}.',
+    text: '{A} {A#finds|find} fresh footprints near {A.their} camp and quickly relocates to {zone}.',
   },
   {
     id: 'flavor.hum', modes: NORMAL, shape: 'unit', weight: 0.5,
     effects: [],
-    text: '{A} hums a song from home under {A.their} breath to stay calm.',
+    text: '{A} {A#hums|hum} a song from home under {A.their} breath to stay calm.',
   },
   {
     id: 'flavor.noise-dark', modes: NORMAL, times: NIGHT, shape: 'unit', weight: 0.6,
     effects: [],
-    text: '{A} hears something moving in the dark and holds {A.their} breath until it passes.',
+    text: '{A} {A#hears|hear} something moving in the dark and {A#holds|hold} {A.their} breath until it passes.',
   },
   {
     id: 'flavor.map', modes: NORMAL, times: MORNING, shape: 'unit', weight: 0.5,
     effects: [],
-    text: '{A} scratches a rough map of the arena into the dirt.',
+    text: '{A} {A#scratches|scratch} a rough map of the arena into the dirt.',
   },
   {
     id: 'flavor.talk-camera', modes: NORMAL, times: DAY, shape: 'unit', weight: 0.4,
     effects: [],
-    text: '{A} looks up at the sky and mutters something to the watching audience.',
+    text: '{A} {A#looks|look} up at the sky and {A#mutters|mutter} something to the watching audience.',
   },
   // --- Groups ---
   {
     id: 'flavor.group-watch', modes: NORMAL, times: NIGHT, shape: 'unit', uSize: GROUP, weight: 1,
     roles: [{ key: 'A', from: 'U' }],
     effects: [],
-    text: '{A} keeps watch while the rest of the group sleeps.',
+    text: '{A} {A#keeps|keep} watch while the rest of the group sleeps.',
   },
   {
     id: 'flavor.group-stories', modes: NORMAL, times: NIGHT, shape: 'unit', uSize: GROUP, weight: 0.8,
@@ -137,12 +137,12 @@ export const FLAVOR_EVENTS: EventTemplate[] = [
     id: 'flavor.group-joke', modes: NORMAL, times: AFTERNOON, shape: 'unit', uSize: GROUP, weight: 0.6,
     roles: [{ key: 'A', from: 'U' }],
     effects: [],
-    text: '{A} makes a terrible joke, and for a moment the whole group forgets where they are.',
+    text: '{A} {A#makes|make} a terrible joke, and for a moment the whole group forgets where they are.',
   },
   {
     id: 'flavor.group-train', modes: NORMAL, times: DAY, shape: 'unit', uSize: GROUP, weight: 0.6,
     roles: [{ key: 'A', from: 'U' }, { key: 'B', from: 'U' }],
     effects: [],
-    text: '{A} teaches {B} a few tricks for fighting at close quarters.',
+    text: '{A} {A#teaches|teach} {B} a few tricks for fighting at close quarters.',
   },
 ];

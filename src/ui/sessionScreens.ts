@@ -14,7 +14,7 @@ import { renderVictorBody } from './victorScreen';
 import { renderStatsBody } from './statsScreen';
 import { AutoplayController, SPEEDS, STEP_MS } from './autoplay';
 
-const ui = { rosterOpen: false, busy: false, lastRemain: -1, lastCursor: -1, lastGames: null as object | null };
+const ui = { rosterOpen: false, busy: false, lastRemain: -1, lastCursor: -1, lastGames: null as object | null, lastStepKey: '' };
 
 /** The context autoplay ticks act on (the last one rendered). */
 let activeCtx: AppCtx | null = null;
@@ -82,7 +82,12 @@ export function renderSessionScreen(ctx: AppCtx): HTMLElement {
     ui.rosterOpen = false;
     ui.lastRemain = -1;
     ui.lastCursor = -1;
+    ui.lastStepKey = '';
   }
+  // Reveal animations play only when the step actually changed (not when closing a panel or changing settings).
+  const stepKey = `${s.cursor}:${s.step ?? 0}`;
+  const animate = stepKey !== ui.lastStepKey;
+  ui.lastStepKey = stepKey;
   const screens = sessionScreens(s);
   const screen = currentScreen(s);
   const castList = castOf(s);
@@ -109,7 +114,7 @@ export function renderSessionScreen(ctx: AppCtx): HTMLElement {
   };
 
   let body: HTMLElement;
-  if (screen.kind === 'phase') body = renderPhaseBody(phases[screen.index]!, cast, s.step ?? 0, dead);
+  if (screen.kind === 'phase') body = renderPhaseBody(phases[screen.index]!, cast, s.step ?? 0, dead, animate);
   else if (screen.kind === 'fallen') body = renderFallenBody(phases, screen.day, cast);
   else if (screen.kind === 'victor') {
     body = renderVictorBody(statsOf(s), cast, {

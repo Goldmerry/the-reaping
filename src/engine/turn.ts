@@ -64,7 +64,9 @@ function pronounFor(state: GameState, o: Option): string | undefined {
   const subjectId = k === 'A' ? o.binding.roles.A : o.binding.U[0];
   const nonbinarySolo = solo && !!subjectId && tributeOf(state, subjectId).gender === 'nonbinary';
   const agreesWithThey = text.startsWith(`{${k}} {${k}#`) || text.startsWith(`{${k}} {${k}|`);
-  if (nonbinarySolo && !agreesWithThey) return undefined;
+  // A later plain singular verb ("…and wraps it") would read "They clean … and wraps", so keep the name.
+  const laterPlainVerb = /(\band|\bbut|\bthen|,) (?!(?:as|is|his|its|this|was)\b)[a-z]+s\b/.test(text.slice(text.indexOf('}') + 1));
+  if (nonbinarySolo && (!agreesWithThey || laterPlainVerb)) return undefined;
   return k;
 }
 
@@ -99,7 +101,7 @@ function playEncounter(
   const section: SectionRecord = { kind: 'encounter', sideA: [...U], sideB: [...V], zone: null, actions: [] };
   const normal = env.mode === 'normal';
 
-  if (normal && rng.chance(APPROACH_CHANCE)) {
+  if (normal && !clash.template.tags?.includes('selfStaged') && rng.chance(APPROACH_CHANCE)) {
     const opts = optionsFor(state, U, [V], env, templates, rng, t => t.role === 'approach');
     if (opts.length > 0) section.actions.push(perform(state, rng.weighted(opts, o => o.weight), 'approach', rng, phaseIndex, false));
   }
@@ -119,9 +121,12 @@ function playEncounter(
       }),
       allied: clash.template.effects.some(e => e.kind === 'ally'),
       itemsMoved: clash.template.effects.some(e => e.kind === 'give' || e.kind === 'take'),
+      theft: clash.template.effects.some(e => e.kind === 'take' && e.from === 'B' && e.to === 'A'),
     };
     const opts = optionsFor(state, U, [V], { ...env, clash: info }, templates, rng, t => t.role === 'aftermath');
-    if (opts.length > 0) section.actions.push(perform(state, rng.weighted(opts, o => o.weight), 'aftermath', rng, phaseIndex, true));
+    // If side A lost someone in the clash, name the survivors rather than risk the pronoun reading as the dead.
+    const sideAIntact = !clashRecord.deaths.some(d => U.includes(d));
+    if (opts.length > 0) section.actions.push(perform(state, rng.weighted(opts, o => o.weight), 'aftermath', rng, phaseIndex, sideAIntact));
   }
   section.zone = zoneOf(state, U);
   return section;
@@ -172,7 +177,10 @@ export function playTurn(
     }
 
     own ??= { kind: 'unit', sideA: [...members], sideB: [], zone: null, actions: [] };
-    const record = perform(state, choice, 'solo', rng, phaseIndex, own.actions.length > 0);
+    // After a death in this section, name the survivors: a pronoun could read as the dead tribute acting.
+    const sideA = own.sideA;
+    const intact = !own.actions.some(a => a.deaths.some(d => sideA.includes(d)));
+    const record = perform(state, choice, 'solo', rng, phaseIndex, own.actions.length > 0 && intact);
     own.actions.push(record);
     result.deaths.push(...record.deaths);
     if (endsTurn(choice.template)) break;

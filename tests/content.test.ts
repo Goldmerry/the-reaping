@@ -177,3 +177,30 @@ test('approach fallback exists for every unit size pair', () => {
     }
   }
 });
+
+// ---------- Prose consistency (final review) ----------
+test('subject-led templates make their opening verb agree, so "they" reads correctly', () => {
+  for (const t of ALL_TEMPLATES) {
+    expect(/^\{[AU]\} [a-z]+s\b/.test(t.text), `${t.id}: ${t.text}`).toBe(false);
+  }
+});
+
+test('approach scenery that names terrain is guarded by zone', () => {
+  const TERRAIN = /\b(water|stream|river|trees|forest|grass|valley|clearing|meadow|hills?|cave)\b/i;
+  for (const t of ALL_TEMPLATES.filter(x => x.role === 'approach')) {
+    if (TERRAIN.test(t.text)) expect(t.when, `${t.id}: ${t.text}`).toBeTypeOf('function');
+  }
+});
+
+test('small aftermath continuity fixes', () => {
+  const byId = new Map(ALL_TEMPLATES.map(t => [t.id, t]));
+  expect(byId.get('aftermath.wary')!.times).toEqual(['night']);
+  expect(byId.get('aftermath.survivor-loot')!.text).not.toMatch(/limps/);
+});
+
+test('clashes that stage their own scene are tagged so no approach precedes them', () => {
+  const STAGED = ['social.back-away', 'social.ally-dark', 'items.steal-sleeping', 'combat.night-kill', 'combat.bow-shot',
+    'combat.spear-throw', 'combat.rock', 'combat.lone-strike', 'combat.group-faceoff'];
+  const byId = new Map(ALL_TEMPLATES.map(t => [t.id, t]));
+  for (const id of STAGED) expect(byId.get(id)?.tags, id).toContain('selfStaged');
+});

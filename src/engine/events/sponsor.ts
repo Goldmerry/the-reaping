@@ -16,7 +16,7 @@ export const SPONSOR_EVENTS: EventTemplate[] = [
   {
     id: 'sponsor.medicine', modes: NORMAL, shape: 'unit', weight: 0.06, tags: ['sponsor'],
     effects: [{ kind: 'give', who: 'A', item: 'medicine' }],
-    text: '{A} receives a gift from a sponsor: {aItem}.',
+    text: '{A} {A#receives|receive} a gift from a sponsor: {aItem}.',
   },
   {
     id: 'sponsor.weapon', modes: NORMAL, shape: 'unit', weight: 0.06, tags: ['sponsor'],
@@ -37,7 +37,7 @@ export const SPONSOR_EVENTS: EventTemplate[] = [
   {
     id: 'sponsor.note', modes: NORMAL, shape: 'unit', weight: 0.05,
     effects: [],
-    text: '{A} receives a parachute with nothing inside but a note: "Keep going."',
+    text: '{A} {A#receives|receive} a parachute with nothing inside but a note: "Keep going."',
   },
   {
     id: 'sponsor.group-feast', modes: NORMAL, shape: 'unit', uSize: GROUP, weight: 0.08, tags: ['sponsor'],

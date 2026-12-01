@@ -34,14 +34,17 @@ export interface RenderOptions {
   pronounSubject?: string;
 }
 
-function resolve(token: string, subjects: Record<string, TextSubject>, vars: Record<string, string>, opts: RenderOptions): string {
+/** Per-render pronoun state: the first bare mention becomes the pronoun; later mentions use the name. */
+interface PronounState { phase: 'unused' | 'active' | 'done' }
+
+function resolve(token: string, subjects: Record<string, TextSubject>, vars: Record<string, string>, opts: RenderOptions, ps: PronounState): string {
   // Verb agreement: {X|sing|plur} agrees with the pronoun, {X#sing|plur} with the name
   // (or with the pronoun when X is rendered as a pronoun).
   const agree = /^([A-Z])([|#])([^|]*)\|([^|]*)$/.exec(token);
   if (agree) {
     const key = agree[1] as string;
     const s = subject(subjects, key, token);
-    const byPronoun = agree[2] === '|' || opts.pronounSubject === key;
+    const byPronoun = agree[2] === '|' || (opts.pronounSubject === key && ps.phase === 'active');
     const plural = byPronoun ? pronounPlural(s) : isGroup(s);
     return (plural ? agree[4] : agree[3]) as string;
   }
@@ -50,7 +53,13 @@ function resolve(token: string, subjects: Record<string, TextSubject>, vars: Rec
     const key = dotted[1] as string;
     const s = subject(subjects, key, token);
     const prop = dotted[2];
-    if (prop === undefined && opts.pronounSubject === key) return PRONOUNS[isGroup(s) ? 'group' : (s.gender ?? 'group')].they;
+    if (prop === undefined && opts.pronounSubject === key) {
+      if (ps.phase === 'unused') {
+        ps.phase = 'active';
+        return PRONOUNS[isGroup(s) ? 'group' : (s.gender ?? 'group')].they;
+      }
+      ps.phase = 'done';
+    }
     if (prop === undefined) return nameList(s.names);
     if (prop === 'weapon') {
       if (!s.firstWeapon) throw new Error(`{${token}}: subject has no weapon`);
@@ -73,7 +82,8 @@ function resolve(token: string, subjects: Record<string, TextSubject>, vars: Rec
 
 /** Renders an event template. Throws on any unresolved placeholder. */
 export function render(template: string, subjects: Record<string, TextSubject>, vars: Record<string, string>, opts: RenderOptions = {}): string {
-  const out = template.replace(/\{([^}]+)\}/g, (_m, token: string) => resolve(token, subjects, vars, opts));
+  const ps: PronounState = { phase: 'unused' };
+  const out = template.replace(/\{([^}]+)\}/g, (_m, token: string) => resolve(token, subjects, vars, opts, ps));
   return capitalizeFirst(out);
 }
 

@@ -15,7 +15,7 @@ export const SOCIAL_EVENTS: EventTemplate[] = [
   {
     id: 'social.ally-water', modes: NORMAL, times: DAY, shape: 'meet', weight: 0.5, when: canAlly, tags: ['formsAlliance'],
     effects: [{ kind: 'ally', a: 'U', b: 'V' }, { kind: 'drink', who: 'U' }, { kind: 'drink', who: 'V' }],
-    text: '{A} offers {B} a drink of water instead of a fight. By nightfall, the two are allies.',
+    text: '{A} {A#offers|offer} {B} a drink of water instead of a fight. By nightfall, the two are allies.',
   },
   {
     id: 'social.ally-home', modes: NORMAL, shape: 'meet', weight: 1.5, tags: ['formsAlliance'],
@@ -24,7 +24,7 @@ export const SOCIAL_EVENTS: EventTemplate[] = [
     text: '{A} and {B} were neighbors back home. Neither can bring {A.themself} to fight, so they team up.',
   },
   {
-    id: 'social.ally-dark', modes: NORMAL, times: NIGHT, shape: 'meet', weight: 0.5, when: canAlly, tags: ['formsAlliance'],
+    id: 'social.ally-dark', modes: NORMAL, times: NIGHT, shape: 'meet', weight: 0.5, when: canAlly, tags: ['selfStaged', 'formsAlliance'],
     effects: [{ kind: 'ally', a: 'U', b: 'V' }],
     text: '{A} and {B} stumble into each other in the dark and, instead of fighting, share a fire.',
   },
@@ -32,7 +32,7 @@ export const SOCIAL_EVENTS: EventTemplate[] = [
     id: 'social.ally-gift', modes: NORMAL, shape: 'meet', weight: 0.4, tags: ['formsAlliance'],
     when: c => canAlly(c) && hasAnyItem(c.A),
     effects: [{ kind: 'take', from: 'A', to: 'B', item: 'anyItem' }, { kind: 'ally', a: 'U', b: 'V' }],
-    text: '{A} offers {B} {A.their} {item} as a sign of trust, and the two become allies.',
+    text: '{A} {A#offers|offer} {B} {A.their} {item} as a sign of trust, and the two become allies.',
   },
   {
     id: 'social.join-group', modes: NORMAL, shape: 'meet', uSize: [2, 5], roles: A_IN_U_B_IN_V, weight: 0.7,
@@ -44,23 +44,23 @@ export const SOCIAL_EVENTS: EventTemplate[] = [
     id: 'social.recruit', modes: NORMAL, times: DAY, shape: 'meet', uSize: [2, 5], roles: A_IN_U_B_IN_V, weight: 0.5,
     when: canAlly, tags: ['formsAlliance'],
     effects: [{ kind: 'ally', a: 'U', b: 'V' }],
-    text: '{A} convinces the others that {B} is more useful alive, and {B} joins the group.',
+    text: '{A} {A#convinces|convince} the others that {B} is more useful alive, and {B} joins the group.',
   },
   // --- Encounters that don't become alliances ---
   {
     id: 'social.refused', modes: NORMAL, shape: 'meet', weight: 0.5,
     effects: [{ kind: 'move', who: 'V' }],
-    text: '{A} offers {B} an alliance. {B} refuses and slips away toward {zone}.',
+    text: '{A} {A#offers|offer} {B} an alliance. {B} refuses and slips away toward {zone}.',
   },
   {
-    id: 'social.back-away', modes: NORMAL, shape: 'meet', uSize: [1, 6], vSize: [1, 6], weight: 0.7,
+    id: 'social.back-away', modes: NORMAL, shape: 'meet', uSize: [1, 6], vSize: [1, 6], weight: 0.7, tags: ['selfStaged'],
     effects: [{ kind: 'move', who: 'V' }],
     text: '{U} {U#spots|spot} {V} across a clearing. Nobody wants a fight today, and {V} {V#backs|back} off toward {zone}.',
   },
   {
     id: 'social.mercy', modes: NORMAL, shape: 'meet', weight: 0.4, when: c => hasWeapon(c.A),
     effects: [{ kind: 'move', who: 'V' }],
-    text: '{A} has {B} at the point of {A.their} {A.weapon}, but lowers it and lets {B.them} run to {zone}.',
+    text: '{A} {A#has|have} {B} at the point of {A.their} {A.weapon}, but lowers it and lets {B.them} run to {zone}.',
   },
   // --- Inside alliances ---
   {
@@ -81,7 +81,7 @@ export const SOCIAL_EVENTS: EventTemplate[] = [
   {
     id: 'social.suspicion', modes: NORMAL, shape: 'unit', uSize: GROUP, roles: AB_IN_U, weight: c => 0.2 + 0.6 * endgameFactor(c),
     effects: [{ kind: 'grudge', holder: 'A', against: 'B' }],
-    text: '{A} catches {B} eyeing {A.their} supplies and decides to sleep with one eye open.',
+    text: '{A} {A#catches|catch} {B} eyeing {A.their} supplies and decides to sleep with one eye open.',
   },
   {
     id: 'social.split-amicable', modes: NORMAL, times: DAY, shape: 'unit', uSize: GROUP, roles: [{ key: 'A', from: 'U' }],
@@ -104,13 +104,13 @@ export const SOCIAL_EVENTS: EventTemplate[] = [
     id: 'social.go-alone', modes: NORMAL, shape: 'unit', uSize: [3, 6], roles: [{ key: 'A', from: 'U' }],
     weight: c => 0.1 + 0.4 * endgameFactor(c),
     effects: [{ kind: 'leave', who: 'A', reason: 'split' }, { kind: 'move', who: 'A' }],
-    text: '{A} decides {A.they} {A|is|are} better off alone and slips away from the group toward {zone}.',
+    text: '{A} {A#decides|decide} {A.they} {A|is|are} better off alone and slips away from the group toward {zone}.',
   },
   // --- Betrayal ---
   {
     id: 'social.betray-sleep', modes: NORMAL, times: NIGHT, shape: 'unit', uSize: GROUP, roles: AB_IN_U, weight: 0.12, tags: ['betrayal'],
     effects: [{ kind: 'kill', who: 'B', by: 'A', cause: 'betrayed by an ally' }, { kind: 'move', who: 'A' }],
-    text: '{A} waits until {B} falls asleep, then kills {B.them} and slips away to {zone}.',
+    text: '{A} {A#waits|wait} until {B} falls asleep, then kills {B.them} and slips away to {zone}.',
   },
   {
     id: 'social.betray-day', modes: NORMAL, times: DAY, shape: 'unit', uSize: GROUP, roles: AB_IN_U, weight: 0.08, tags: ['betrayal'],
@@ -125,7 +125,7 @@ export const SOCIAL_EVENTS: EventTemplate[] = [
       { kind: 'take', from: 'B', to: 'A', item: 'anyItem' }, { kind: 'leave', who: 'A', reason: 'betrayal' },
       { kind: 'move', who: 'A' }, { kind: 'grudge', holder: 'U', against: 'A' },
     ],
-    text: '{A} steals {B}\'s {item} in the night and abandons the group, heading for {zone}.',
+    text: '{A} {A#steals|steal} {B}\'s {item} in the night and abandons the group, heading for {zone}.',
   },
   // --- Grief ---
   {
@@ -138,6 +138,6 @@ export const SOCIAL_EVENTS: EventTemplate[] = [
     id: 'social.vow', modes: NORMAL, shape: 'unit', weight: 0.5,
     when: c => (c.A?.grudges.length ?? 0) > 0,
     effects: [],
-    text: '{A} sharpens a stick by the fire and swears {A.they} will have revenge.',
+    text: '{A} {A#sharpens|sharpen} a stick by the fire and swears {A.they} will have revenge.',
   },
 ];

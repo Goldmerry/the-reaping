@@ -326,3 +326,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 }
 /* The footer wraps to two rows on phones: leave room so the last section isn't hidden behind it. */
 @media (max-width: 520px) { .session-screen { padding-bottom: 190px; } }
+
+/* Newly fallen portraits fade to grey once, when their death is revealed. */
+.portrait.dying img { animation: grey-out .6s ease-out; }
+@keyframes grey-out { from { filter: none; } }

@@ -493,3 +493,17 @@ test('autoplay preference persists', async () => {
   second.ctx.prefs.autoplay = false;
   second.ctx.savePrefs();
 });
+
+// ---------- Animation replay (final review) ----------
+test('closing the Tributes panel does not replay reveal animations', async () => {
+  const { root } = await mountHand();
+  click(root, 'button.proceed'); // approach
+  click(root, 'button.proceed'); // clash: death
+  expect(root.querySelector('.section.flash')).not.toBeNull();
+  expect(root.querySelector('.portrait.dying')).not.toBeNull();
+  click(root, 'button.open-roster');
+  click(root, 'button.close-roster');
+  expect(root.querySelector('.section.flash')).toBeNull();
+  expect(root.querySelector('.just-revealed')).toBeNull();
+  expect(root.querySelector('.portrait.dying')).toBeNull();
+});

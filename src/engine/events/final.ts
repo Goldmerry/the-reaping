@@ -27,6 +27,6 @@ export const FINAL_EVENTS: EventTemplate[] = [
     id: 'final.first-strike', modes: NORMAL, shape: 'unit', uSize: GROUP, roles: [{ key: 'A', from: 'U' }, { key: 'B', from: 'U' }],
     weight: 0.7, tags: ['finalBreak', 'betrayal'],
     effects: [{ kind: 'kill', who: 'B', by: 'A', cause: 'betrayed by an ally' }, { kind: 'disband', who: 'U', reason: 'final' }],
-    text: '{A} knows only one of them can win, and strikes first. {B} never sees it coming.',
+    text: '{A} {A#knows|know} only one of them can win, and strikes first. {B} never sees it coming.',
   },
 ];
