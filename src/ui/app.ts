@@ -3,6 +3,7 @@ import { defaultSetup } from '../engine/setup';
 import { KEYS, type Store } from '../io/persist';
 import type { Session } from '../session/session';
 import { upgradeSession } from '../io/legacy';
+import { coercePrefs, type Prefs } from './autoplay';
 import { h } from './dom';
 import { renderSetupScreen } from './setupScreen';
 
@@ -18,6 +19,9 @@ export interface AppCtx {
   /** A saved session found at startup, offered for resuming. */
   resumable: Session | null;
   importError: string | null;
+  /** Per-device viewing preferences (autoplay). */
+  prefs: Prefs;
+  savePrefs(): void;
   show(view: View): void;
   rerender(): void;
   setSession(s: Session | null): void;
@@ -39,6 +43,7 @@ function isSetup(v: unknown): v is Setup {
 export async function mountApp(root: HTMLElement, store: Store): Promise<AppCtx> {
   const savedSetup = await store.get<Setup>(KEYS.setup);
   const savedSession = await store.get<unknown>(KEYS.session);
+  const savedPrefs = await store.get<unknown>(KEYS.prefs);
   let setupTimer: ReturnType<typeof setTimeout> | null = null;
   let warnedSaveFail = false;
   const toastHost = h('div', { class: 'toasts', role: 'status', 'aria-live': 'polite' });
@@ -58,6 +63,10 @@ export async function mountApp(root: HTMLElement, store: Store): Promise<AppCtx>
     view: 'setup',
     resumable: upgradeSession(savedSession),
     importError: null,
+    prefs: coercePrefs(savedPrefs),
+    savePrefs() {
+      void store.set(KEYS.prefs, ctx.prefs);
+    },
     show(view) {
       ctx.view = view;
       ctx.rerender();

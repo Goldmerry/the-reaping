@@ -288,3 +288,41 @@ button, input, select, textarea { font: inherit; color: inherit; }
 }
 .timeline li.death { color: #f1a196; }
 .timeline li.death::before { background: var(--danger); box-shadow: 0 0 0 3px rgba(217, 96, 79, .25); }
+
+/* ---------- Footer: autoplay controls ---------- */
+.footer-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
+.autoplay-controls { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.autoplay-toggle.active { background: rgba(227, 163, 63, .18); border-color: var(--accent); color: var(--accent-strong); }
+.segmented.speed { padding: 2px; }
+.segmented.speed button {
+  min-height: 32px; padding: 0 10px; border: 0; border-radius: 999px; background: transparent;
+  color: var(--muted); font-size: 12px; font-weight: 600; cursor: pointer;
+}
+.segmented.speed button.on { background: var(--accent); color: var(--accent-ink); }
+@media (max-width: 520px) {
+  .footer-inner { flex-wrap: wrap; }
+  .footer-right { width: 100%; justify-content: space-between; }
+}
+
+/* ---------- Reveal animations (transform-only: content never starts hidden) ---------- */
+.section.just-revealed { animation: section-in .35s ease-out; }
+.timeline li.just-revealed { animation: beat-in .3s ease-out; }
+@keyframes section-in { from { transform: translateY(10px); } }
+@keyframes beat-in { from { transform: translateX(-8px); } }
+.section.flash { animation: section-in .35s ease-out, death-flash .7s ease-out, shake .3s ease-in-out .1s; }
+@keyframes death-flash { from { box-shadow: 0 0 0 2px var(--danger), 0 0 28px rgba(217, 96, 79, .55); } }
+@keyframes shake {
+  0%, 100% { translate: 0; }
+  25% { translate: -4px 0; }
+  75% { translate: 4px 0; }
+}
+.portrait img { transition: filter .4s ease; }
+.remaining strong.tick { animation: tick .5s ease-out; }
+@keyframes tick { 0% { transform: scale(1.35); color: var(--danger); } 100% { transform: scale(1); } }
+.portrait.xl { animation: victor-glow 2.4s ease-in-out infinite alternate; }
+@keyframes victor-glow {
+  from { box-shadow: 0 0 0 3px var(--accent), 0 0 24px rgba(227, 163, 63, .25); }
+  to { box-shadow: 0 0 0 3px var(--accent-strong), 0 0 56px rgba(227, 163, 63, .55); }
+}
+/* The footer wraps to two rows on phones: leave room so the last section isn't hidden behind it. */
+@media (max-width: 520px) { .session-screen { padding-bottom: 190px; } }

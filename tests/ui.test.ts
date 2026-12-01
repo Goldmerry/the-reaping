@@ -6,7 +6,7 @@ import { handleImportText, handleRecordingText } from '../src/ui/setupScreen';
 import { openStore } from '../src/io/persist';
 import { makeRecording, serializeRecording } from '../src/io/recording';
 import { advance, newGame } from '../src/engine/game';
-import { defaultSetup } from '../src/engine/setup';
+import { defaultSetup, resizeSetup } from '../src/engine/setup';
 
 async function mount() {
   const root = document.createElement('div');
@@ -392,4 +392,104 @@ test('encounter header shows both sides and VS', async () => {
   expect(enc.querySelector('.vs')!.textContent).toBe('VS');
   expect(enc.querySelector('.section-names')!.textContent).toBe('N1 vs N2');
   expect(sections(root)[0]!.querySelector('.section-tag')!.textContent).toBe('the forest');
+});
+
+// ---------- Autoplay ----------
+import { vi } from 'vitest';
+import { STEP_MS } from '../src/ui/autoplay';
+
+function withFakeTimers<T>(fn: () => Promise<T> | T) {
+  return async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    try { await fn(); } finally { vi.useRealTimers(); }
+  };
+}
+const stepNow = (ctx: { session: Session | null }) => ctx.session?.step ?? 0;
+
+test('autoplay advances one step per interval', withFakeTimers(async () => {
+  const { root, ctx } = await mountHand();
+  click(root, 'button.autoplay-toggle');
+  expect(root.querySelector('button.autoplay-toggle')!.getAttribute('aria-pressed')).toBe('true');
+  vi.advanceTimersByTime(STEP_MS.normal - 100);
+  expect(stepNow(ctx)).toBe(0);
+  vi.advanceTimersByTime(100);
+  expect(stepNow(ctx)).toBe(1);
+  vi.advanceTimersByTime(STEP_MS.normal);
+  expect(stepNow(ctx)).toBe(2);
+  click(root, 'button.autoplay-toggle'); // off
+}));
+
+test('autoplay moves through a Fallen screen and stops at the Victor screen', withFakeTimers(async () => {
+  const { root, ctx } = await mount();
+  const g = newGame(resizeSetup(defaultSetup(), 3, 1), 4);
+  while (!g.over) advance(g);
+  ctx.setSession({ kind: 'replay', recording: makeRecording(g), cursor: 0, step: 0 });
+  ctx.show('session');
+  click(root, 'button.autoplay-toggle');
+  click(root, 'button.speed-fast');
+  let sawFallen = false;
+  for (let i = 0; i < 400 && currentScreen(ctx.session!).kind !== 'victor'; i++) {
+    vi.advanceTimersByTime(STEP_MS.fast * 2);
+    if (currentScreen(ctx.session!).kind === 'fallen') sawFallen = true;
+  }
+  expect(sawFallen).toBe(true);
+  expect(currentScreen(ctx.session!).kind).toBe('victor');
+  vi.advanceTimersByTime(60_000);
+  expect(currentScreen(ctx.session!).kind).toBe('victor');
+  ctx.prefs.autoplay = false; // the Victor screen has no autoplay controls
+}));
+
+test('autoplay pauses while the roster is open', withFakeTimers(async () => {
+  const { root, ctx } = await mountHand();
+  click(root, 'button.autoplay-toggle');
+  click(root, 'button.open-roster');
+  vi.advanceTimersByTime(STEP_MS.normal * 5);
+  expect(stepNow(ctx)).toBe(0);
+  click(root, 'button.close-roster');
+  vi.advanceTimersByTime(STEP_MS.normal);
+  expect(stepNow(ctx)).toBe(1);
+  click(root, 'button.autoplay-toggle'); // off
+}));
+
+test('leaving the session stops autoplay', withFakeTimers(async () => {
+  const { root, ctx } = await mountHand();
+  click(root, 'button.autoplay-toggle');
+  click(root, 'button.to-setup');
+  const kept = ctx.resumable;
+  vi.advanceTimersByTime(STEP_MS.normal * 5);
+  expect(ctx.resumable).toBe(kept);
+  expect(kept?.step ?? 0).toBe(0);
+  expect(root.querySelector('.setup-screen')).not.toBeNull();
+  ctx.prefs.autoplay = false;
+}));
+
+test('tapping Continue during autoplay advances once and reschedules', withFakeTimers(async () => {
+  const { root, ctx } = await mountHand();
+  click(root, 'button.autoplay-toggle');
+  vi.advanceTimersByTime(1000);
+  click(root, 'button.proceed');
+  expect(stepNow(ctx)).toBe(1);
+  vi.advanceTimersByTime(STEP_MS.normal - 100);
+  expect(stepNow(ctx)).toBe(1);
+  vi.advanceTimersByTime(100);
+  expect(stepNow(ctx)).toBe(2);
+  click(root, 'button.autoplay-toggle'); // off
+}));
+
+test('autoplay preference persists', async () => {
+  const store = await openStore();
+  const mountWith = async () => {
+    const root = document.createElement('div');
+    document.body.replaceChildren(root);
+    const ctx = await mountApp(root, store);
+    return { root, ctx };
+  };
+  const first = await mountWith();
+  first.ctx.prefs = { autoplay: true, speed: 'slow' };
+  first.ctx.savePrefs();
+  await new Promise(r => setTimeout(r, 10));
+  const second = await mountWith();
+  expect(second.ctx.prefs).toEqual({ autoplay: true, speed: 'slow' });
+  second.ctx.prefs.autoplay = false;
+  second.ctx.savePrefs();
 });

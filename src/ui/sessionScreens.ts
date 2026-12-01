@@ -12,8 +12,30 @@ import { renderFallenBody } from './fallenScreen';
 import { renderTributesPanel } from './tributesPanel';
 import { renderVictorBody } from './victorScreen';
 import { renderStatsBody } from './statsScreen';
+import { AutoplayController, SPEEDS, STEP_MS } from './autoplay';
 
-const ui = { rosterOpen: false, busy: false };
+const ui = { rosterOpen: false, busy: false, lastRemain: -1, lastCursor: -1, lastGames: null as object | null };
+
+/** The context autoplay ticks act on (the last one rendered). */
+let activeCtx: AppCtx | null = null;
+const autoplay = new AutoplayController(() => {
+  const ctx = activeCtx;
+  if (ctx && ctx.view === 'session' && ctx.session && ctx.prefs.autoplay && !ui.rosterOpen) advance(ctx);
+});
+
+/** One step forward (tap or autoplay tick): reveals the next step or moves to the next screen. */
+function advance(ctx: AppCtx): void {
+  if (ui.busy || !ctx.session) return;
+  ui.busy = true;
+  let next: Session;
+  const prev = ctx.session;
+  try { next = proceed(prev); } finally { ui.busy = false; }
+  ctx.session = next;
+  ctx.saveSession();
+  ctx.rerender();
+  if (next.cursor !== prev.cursor) window.scrollTo?.(0, 0);
+  else revealNewest();
+}
 
 function statsOf(s: Session) {
   return s.kind === 'live' ? getStats(s.game) : s.recording.stats;
@@ -53,6 +75,14 @@ function header(s: Session, screen: Screen, remaining: number): HTMLElement {
 
 export function renderSessionScreen(ctx: AppCtx): HTMLElement {
   const s = ctx.session!;
+  // A different Games (new start, Play again, another recording) starts with fresh screen state.
+  const games = s.kind === 'live' ? s.game : s.recording;
+  if (ui.lastGames !== games) {
+    ui.lastGames = games;
+    ui.rosterOpen = false;
+    ui.lastRemain = -1;
+    ui.lastCursor = -1;
+  }
   const screens = sessionScreens(s);
   const screen = currentScreen(s);
   const castList = castOf(s);
@@ -70,6 +100,7 @@ export function renderSessionScreen(ctx: AppCtx): HTMLElement {
     else revealNewest();
   };
   const toSetup = (keep: boolean) => {
+    autoplay.cancel();
     ui.rosterOpen = false;
     if (keep) ctx.resumable = ctx.session;
     else ctx.setSession(null);
@@ -103,22 +134,40 @@ export function renderSessionScreen(ctx: AppCtx): HTMLElement {
         s.kind === 'replay' && !atEnd && h('button', { type: 'button', class: 'btn small ghost skip', onclick: () => go(skipToResults(s)) }, 'Skip to results')),
       screen.kind === 'stats'
         ? h('button', { type: 'button', class: 'btn primary export-recording', onclick: () => exportRecording(s, cast) }, icon(ICONS.download), 'Export recording')
-        : !atEnd && h('button', {
-          type: 'button', class: 'btn primary proceed',
-          onclick: () => {
-            // Guard against re-entrant double activation; always advance from the live session, never a stale capture.
-            if (ui.busy || !ctx.session) return;
-            ui.busy = true;
-            let next: Session;
-            try { next = proceed(ctx.session); } finally { ui.busy = false; }
-            go(next);
-          },
-        }, proceedLabel, icon(ICONS.next))));
+        : !atEnd && h('div', { class: 'footer-right' },
+          h('div', { class: 'autoplay-controls' },
+            h('button', {
+              type: 'button', class: `btn small autoplay-toggle${ctx.prefs.autoplay ? ' active' : ''}`, 'aria-pressed': String(ctx.prefs.autoplay),
+              title: 'Reveal steps automatically', onclick: () => { ctx.prefs = { ...ctx.prefs, autoplay: !ctx.prefs.autoplay }; ctx.savePrefs(); ctx.rerender(); },
+            }, icon(ICONS.play), 'Autoplay'),
+            ctx.prefs.autoplay && h('div', { class: 'segmented speed', role: 'group', 'aria-label': 'Autoplay speed' },
+              SPEEDS.map(sp => h('button', {
+                type: 'button', class: `speed-${sp.value}${ctx.prefs.speed === sp.value ? ' on' : ''}`, 'aria-pressed': String(ctx.prefs.speed === sp.value),
+                onclick: () => { ctx.prefs = { ...ctx.prefs, speed: sp.value }; ctx.savePrefs(); ctx.rerender(); },
+              }, sp.label)))),
+          h('button', {
+            // Always advances from the current session (never a stale capture); guarded against re-entry.
+            type: 'button', class: 'btn primary proceed', onclick: () => advance(ctx),
+          }, proceedLabel, icon(ICONS.next)))));
 
   const roster = ui.rosterOpen && renderTributesPanel(castList, alive, () => { ui.rosterOpen = false; ctx.rerender(); });
 
+  // Autoplay: exactly one pending tick, rescheduled on every render; never on Victor/Stats or with the roster open.
+  activeCtx = ctx;
+  autoplay.cancel();
+  if (ctx.prefs.autoplay && !ui.rosterOpen && (screen.kind === 'phase' || screen.kind === 'fallen')) {
+    autoplay.schedule(STEP_MS[ctx.prefs.speed] * (screen.kind === 'fallen' ? 2 : 1));
+  }
+
+  // The "remain" counter pulses when it drops within the same session.
+  const ticked = ui.lastRemain > alive.size && ui.lastCursor >= 0;
+  ui.lastRemain = alive.size;
+  ui.lastCursor = s.cursor;
+  const head = header(s, screen, alive.size);
+  if (ticked) head.querySelector('.remaining strong')?.classList.add('tick');
+
   return h('main', { class: 'screen session-screen' },
-    header(s, screen, alive.size),
+    head,
     body,
     footer,
     roster);

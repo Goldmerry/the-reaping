@@ -222,3 +222,17 @@ test('a single nonbinary subject keeps their name unless the verb agrees with "t
   }
   expect(checked).toBeGreaterThan(0);
 });
+
+test('a follow-up that opens with "X and Y" keeps the name', () => {
+  const PAIR: EventTemplate = { id: 'test.pair', modes: ['normal'], role: 'approach', shape: 'meet', uSize: [1, 6], vSize: [1, 6], weight: 1, effects: [], text: '{U} and {V} circle each other.' };
+  const CLASH: EventTemplate = { id: 'test.pair-clash', modes: ['normal'], shape: 'meet', uSize: [1, 6], vSize: [1, 6], weight: 1, effects: [], text: '{A} and {B} trade insults.' };
+  let checked = 0;
+  for (let seed = 1; seed <= 80; seed++) {
+    const s = mkState(6, seed);
+    const rec = resolvePhase(s, env(s), [{ ...FLAVOR, weight: 1e-6 }, PAIR, CLASH], createRng(seed));
+    for (const sec of rec.sections.filter(x => x.kind === 'encounter' && x.actions.length > 1)) {
+      for (const a of sec.actions.slice(1)) { expect(a.text).not.toMatch(/^(She|He|They) and /); checked++; }
+    }
+  }
+  expect(checked).toBeGreaterThan(0);
+});

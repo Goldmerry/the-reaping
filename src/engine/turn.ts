@@ -59,6 +59,8 @@ function pronounFor(state: GameState, o: Option): string | undefined {
   const k = leadingSubject(text);
   const solo = o.binding.U.length === 1;
   if (!(k === 'U' || (k === 'A' && solo))) return undefined;
+  // "X and Y …" reads badly as "She and Y …" / "They and Y …": keep the name.
+  if (text.startsWith(`{${k}} and `)) return undefined;
   const subjectId = k === 'A' ? o.binding.roles.A : o.binding.U[0];
   const nonbinarySolo = solo && !!subjectId && tributeOf(state, subjectId).gender === 'nonbinary';
   const agreesWithThey = text.startsWith(`{${k}} {${k}#`) || text.startsWith(`{${k}} {${k}|`);

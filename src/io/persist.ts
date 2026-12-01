@@ -7,7 +7,7 @@ export interface Store {
   del(key: string): Promise<void>;
 }
 
-export const KEYS = { setup: 'setup', session: 'session' } as const;
+export const KEYS = { setup: 'setup', session: 'session', prefs: 'prefs' } as const;
 
 const DB = 'hgs';
 const STORE = 'kv';
