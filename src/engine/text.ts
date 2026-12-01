@@ -29,18 +29,28 @@ function subject(subjects: Record<string, TextSubject>, key: string, token: stri
   return s;
 }
 
-function resolve(token: string, subjects: Record<string, TextSubject>, vars: Record<string, string>): string {
-  // Verb agreement: {X|sing|plur} agrees with the pronoun, {X#sing|plur} with the name.
+export interface RenderOptions {
+  /** Subject key rendered as a pronoun ("She spots…") instead of its name, with verbs agreeing with that pronoun. */
+  pronounSubject?: string;
+}
+
+function resolve(token: string, subjects: Record<string, TextSubject>, vars: Record<string, string>, opts: RenderOptions): string {
+  // Verb agreement: {X|sing|plur} agrees with the pronoun, {X#sing|plur} with the name
+  // (or with the pronoun when X is rendered as a pronoun).
   const agree = /^([A-Z])([|#])([^|]*)\|([^|]*)$/.exec(token);
   if (agree) {
-    const s = subject(subjects, agree[1] as string, token);
-    const plural = agree[2] === '|' ? pronounPlural(s) : isGroup(s);
+    const key = agree[1] as string;
+    const s = subject(subjects, key, token);
+    const byPronoun = agree[2] === '|' || opts.pronounSubject === key;
+    const plural = byPronoun ? pronounPlural(s) : isGroup(s);
     return (plural ? agree[4] : agree[3]) as string;
   }
   const dotted = /^([A-Z])(?:\.([A-Za-z]+))?$/.exec(token);
   if (dotted) {
-    const s = subject(subjects, dotted[1] as string, token);
+    const key = dotted[1] as string;
+    const s = subject(subjects, key, token);
     const prop = dotted[2];
+    if (prop === undefined && opts.pronounSubject === key) return PRONOUNS[isGroup(s) ? 'group' : (s.gender ?? 'group')].they;
     if (prop === undefined) return nameList(s.names);
     if (prop === 'weapon') {
       if (!s.firstWeapon) throw new Error(`{${token}}: subject has no weapon`);
@@ -62,7 +72,16 @@ function resolve(token: string, subjects: Record<string, TextSubject>, vars: Rec
 }
 
 /** Renders an event template. Throws on any unresolved placeholder. */
-export function render(template: string, subjects: Record<string, TextSubject>, vars: Record<string, string>): string {
-  const out = template.replace(/\{([^}]+)\}/g, (_m, token: string) => resolve(token, subjects, vars));
+export function render(template: string, subjects: Record<string, TextSubject>, vars: Record<string, string>, opts: RenderOptions = {}): string {
+  const out = template.replace(/\{([^}]+)\}/g, (_m, token: string) => resolve(token, subjects, vars, opts));
   return capitalizeFirst(out);
+}
+
+/**
+ * The subject key a template opens with ("{A} climbs…" → "A"), or null. Possessive openings
+ * ("{A}'s wound…") return null, since a pronoun can't stand in for them.
+ */
+export function leadingSubject(template: string): string | null {
+  const m = /^\{([A-Z])(?:\}(?!')|[.|#])/.exec(template);
+  return m ? (m[1] as string) : null;
 }

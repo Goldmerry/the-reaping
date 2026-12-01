@@ -1,5 +1,5 @@
 import { test, expect } from 'vitest';
-import { nameList, render, type TextSubject } from '../src/engine/text';
+import { leadingSubject, nameList, render, type TextSubject } from '../src/engine/text';
 import { ZONES, ITEMS, WEAPONS, SUPPLIES, HAZARDS } from '../src/engine/catalog';
 
 const ava: TextSubject = { names: ['Ava'], gender: 'female', firstWeapon: 'spear' };
@@ -50,4 +50,23 @@ test('catalog is complete', () => {
   expect(HAZARDS.convergence.moveAllTo).toBe('cornucopia');
   expect(HAZARDS.flood.moveAllTo).toBe('hills');
   expect(HAZARDS.wildfire.moveAllTo).toBeNull();
+});
+
+test('pronoun subject replaces the leading name', () => {
+  expect(render('{A} spots smoke near {zone}.', { A: ava }, { zone: 'the river' }, { pronounSubject: 'A' })).toBe('She spots smoke near the river.');
+});
+
+test('pronoun subject switches name agreement to pronoun agreement', () => {
+  expect(render('{A} {A#searches|search} the bank.', { A: sam }, {}, { pronounSubject: 'A' })).toBe('They search the bank.');
+  expect(render('{U} {U#rests|rest}.', { U: grp }, {}, { pronounSubject: 'U' })).toBe('They rest.');
+  expect(render('{A} sees {B}.', { A: ava, B: sam }, {}, { pronounSubject: 'A' })).toBe('She sees Sam.');
+});
+
+test('leadingSubject', () => {
+  expect(leadingSubject('{A} climbs.')).toBe('A');
+  expect(leadingSubject('{U#rests|rest}')).toBe('U');
+  expect(leadingSubject('{A.their} pack is empty.')).toBe('A');
+  expect(leadingSubject('A cold rain falls on {U}.')).toBeNull();
+  expect(leadingSubject('{zone} is quiet.')).toBeNull();
+  expect(leadingSubject("{A}'s wound turns red.")).toBeNull();
 });
