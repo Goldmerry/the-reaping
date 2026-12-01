@@ -1,5 +1,7 @@
 # Project notes for Claude
 
+**Start here in a new session:** read `docs/HANDOFF.md` (project status, user priorities, agreed roadmap, gotchas).
+
 ## Git workflow
 - After committing to `main`, push it to `origin` (`git push origin main`) without asking first. The user has approved this standing instruction.
 - Only push `main`. Leave other branches local unless asked.

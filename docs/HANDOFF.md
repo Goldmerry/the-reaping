@@ -1,0 +1,147 @@
+# The Reaping: Project Handoff
+
+Written 2026-12-01 at the end of a long build session, so work can continue in a fresh chat. Read this first, then `CLAUDE.md`, then the relevant spec in `docs/specs/`.
+
+## 1. What this is
+
+**The Reaping** is a text-based, Hunger Games-style battle royale simulator that runs in the browser. Users set up tributes per District (name, gender, picture), press **Begin the Games**, and watch a consistent, stateful story play out morning, afternoon and night until one victor remains.
+
+- **Live site:** https://goldmerry.github.io/the-reaping/ (GitHub Pages, installable, works offline)
+- **Repo:** https://github.com/Goldmerry/the-reaping (branch `main`)
+- **Latest release:** v1.0.0, https://github.com/Goldmerry/the-reaping/releases/tag/v1.0.0
+- **Local folder:** `E:\Projects\Claude Projects\hunger-games-simulator` (the folder still has the old name; the app is branded "The Reaping")
+
+## 2. What the user cares about
+
+- **Consistency is the top priority.** If two tributes ally, the next phase must show them together until something splits them. Nobody may act after dying, use an item they never found, or contradict the previous line. Prose quality (pronouns, verb agreement, no repetition, no contradictions) counts as part of consistency.
+- **For solo play or with friends**, whichever the user picks.
+- **Sharing has two forms, both file-based (no server):**
+  - a setup file or short code: same cast, different random Games;
+  - a recording: an exact replay of a finished Games.
+
+  Seeds were explicitly dropped in favour of these.
+- **A native mobile app may come later** (via Capacitor). The stack is TypeScript + Vite partly for this. Keep the engine DOM-free.
+- **Brand:** "The Reaping". Don't reintroduce "Hunger Games Simulator" as the app name. In-game theme words (Districts, tributes, Cornucopia, "Begin the Games") are fine.
+- **Style of working the user has accepted:** design first (a short brainstorm, then a written spec they approve), then a written plan, then building it in this session ("Native" execution: one context, test-first, a ledger of decisions, then one fresh reviewer at the end and a fix pass). They like being told the decisions made on their behalf.
+
+## 3. Standing instructions (also in `CLAUDE.md`)
+
+- After committing to `main`, push to `origin` without asking. Push only `main` by default; never force-push. Run `npm test` before committing.
+- Feature work happens on a branch. Merge it to `main` only when the user agrees, since that publishes to the live site.
+- **To release:**
+  1. `npm version X.Y.Z --no-git-tag-version`.
+  2. Add `docs/release-notes/vX.Y.Z.md`.
+  3. Commit and push `main`.
+  4. `git tag vX.Y.Z && git push origin vX.Y.Z`.
+
+  `.github/workflows/release.yml` then tests, builds and publishes the release with `the-reaping.html` and `the-reaping-web.zip`.
+- **Git identity** is set repo-locally to the user's account email. The user knows it's public on GitHub; they were told how to switch to a no-reply address. Don't rewrite history.
+
+## 4. Tech and layout
+
+TypeScript (strict), Vite 8, Vitest 5 (+ happy-dom and fake-indexeddb), vite-plugin-pwa, vite-plugin-singlefile, Node 26 LTS. No UI framework.
+
+| Path | What's in it |
+|---|---|
+| `src/engine/` | Pure, JSON-serializable simulation. `rng.ts` is a serializable sfc32 RNG, and all randomness goes through it. Other files: `types.ts`, `text.ts` (placeholders and pronoun rendering), `effects.ts` (planEffects/applyEffects), `select.ts` (eligible options, weights), `turn.ts` (multi-action turns, encounters), `phase.ts`, `modes.ts` (opening, arena hazards, Feast, convergence, passive hunger/thirst/wounds), `game.ts` (`newGame`, `advance`), `stats.ts`, `setup.ts`, `catalog.ts` (zones, items, hazards), `conditions.ts` |
+| `src/engine/events/` | 283 data-driven event templates by category: opening, flavor, survival, items, injury, sponsor, feast, social, combat, deaths, final, arena, approach, aftermath, followup |
+| `src/io/` | Setup files (format 1), setup text codes (`HGS1:` + deflate + base64url), recordings (format **2**; v1 converted on import), `legacy.ts` (upgrades v1 phases and old saved sessions), `persist.ts` (IndexedDB with memory fallback and a 2 s timeout) |
+| `src/session/session.ts` | Turns a live game or a recording into screens (phase → Fallen after each night → Victor → Stats) and reveal `step`s within a phase. Spoiler-free `aliveAt` |
+| `src/ui/` | Vanilla DOM screens. `setupScreen.ts`, `sessionScreens.ts` (header, footer, Continue/Next/Skip, autoplay), `gameScreen.ts` (sections), `fallenScreen.ts`, `victorScreen.ts`, `statsScreen.ts`, `tributesPanel.ts`, `autoplay.ts`, `styles.css` (dark, phone-first; animations are transform-only and never start hidden) |
+| `tests/` | 216 tests. `soak.test.ts` plays about 3,000 Games across 8 cast shapes and checks invariants, pacing and a prose lint. `fixtures/v1-*.json` are real files from before the format change |
+| `docs/specs/` | The approved designs: the original simulator, and multi-action turns |
+| `docs/superpowers/plans/` | The implementation plans that were executed |
+| `.github/workflows/` | `deploy.yml` (Pages, on push to `main`) and `release.yml` (on `v*` tags) |
+
+**Commands:** `npm run dev`, `npm test` (~30 s), `npm run build` (→ `dist/`), `npm run build:single` (→ `dist-single/the-reaping.html`).
+
+## 5. How the simulation works (key rules)
+
+- **Tribute state:** health (healthy → injured → critical), hunger and thirst counters, inventory (weapons and supplies), zone (cornucopia, forest, river, hills, caves, meadow), alliance, grudges and kills.
+- **Phases:** Day 1 morning is the Cornucopia opening.
+  - Random arena hazards (12% per phase from Day 2, never two in a row): wildfire, flood, fog, mutts, quake, freeze.
+  - The Feast happens once, when about a third of the cast remains; everyone gathers at the Cornucopia.
+  - "The Arena Shrinks" (convergence) after 3 phases without a death, or from Day 30.
+  - When only one alliance is left, it must break up.
+  - An event can never leave zero alive.
+- **Turns (multi-action, v1.0.0):** units (solo tributes or alliances) act one at a time in a random order.
+  - **Turn length:** normal phases take 1–3 actions (30/45/25%). Opening and Feast take 1. Hazards take 1, plus an optional `followUp`-tagged action.
+  - **Encounters:** a meeting becomes a shared section (approach? → clash → aftermath?) and ends both sides' turns. Approaches and aftermaths happen in normal phases only. Clashes tagged `selfStaged` get no approach. Aftermaths read `ClashInfo` (deaths, injured, allied, itemsMoved, theft).
+  - **Early end:** alliance-changing actions end the turn. A section never repeats the same template.
+- **Text:** placeholders are `{A}`, `{U}`, `{A.their}`, `{A|sing|plur}` (pronoun agreement) and `{A#sing|plur}` (name agreement), plus vars `{item}`, `{aItem}` and `{zone}`. Follow-up actions refer to the section's subject by pronoun on the first mention only, with these exceptions:
+  - the name is kept after a death in the section, or for "X and Y" openings, or for possessive openings;
+  - a nonbinary tribute keeps their name unless every verb in the sentence agrees with "they";
+  - in an alliance's section, "she/he" may refer back to the member the previous line opened with.
+
+  Most subject-led templates use the `{A} {A#verbs|verb}` form; a content test enforces this.
+- **Pacing (24 tributes):** the median final day is about 8, and about 25% die in the opening. The soak test pins a median of 6–9 and opening deaths of 20–35%.
+
+## 6. What's done
+
+1. **Original build (v0.x):**
+   - setup screen: Districts 1–24 × tributes 1–4, names, genders, photos or image links, Randomize, import/export, codes;
+   - the full engine, 283 events, Fallen, Victor and Stats screens;
+   - recordings, resume after reload;
+   - the PWA plus a single-file build, GitHub Pages deploy, and rebrand to The Reaping.
+2. **Multi-action turns and presentation** (spec `docs/specs/2026-11-30-multi-action-turns-design.md`):
+   - sections per tribute or alliance, and encounter sections with VS headers;
+   - tap-to-reveal ("Section N of M", Continue/Next, Skip);
+   - Autoplay with Slow, Normal and Fast, remembered per device;
+   - spoiler-free counts and small animations;
+   - recording format v2 with v1 conversion;
+   - a reviewer pass and fixes, including the prose lint.
+3. **Release v1.0.0**, with a reusable release workflow.
+
+## 7. Agreed roadmap: what's next
+
+The user asked for three projects and agreed to this order. Project 1 is done. **Projects 2 and 3 are not started.** Each should go through the same process: brainstorm and confirm the details, write a spec for approval, write a plan, build on a branch, review, merge on the user's OK.
+
+### Project 2: Simple/Advanced setup modes + arena types (next)
+
+The user asked for a **toggle on the setup screen**:
+- a **"Simple"** mode limited to broad, easy-to-understand options;
+- an **"Advanced"** mode allowing granular control per game.
+
+Arena types (which hazards can occur and how often) are the first options to live in these modes.
+
+My proposal, which the user accepted as the direction when agreeing the order. Confirm the details in the brainstorm:
+- **Simple:**
+  - pick an **arena preset**, e.g. Forest, Frozen Wastes, Volcanic Island, Flooded City. Each sets which hazards can appear, how often they strike, and possibly renames the zones (an ice arena with glaciers instead of a forest);
+  - pick a **pace**: Quick, Standard or Long Games.
+- **Advanced:** everything in Simple, plus:
+  - turning individual hazards on or off;
+  - setting hazard frequency;
+  - fine-tuning pace (how deadly fights are, how often alliances form);
+  - **tribute traits** could live here later (see §8).
+- **Implementation notes:**
+  - Today hazards are a fixed list in `catalog.ts` (`RANDOM_HAZARDS`).
+  - `ARENA_CHANCE = 0.12` is in `modes.ts`.
+  - The lethality ramp and weights are in `select.ts` `modifiedWeight`.
+  - Zones are fixed in `catalog.ts`, and some templates guard on specific zones (river, hills, caves, meadow), so renaming zones means keeping zone IDs and changing only display names, or auditing those guards.
+  - The arena and pace settings must be stored in the **setup** (and setup files and codes, so likely setup format 2 with v1 still accepted) and in the **GameState** (so recordings and resume stay exact).
+
+### Project 3: Betting
+
+The user called it "awesome". Friends **pick who they think will win before the Games start**, and the results are **revealed at the end**. Everything else is open: how many bettors, whether it's pass-and-play on one device, points or odds, whether bets travel in recordings, and what the end screen shows. Brainstorm it first.
+
+## 8. Other ideas offered, not yet agreed
+
+These were suggested to the user; only autoplay was built. Raise them again, don't assume them:
+- **Tribute traits:** strength, stealth and charisma, set at setup or rolled, shifting odds. Probably an Advanced-mode feature.
+- **Highlights:** a daily or end-of-Games recap (first kill, biggest betrayal, longest alliance).
+- **Arena map:** a small map showing which zone each tribute is in.
+
+## 9. Known small gaps and notes
+
+- An older cached copy of the app opening a save made by the new version may need a reload. Only backward compatibility is guaranteed.
+- A follow-up "She…" can occasionally be ambiguous when the previous line ended on the other side of a fight. This follows the spec's pronoun rule.
+- Some older event text has same-gender ambiguity ("He creeps into Skye's camp while he sleeps").
+- Animations are covered by DOM tests, but nobody has watched them play in a visible browser pane yet: the pane was hidden during checks, which freezes animations.
+
+## 10. Environment gotchas (Windows)
+
+- **Node path:** Node is at `C:\Program Files\nodejs`. In Git Bash, prefix `export PATH="/c/Program Files/nodejs:$PATH"`.
+- **Shell escaping:** the Bash tool collapses `\\` to `\`, and quoted heredocs with backslashes or quotes have broken before. For multi-line edits, write a `.mjs` script with the file tool into the scratchpad and run it with `node`, or use the Edit tool.
+- **Dev servers:** preview configs live in `E:\Projects\Claude Projects\.claude\launch.json` (the parent folder, not the project): `hgs-dev` (port 5173), `hgs-preview` (4173). They use `C:/PROGRA~1/nodejs/npm.cmd` with `--prefix hunger-games-simulator`.
+- **Hidden browser pane:** timers are throttled and animations frozen; check state with short JS calls.
+- **GitHub CLI:** `gh` is not installed. Public GitHub API calls via `curl` work for checking Actions runs and releases. Pushing works through Git Credential Manager.
