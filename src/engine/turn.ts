@@ -49,20 +49,33 @@ function subjectsFor(state: GameState, b: Binding): Record<string, TextSubject> 
   return subjects;
 }
 
+/** The single tribute an action's text opens with (its subject), if any. */
+function leadId(o: Option): string | null {
+  const text = o.template.text;
+  const k = leadingSubject(text);
+  if (!k || text.startsWith(`{${k}} and `)) return null;
+  if (k === 'A') return o.binding.roles.A ?? null;
+  if (k === 'U' && o.binding.U.length === 1) return o.binding.U[0] ?? null;
+  return null;
+}
+
 /**
- * Which subject (if any) a follow-up action may refer to by pronoun: the section's own subject.
- * A single nonbinary tribute becomes "they", which needs a plural verb, so their name is kept
- * unless the template's opening verb agrees via a {X#…} or {X|…} placeholder.
+ * Which subject (if any) a follow-up action may refer to by pronoun: the section's own subject, or
+ * (in an alliance's section) the same member the previous action opened with ("Ava keeps watch.
+ * She teaches Kai…"). A single nonbinary tribute becomes "they", which needs a plural verb, so their
+ * name is kept unless the template's verbs agree with it.
  */
-function pronounFor(state: GameState, o: Option): string | undefined {
+function pronounFor(state: GameState, o: Option, prevSubject: string | null): string | undefined {
   const text = o.template.text;
   const k = leadingSubject(text);
   const solo = o.binding.U.length === 1;
-  if (!(k === 'U' || (k === 'A' && solo))) return undefined;
+  const sameMemberAsBefore = k === 'A' && !!prevSubject && o.binding.roles.A === prevSubject;
+  if (!(k === 'U' || (k === 'A' && (solo || sameMemberAsBefore)))) return undefined;
   // "X and Y …" reads badly as "She and Y …" / "They and Y …": keep the name.
   if (text.startsWith(`{${k}} and `)) return undefined;
   const subjectId = k === 'A' ? o.binding.roles.A : o.binding.U[0];
-  const nonbinarySolo = solo && !!subjectId && tributeOf(state, subjectId).gender === 'nonbinary';
+  const singleSubject = k === 'A' || solo;
+  const nonbinarySolo = singleSubject && !!subjectId && tributeOf(state, subjectId).gender === 'nonbinary';
   const agreesWithThey = text.startsWith(`{${k}} {${k}#`) || text.startsWith(`{${k}} {${k}|`);
   // A later plain singular verb ("…and wraps it") would read "They clean … and wraps", so keep the name.
   const laterPlainVerb = /(\band|\bbut|\bthen|,) (?!(?:as|is|his|its|this|was)\b)[a-z]+s\b/.test(text.slice(text.indexOf('}') + 1));
@@ -71,9 +84,11 @@ function pronounFor(state: GameState, o: Option): string | undefined {
 }
 
 /** Plans, renders and applies one chosen option; returns its record. */
-function perform(state: GameState, o: Option, step: ActionStep, rng: Rng, phaseIndex: number, followUp: boolean): ActionRecord {
+function perform(
+  state: GameState, o: Option, step: ActionStep, rng: Rng, phaseIndex: number, followUp: boolean, prevSubject: string | null = null,
+): ActionRecord {
   const planned = planEffects(state, o.template, o.binding, rng);
-  const pronounSubject = followUp ? pronounFor(state, o) : undefined;
+  const pronounSubject = followUp ? pronounFor(state, o, prevSubject) : undefined;
   const text = render(o.template.text, subjectsFor(state, o.binding), planned.vars, { pronounSubject });
   applyEffects(state, planned, phaseIndex);
   return {
@@ -143,6 +158,8 @@ export function playTurn(
   const result: TurnResult = { sections: [], deaths: [], actors: [...unit] };
   const count = turnLength(env.mode, rng) + (env.mode === 'arena' && rng.chance(HAZARD_FOLLOW_UP_CHANCE) ? 1 : 0);
   let own: SectionRecord | null = null;
+  /** The member the previous action in this section opened with. */
+  let prevSubject: string | null = null;
   const closeOwn = () => {
     if (own && own.actions.length > 0) {
       own.zone = zoneOf(state, own.sideA);
@@ -180,8 +197,9 @@ export function playTurn(
     // After a death in this section, name the survivors: a pronoun could read as the dead tribute acting.
     const sideA = own.sideA;
     const intact = !own.actions.some(a => a.deaths.some(d => sideA.includes(d)));
-    const record = perform(state, choice, 'solo', rng, phaseIndex, own.actions.length > 0 && intact);
+    const record = perform(state, choice, 'solo', rng, phaseIndex, own.actions.length > 0 && intact, prevSubject);
     own.actions.push(record);
+    prevSubject = leadId(choice);
     result.deaths.push(...record.deaths);
     if (endsTurn(choice.template)) break;
   }

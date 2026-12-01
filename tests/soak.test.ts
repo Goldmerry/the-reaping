@@ -24,6 +24,7 @@ const advanceMs48: number[] = [];
 const soloCounts = [0, 0, 0, 0];
 const lint: string[] = [];
 const nb = { sections: 0, allNamed: 0 };
+const grp = { sections: 0, sameName: 0 };
 const PRONOUN_START = /^(She|He|They)/;
 
 /** Prose checks over one phase's sections (consistency is the product's top priority). */
@@ -42,6 +43,15 @@ function lintPhase(s: GameState, rec: GameState['log'][number]): void {
       if (prev && prev.step === 'approach' && BY_ID.get(a.templateId)?.tags?.includes('selfStaged')) lint.push(`approach before self-staged clash: ${prev.text} | ${a.text}`);
     });
     const solo = sec.kind === 'unit' && sec.sideA.length === 1 && sec.actions.length > 1 ? s.tributes.find(t => t.id === sec.sideA[0]) : undefined;
+    if (sec.kind === 'unit' && sec.sideA.length > 1 && sec.actions.length > 1) {
+      grp.sections++;
+      const names = sec.sideA.map(id => s.tributes.find(t => t.id === id)!.name);
+      // A line "opens with" a member only when that member alone is the subject ("Ava and Kai …" is the group).
+      const opener = (text: string) => names.find(n =>
+        (text.startsWith(n + ' ') || text.startsWith(n + "'s ")) && !text.startsWith(n + ' and ') && !text.startsWith(n + ', '));
+      const first = opener(sec.actions[0]!.text);
+      if (first && sec.actions.every(a => opener(a.text) === first)) grp.sameName++;
+    }
     if (solo?.gender === 'nonbinary') {
       nb.sections++;
       if (sec.actions.every(a => a.text.startsWith(solo.name + ' ') || a.text.startsWith(solo.name + "'s "))) nb.allNamed++;
@@ -172,6 +182,9 @@ describe('soak', () => {
     const share = nb.allNamed / Math.max(1, nb.sections);
     console.log(`nonbinary solo multi-action sections naming them every time: ${(share * 100).toFixed(1)}%`);
     expect(share).toBeLessThan(0.10);
+    const gShare = grp.sameName / Math.max(1, grp.sections);
+    console.log(`alliance multi-action sections opening every action with the same name: ${(gShare * 100).toFixed(1)}%`);
+    expect(gShare).toBeLessThan(0.005);
   });
 
   test('every template fires at least once', () => {

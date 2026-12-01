@@ -10,10 +10,22 @@ The simulation keeps real state for every tribute, so the story stays consistent
 - Hunger and thirst build up over time.
 - Grudges lead to revenge.
 
+## Watching the Games
+
+Each phase is told in sections, one per tribute or alliance, with 1–3 actions that build on each other. When tributes meet, the encounter gets its own section and plays out step by step: how they find each other, the fight, and what happens after.
+
+- **Tap Continue** to reveal the next section. Fights reveal one step per tap, so every twist lands on its own.
+- **Skip** shows the rest of the current phase at once.
+- **Autoplay** reveals steps on a timer (Slow, Normal or Fast) and runs until the victor is crowned. Your choice is remembered on that device.
+- Nothing is spoiled early: the "remain" count, the Tributes panel and portraits only show deaths once you reach them.
+- If you close the page, **Resume** brings you back to the exact step you were on.
+
 ## Sharing
 
 - **Share a setup.** Use **Export** to save a `.setup.json` file, or **Copy code** for a short text code. Codes only work for setups without uploaded photos. Whoever loads it gets your exact cast, but their Games play out differently.
 - **Share a recording.** When the Games end, use **Export recording** to save a `.recording.json` file. Anyone who opens it with **Watch a recording** steps through exactly the same Games you saw.
+  - Recordings made before sectioned phases still open; they replay with one action per section.
+  - Recordings made with the current version need the current app. Anyone on an old copy of the single file should download the new one.
 
 ## Development
 
