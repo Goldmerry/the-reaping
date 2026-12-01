@@ -17,13 +17,15 @@ function ally(s: GameState, ids: string[]) {
 const acts = (rec: ReturnType<typeof resolvePhase>) => rec.sections.flatMap(s => s.actions);
 const appearances = (rec: ReturnType<typeof resolvePhase>) => acts(rec).flatMap(e => e.participants);
 
-test('every living tribute appears exactly once', () => {
+test('every living tribute appears, in at most one unit and one encounter section', () => {
   for (let seed = 1; seed <= 30; seed++) {
     const s = mkState(24, seed);
     const rec = resolvePhase(s, env(s), [FLAVOR, ALLY], createRng(seed));
-    const ids = appearances(rec);
-    expect(new Set(ids).size).toBe(ids.length);
-    expect(ids.sort()).toEqual(s.tributes.map(t => t.id).sort());
+    const unitIds = rec.sections.filter(x => x.kind === 'unit').flatMap(x => x.sideA);
+    const encIds = rec.sections.filter(x => x.kind === 'encounter').flatMap(x => [...x.sideA, ...x.sideB]);
+    expect(new Set(unitIds).size).toBe(unitIds.length);
+    expect(new Set(encIds).size).toBe(encIds.length);
+    expect([...new Set([...unitIds, ...encIds])].sort()).toEqual(s.tributes.map(t => t.id).sort());
   }
 });
 

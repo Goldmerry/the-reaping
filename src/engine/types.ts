@@ -121,11 +121,16 @@ export interface Ctx {
   A?: Tribute;
   B?: Tribute;
   C?: Tribute;
+  /** Aftermath actions only: what the encounter's clash did. */
+  clash?: ClashInfo;
   /** Living tributes at phase start. */
   alive: number;
 }
 
-export type TemplateTag = 'finalBreak' | 'betrayal' | 'formsAlliance' | 'sponsor' | 'revenge';
+export type TemplateTag = 'finalBreak' | 'betrayal' | 'formsAlliance' | 'sponsor' | 'revenge' | 'followUp';
+
+/** Summary of an encounter's clash, available to aftermath templates. */
+export interface ClashInfo { templateId: string; deaths: string[]; injured: string[]; allied: boolean; itemsMoved: boolean }
 
 export interface EventTemplate {
   id: string;
@@ -141,4 +146,6 @@ export interface EventTemplate {
   effects: Effect[];
   text: string;
   tags?: TemplateTag[];
+  /** Encounter steps: only used before (approach) or after (aftermath) a clash. */
+  role?: 'approach' | 'aftermath';
 }

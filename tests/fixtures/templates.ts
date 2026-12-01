@@ -23,3 +23,26 @@ export const FINAL: EventTemplate = {
 };
 
 export const TEST_TEMPLATES: readonly EventTemplate[] = [FLAVOR, KILL, ALLY, FINAL];
+
+// ---- Multi-action turn fixtures ----
+export const TEST_APPROACH: EventTemplate = {
+  id: 'test.approach', modes: ['normal'], role: 'approach', shape: 'meet', uSize: [1, 6], vSize: [1, 6], weight: 1,
+  effects: [], text: '{U} {U#closes|close} in on {V}.',
+};
+export const TEST_AFTERMATH_LOOT: EventTemplate = {
+  id: 'test.aftermath-loot', modes: ['normal'], role: 'aftermath', shape: 'meet', uSize: [1, 6], vSize: [1, 6], weight: 1,
+  when: c => !!c.clash?.deaths.length && c.B !== undefined && !c.B.alive && c.B.inventory.length > 0 && !!c.A?.alive,
+  effects: [{ kind: 'take', from: 'B', to: 'A', item: 'anyItem' }], text: "{A} takes {B}'s {item}.",
+};
+export const TEST_FOLLOWUP: EventTemplate = {
+  id: 'test.followup', modes: ['normal'], tags: ['followUp'], shape: 'unit', uSize: [1, 6], weight: 1,
+  effects: [], text: '{U} {U#catches|catch} {U.their} breath.',
+};
+export const TEST_SPLIT: EventTemplate = {
+  id: 'test.split', modes: ['normal'], shape: 'unit', uSize: [2, 6], weight: 1e6,
+  effects: [{ kind: 'disband', who: 'U', reason: 'split' }], text: '{U} split up.',
+};
+export const KILL_BACK: EventTemplate = {
+  id: 'test.kill-back', modes: ['normal'], shape: 'meet', uSize: [1, 1], vSize: [1, 1], weight: 1,
+  effects: [{ kind: 'kill', who: 'A', by: 'B', cause: 'struck back' }], text: '{B} turns the tables on {A}.',
+};

@@ -34,17 +34,26 @@ function playChecked(districts: number, per: number, seed: number): GameState {
     }
     const rec = advance(s);
     phases++;
-    const seen = rec.sections.flatMap(s => s.actions).flatMap(e => e.participants);
-    // Participants are living at phase start and appear once.
-    expect(new Set(seen).size).toBe(seen.length);
+    const seen = rec.sections.flatMap(sec => [...sec.sideA, ...sec.sideB]);
+    // Participants are living at phase start; each is in at most one unit and one encounter section.
     for (const id of seen) expect(aliveBefore.has(id)).toBe(true);
+    const unitIds = rec.sections.filter(x => x.kind === 'unit').flatMap(x => x.sideA);
+    const encIds = rec.sections.filter(x => x.kind === 'encounter').flatMap(x => [...x.sideA, ...x.sideB]);
+    expect(new Set(unitIds).size).toBe(unitIds.length);
+    expect(new Set(encIds).size).toBe(encIds.length);
     // Everyone living at phase start appears, unless the Games ended mid-phase.
-    if (!s.over) expect(seen.length).toBe(aliveBefore.size);
-    // Allies at phase start appear in the same event (unless the phase stopped before them).
-    for (const members of alliancesBefore.values()) {
-      const idx = new Set(members.filter(m => seen.includes(m)).map(m => rec.sections.flatMap(s => s.actions).findIndex(e => e.participants.includes(m))));
-      expect(idx.size).toBeLessThanOrEqual(1);
-      if (!s.over) expect(members.every(m => seen.includes(m))).toBe(true);
+    if (!s.over) expect(new Set(seen).size).toBe(aliveBefore.size);
+    // Allies at phase start act together: any side holding one of them holds every one still alive then.
+    const diedSoFar = new Set<string>();
+    for (const sec of rec.sections) {
+      for (const side of [sec.sideA, sec.sideB]) {
+        for (const members of alliancesBefore.values()) {
+          if (side.some(id => members.includes(id))) {
+            for (const m of members) if (!diedSoFar.has(m)) expect(side).toContain(m);
+          }
+        }
+      }
+      sec.actions.forEach(a => a.deaths.forEach(d => diedSoFar.add(d)));
     }
     for (const e of rec.sections.flatMap(s => s.actions)) fired.set(e.templateId, (fired.get(e.templateId) ?? 0) + 1);
     expect(s.day).toBeLessThanOrEqual(40);

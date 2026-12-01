@@ -1,5 +1,5 @@
 import type { Rng } from './rng';
-import type { Ctx, EventTemplate, GameState, HazardId, PhaseMode, RoleKey, TimeOfDay, Tribute, UnitKey } from './types';
+import type { ClashInfo, Ctx, EventTemplate, GameState, HazardId, PhaseMode, RoleKey, TimeOfDay, Tribute, UnitKey } from './types';
 import type { Binding } from './effects';
 import { endgameFactor, isHungry, isHurt, isThirsty, sameDistrict } from './conditions';
 
@@ -14,6 +14,8 @@ export interface PhaseEnv {
   /** Every living tribute is in one alliance: that alliance may only use finalBreak templates. */
   finalAlliance: boolean;
   encounterBoost: number;
+  /** Set while choosing an aftermath. */
+  clash?: ClashInfo;
 }
 
 const byId = (state: GameState) => new Map(state.tributes.map(t => [t.id, t]));
@@ -88,6 +90,7 @@ export function makeCtx(state: GameState, env: PhaseEnv, b: Binding, map = byId(
     U: b.U.map(id => map.get(id) as Tribute), V: b.V.map(id => map.get(id) as Tribute),
     A: get(b.roles.A), B: get(b.roles.B), C: get(b.roles.C),
     alive: env.alive,
+    ...(env.clash ? { clash: env.clash } : {}),
   };
 }
 
@@ -109,6 +112,8 @@ function modifiedWeight(t: EventTemplate, c: Ctx, env: PhaseEnv, state: GameStat
 
 export function optionsFor(
   state: GameState, unit: string[], partners: string[][], env: PhaseEnv, templates: readonly EventTemplate[], rng: Rng,
+  /** When given, decides which templates are considered (including role templates); otherwise role templates are excluded. */
+  filter?: (t: EventTemplate) => boolean,
 ): Option[] {
   const map = byId(state);
   const alive = state.tributes.filter(t => t.alive).length;
@@ -136,6 +141,7 @@ export function optionsFor(
   };
 
   for (const t of templates) {
+    if (filter ? !filter(t) : !!t.role) continue;
     if (!isCandidate(t, env, finalUnit) || !fits(unit.length, t.uSize)) continue;
     if (t.shape === 'unit') consider(t, []);
     else for (const p of partnersHere) if (fits(p.length, t.vSize)) consider(t, p);
