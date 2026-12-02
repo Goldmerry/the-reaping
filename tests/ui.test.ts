@@ -319,7 +319,7 @@ const phase7: PR = { day: 1, time: 'morning', mode: 'normal', hazard: null, titl
 async function mountHand() {
   const m = await mount();
   const cast = ['t0', 't1', 't2', 't3'].map((id, i) => ({ id, name: `N${i}`, gender: 'female' as const, district: i + 1, image: null }));
-  const recording = { type: 'hgs-recording', formatVersion: 2, appVersion: 'x', createdAt: '', cast,
+  const recording = { type: 'hgs-recording', formatVersion: 3, appVersion: 'x', createdAt: '', arena: 'wilds', cast,
     phases: [phase7, { ...phase7, time: 'afternoon', sections: [unit7('t0', 1)], deaths: [] }],
     stats: { victorId: 't0', days: 1, placements: [], alliances: [] } } as unknown as Rec;
   m.ctx.setSession({ kind: 'replay', recording, cursor: 0, step: 0 });
@@ -506,4 +506,28 @@ test('closing the Tributes panel does not replay reveal animations', async () =>
   expect(root.querySelector('.section.flash')).toBeNull();
   expect(root.querySelector('.just-revealed')).toBeNull();
   expect(root.querySelector('.portrait.dying')).toBeNull();
+});
+
+// ---- Arena names on screens ----
+test("replay uses the recording's arena for zone tags", async () => {
+  const { renderPhaseBody } = await import('../src/ui/gameScreen');
+  const cast = new Map([['t0', { id: 't0', name: 'Ava', gender: 'female' as const, district: 1, image: null }]]);
+  const rec: PR = {
+    day: 2, time: 'morning', mode: 'normal', hazard: null, title: 'Day 2 · Morning', intro: null, deaths: [],
+    sections: [{ kind: 'unit', sideA: ['t0'], sideB: [], zone: 'river', actions: [{ templateId: 'flavor.x', text: 'Ava waits.', participants: ['t0'], deaths: [], step: 'solo' }] }],
+  };
+  expect(renderPhaseBody(rec, cast, 9, new Set(), 'frozen', false).textContent).toContain('the frozen lake');
+  expect(renderPhaseBody(rec, cast, 9, new Set(), 'wilds', false).textContent).toContain('the river');
+});
+
+test('stats and victor screens name the arena', async () => {
+  const { root, ctx } = await startGame();
+  let guard = 0;
+  while (currentScreen(ctx.session as Session).kind !== 'victor') {
+    click(root, 'button.proceed');
+    if (++guard > 500) throw new Error('no victor');
+  }
+  expect(root.textContent).toContain('Arena: The Wilds');
+  click(root, 'button.view-stats');
+  expect(root.textContent).toContain('Arena: The Wilds');
 });

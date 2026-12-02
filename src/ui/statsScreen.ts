@@ -1,3 +1,5 @@
+import type { ArenaId } from '../engine/types';
+import { ARENAS } from '../engine/arenas';
 import type { AllianceEnd } from '../engine/types';
 import type { GameStats } from '../engine/stats';
 import { capitalizeFirst, nameList } from '../engine/text';
@@ -18,10 +20,11 @@ const ordinal = (n: number) => {
   return n + (s[(v - 20) % 10] ?? s[v] ?? s[0]!);
 };
 
-export function renderStatsBody(stats: GameStats, cast: CastMap): HTMLElement {
+export function renderStatsBody(stats: GameStats, cast: CastMap, arena: ArenaId): HTMLElement {
   const name = (id: string | null) => (id ? cast.get(id)?.name ?? '?' : '');
   return h('section', { class: 'stats' },
     h('h2', null, 'Final standings'),
+    h('p', { class: 'muted arena-line' }, `Arena: ${ARENAS[arena].name}`),
     h('ol', { class: 'placements' },
       stats.placements.map(p => {
         const c = cast.get(p.id);

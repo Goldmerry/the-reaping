@@ -1,7 +1,7 @@
-import type { PhaseRecord, SectionRecord, TimeOfDay } from '../engine/types';
+import type { ArenaId, PhaseRecord, SectionRecord, TimeOfDay } from '../engine/types';
 import type { CastMember } from '../io/recording';
 import { nameList } from '../engine/text';
-import { ZONES } from '../engine/catalog';
+import { zoneName } from '../engine/arenas';
 import { revealed } from '../session/session';
 import { h } from './dom';
 import { portrait } from './portrait';
@@ -25,7 +25,7 @@ export function phaseHeading(rec: PhaseRecord): { kicker: string; title: string;
     : { kicker, title: rec.title, special: true };
 }
 
-function sectionHeader(sec: SectionRecord, cast: CastMap, dead: Set<string>, dying: Set<string>): HTMLElement {
+function sectionHeader(sec: SectionRecord, cast: CastMap, arena: ArenaId, dead: Set<string>, dying: Set<string>): HTMLElement {
   const names = (ids: string[]) => nameList(ids.map(id => cast.get(id)?.name ?? '?'));
   const faces = (ids: string[]) => h('span', { class: 'section-faces' }, ids.map(id => {
     const el = face(cast, id, { dead: dead.has(id), size: 'sm' });
@@ -41,14 +41,16 @@ function sectionHeader(sec: SectionRecord, cast: CastMap, dead: Set<string>, dyi
   return h('div', { class: 'section-head' },
     faces(sec.sideA),
     h('span', { class: 'section-names' }, names(sec.sideA)),
-    sec.zone && h('span', { class: 'section-tag' }, ZONES[sec.zone].name));
+    sec.zone && h('span', { class: 'section-tag' }, zoneName(arena, sec.zone)));
 }
 
 /**
  * Renders a phase up to reveal `step`: earlier sections in full, the newest one with only its
  * revealed actions. `dead` holds tributes whose deaths have been revealed (portraits go grey).
  */
-export function renderPhaseBody(rec: PhaseRecord, cast: CastMap, step: number, dead: Set<string>, animate = true): HTMLElement {
+export function renderPhaseBody(
+  rec: PhaseRecord, cast: CastMap, step: number, dead: Set<string>, arena: ArenaId, animate = true,
+): HTMLElement {
   const shown = revealed(rec, step);
   const visible = rec.sections.slice(0, shown.sections);
   return h('section', { class: 'phase' },
@@ -64,7 +66,7 @@ export function renderPhaseBody(rec: PhaseRecord, cast: CastMap, step: number, d
         const cls = ['section', sec.kind === 'encounter' ? 'encounter' : '', animate && newest ? 'just-revealed' : '', flash ? 'flash' : '']
           .filter(Boolean).join(' ');
         return h('article', { class: cls },
-          sectionHeader(sec, cast, dead, dying),
+          sectionHeader(sec, cast, arena, dead, dying),
           h('ol', { class: 'timeline' },
             actions.map((a, j) => {
               const died = a.deaths.length > 0;

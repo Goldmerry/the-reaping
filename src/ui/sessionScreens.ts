@@ -3,7 +3,7 @@ import { randomSeed } from '../engine/rng';
 import { makeRecording, serializeRecording } from '../io/recording';
 import { exportFile, safeFileName } from '../io/exportFile';
 import {
-  aliveAt, castOf, currentScreen, phasesOf, proceed, sessionScreens, skipPhase, skipToResults, startLive, stepsIn, type Screen, type Session,
+  aliveAt, arenaOf, castOf, currentScreen, phasesOf, proceed, sessionScreens, skipPhase, skipToResults, startLive, stepsIn, type Screen, type Session,
 } from '../session/session';
 import { registerSessionRenderer, type AppCtx } from './app';
 import { h, icon, ICONS } from './dom';
@@ -114,16 +114,16 @@ export function renderSessionScreen(ctx: AppCtx): HTMLElement {
   };
 
   let body: HTMLElement;
-  if (screen.kind === 'phase') body = renderPhaseBody(phases[screen.index]!, cast, s.step ?? 0, dead, animate);
+  if (screen.kind === 'phase') body = renderPhaseBody(phases[screen.index]!, cast, s.step ?? 0, dead, arenaOf(s), animate);
   else if (screen.kind === 'fallen') body = renderFallenBody(phases, screen.day, cast);
   else if (screen.kind === 'victor') {
-    body = renderVictorBody(statsOf(s), cast, {
+    body = renderVictorBody(statsOf(s), cast, arenaOf(s), {
       onStats: () => go(proceed(s)),
       onExport: () => exportRecording(s, cast),
       onPlayAgain: s.kind === 'live' ? () => { ctx.setSession(startLive(s.setup, randomSeed())); ctx.rerender(); window.scrollTo?.(0, 0); } : null,
       onSetup: () => toSetup(false),
     });
-  } else body = renderStatsBody(statsOf(s), cast);
+  } else body = renderStatsBody(statsOf(s), cast, arenaOf(s));
 
   const atEnd = screen.kind === 'victor' || screen.kind === 'stats';
   const nextKind = screens[s.cursor + 1]?.kind;
