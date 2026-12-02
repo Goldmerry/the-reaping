@@ -103,11 +103,11 @@ TypeScript (strict), Vite 8, Vitest 5 (+ happy-dom and fake-indexeddb), vite-plu
    - picks are public during the Games (strip under the header, name tags in sections and the Tributes panel, "Sam's pick" on Fallen cards), never ahead of the reveal;
    - **The Sponsors** reveal after the Victor screen; Play again asks for new picks with names kept;
    - not in setup codes, files or recordings; replays show nothing Sponsor-related.
-   - Built on branch `feature/sponsors`.
+   - Merged to `main` (live on the site); not yet in a tagged release.
 
 ## 7. Agreed roadmap: what's next
 
-The user asked for three projects and agreed to this order. All three are done (Project 2 released as v1.1.0; Project 3 on `feature/sponsors` until the user OKs the merge). Each should go through the same process: brainstorm and confirm the details, write a spec for approval, write a plan, build on a branch, review, merge on the user's OK.
+The user asked for three projects and agreed to this order. All three are done (Project 2 released as v1.1.0; Project 3 merged to `main`, not yet tagged as a release). Each should go through the same process: brainstorm and confirm the details, write a spec for approval, write a plan, build on a branch, review, merge on the user's OK.
 
 ### Project 2: Simple/Advanced setup modes + arena types (done, see §6)
 
