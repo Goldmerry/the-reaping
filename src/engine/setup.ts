@@ -1,6 +1,7 @@
 import type { Rng } from './rng';
 import type { Gender, Setup, TributeSetup } from './types';
 import { NAMES } from './names';
+import { defaultSettings } from './settings';
 
 export const LIMITS = { minDistricts: 1, maxDistricts: 24, minPer: 1, maxPer: 4, minTotal: 2, maxName: 40 } as const;
 const GENDERS: Gender[] = ['male', 'female', 'nonbinary'];
@@ -12,7 +13,7 @@ function defaultTribute(slot: number): TributeSetup {
 }
 
 export function defaultSetup(): Setup {
-  return resizeSetup({ districtCount: 0, perDistrict: 0, tributes: [] }, 12, 2);
+  return resizeSetup({ districtCount: 0, perDistrict: 0, tributes: [], settings: defaultSettings() }, 12, 2);
 }
 
 export function resizeSetup(s: Setup, districtCount: number, perDistrict: number): Setup {
@@ -27,7 +28,7 @@ export function resizeSetup(s: Setup, districtCount: number, perDistrict: number
     }
     tributes.push(row);
   }
-  return { districtCount: d, perDistrict: p, tributes };
+  return { districtCount: d, perDistrict: p, tributes, settings: structuredClone(s.settings ?? defaultSettings()) };
 }
 
 /** Picks a random name not in `taken` (falls back to numbered names if the list runs out). */

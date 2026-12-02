@@ -1,3 +1,4 @@
+import { defaultSettings } from '../engine/settings';
 import pkg from '../../package.json';
 import type { Gender, ImageRef, Setup, TributeSetup } from '../engine/types';
 import { validateSetup } from '../engine/setup';
@@ -53,6 +54,7 @@ export function coerceSetup(v: unknown): Setup {
         if (!Array.isArray(row)) throw new Error('bad row');
         return row.map(parseTribute);
       }),
+      settings: defaultSettings(),
     };
   } catch {
     throw new ImportError(MESSAGES.invalidSetup);

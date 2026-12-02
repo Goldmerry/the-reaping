@@ -3,8 +3,39 @@ import type { RngState } from './rng';
 export type Gender = 'male' | 'female' | 'nonbinary';
 export type ImageRef = { kind: 'data'; dataUrl: string } | { kind: 'url'; url: string };
 export interface TributeSetup { name: string; gender: Gender; image: ImageRef | null }
+export type ArenaId = 'wilds' | 'frozen' | 'volcanic' | 'city';
+export type Pace = 'quick' | 'standard' | 'long';
+export type HazardFrequency = 'never' | 'rare' | 'normal' | 'often' | 'chaos';
+export type Deadliness = 'gentle' | 'normal' | 'brutal' | 'bloodbath';
+export type AllianceRate = 'rare' | 'normal' | 'common';
+export interface AdvancedSettings {
+  hazardFrequency: HazardFrequency;
+  deadliness: Deadliness;
+  alliances: AllianceRate;
+  feast: boolean;
+  shrink: boolean;
+  /** Hazards switched off, remembered separately for each arena. */
+  disabledHazards: Partial<Record<ArenaId, HazardId[]>>;
+}
+/** What the setup screen chooses. Resolved into GameRules when the Games begin. */
+export interface GameSettings { mode: 'simple' | 'advanced'; arena: ArenaId | 'random'; pace: Pace; advanced: AdvancedSettings }
+
 /** tributes[district - 1][slot] */
-export interface Setup { districtCount: number; perDistrict: number; tributes: TributeSetup[][] }
+export interface Setup { districtCount: number; perDistrict: number; tributes: TributeSetup[][]; settings: GameSettings }
+
+/** The concrete rules a Games runs under. The engine reads only these, never GameSettings. */
+export interface GameRules {
+  arena: ArenaId;
+  /** Hazards that can strike at random, in the arena's order, after disabling. */
+  hazards: { id: HazardId; weight: number }[];
+  hazardChance: number;
+  killMultiplier: number;
+  allianceMultiplier: number;
+  /** Phases without a death before the arena shrinks. */
+  stallPhases: number;
+  feast: boolean;
+  shrink: boolean;
+}
 
 export type TimeOfDay = 'morning' | 'afternoon' | 'night';
 export type PhaseMode = 'opening' | 'normal' | 'arena' | 'feast';
@@ -13,7 +44,10 @@ export type WeaponId = 'knife' | 'spear' | 'bow' | 'axe' | 'trident' | 'slingsho
 export type SupplyId = 'food' | 'water' | 'medicine' | 'rope' | 'sleepingBag' | 'matches';
 export type ItemId = WeaponId | SupplyId;
 export type Health = 'healthy' | 'injured' | 'critical';
-export type HazardId = 'wildfire' | 'flood' | 'fog' | 'mutts' | 'quake' | 'freeze' | 'convergence';
+export type HazardId =
+  | 'wildfire' | 'flood' | 'fog' | 'mutts' | 'quake' | 'freeze'
+  | 'blizzard' | 'avalanche' | 'eruption' | 'tsunami' | 'collapse' | 'surge'
+  | 'convergence';
 
 export interface DeathInfo { day: number; time: TimeOfDay; cause: string; killerId: string | null; phaseIndex: number }
 
@@ -70,8 +104,9 @@ export interface PhaseRecord {
 }
 
 export interface GameState {
-  version: 1;
+  version: 2;
   rng: RngState;
+  rules: GameRules;
   /** The NEXT phase to resolve. */
   day: number;
   time: TimeOfDay;
@@ -128,7 +163,10 @@ export interface Ctx {
 }
 
 /** selfStaged: a clash whose text sets its own scene, so no approach step may precede it. */
-export type TemplateTag = 'finalBreak' | 'betrayal' | 'formsAlliance' | 'sponsor' | 'revenge' | 'followUp' | 'selfStaged';
+export type TemplateTag =
+  | 'finalBreak' | 'betrayal' | 'formsAlliance' | 'sponsor' | 'revenge' | 'followUp' | 'selfStaged'
+  /** Event-mix categories that arenas weight up or down. */
+  | 'forage' | 'itemFind' | 'ambush' | 'exposure';
 
 /** Summary of an encounter's clash, available to aftermath templates. */
 /** `theft`: side A took something from side B (not a gift or trade). */
