@@ -1,6 +1,7 @@
 import type { ArenaId, EventTemplate, HazardId, TemplateTag, ZoneId } from './types';
 import { FEAST_INTRO_WILDS, HAZARDS } from './catalog';
 import { FROZEN_CAUSES } from './events/arenaText/frozen';
+import { VOLCANIC_CAUSES } from './events/arenaText/volcanic';
 
 export interface ArenaDef {
   id: ArenaId;
@@ -83,7 +84,7 @@ export const ARENAS: Record<ArenaId, ArenaDef> = {
     openingIntro: 'The tributes rise onto a black-sand island. Jungle climbs toward a smoking volcano, and the ground is warm underfoot.',
     feastIntro: 'The Gamemakers announce a feast at the Cornucopia: a table piled with supplies, cooling in the shadow of the volcano, for any tribute bold enough to claim them.',
     convergenceIntro: 'Tongues of glowing lava spill from the volcano and creep inward, herding every surviving tribute toward the Cornucopia.',
-    causes: {},
+    causes: VOLCANIC_CAUSES,
     tagWeights: { exposure: 1.5 },
     forbidden: /\b(snow|ice|icy|frozen|frost|river|stream|meadow|hills?|forest|streets?|rooftops?|fog)\b/i,
   },

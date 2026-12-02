@@ -245,6 +245,63 @@ export const ARENA_EVENTS: EventTemplate[] = [
     effects: [{ kind: 'injure', who: 'B' }],
     text: '{B} is buried by the avalanche, and {A} digs {B.them} out with bare hands.',
   },
+  // --- Eruption (Volcanic Island; everyone is driven to the beach) ---
+  {
+    id: 'arena.eruption-shelter', ...h('eruption'), shape: 'unit', uSize: ANY, weight: 2,
+    effects: [],
+    text: '{U} {U#crouches|crouch} at the edge of the surf while burning rock rains down on the jungle.',
+  },
+  {
+    id: 'arena.eruption-burned', ...h('eruption'), shape: 'unit', weight: 1,
+    effects: [{ kind: 'injure', who: 'A' }],
+    text: '{A} {A#is|are} struck by a falling cinder and badly burned before reaching the shore.',
+  },
+  {
+    id: 'arena.eruption-death', ...h('eruption'), shape: 'unit', weight: 0.8,
+    effects: [{ kind: 'kill', who: 'A', cause: 'killed in the eruption' }],
+    text: '{A} {A#is|are} caught high on the slopes as the lava breaks loose, and never reaches the beach.',
+  },
+  {
+    id: 'arena.eruption-aftermath', ...h('eruption'), shape: 'unit', uSize: ANY, weight: 1,
+    effects: [{ kind: 'move', who: 'U' }],
+    text: 'When the ash settles, {U} {U#picks|pick} a way through the smoking island toward {zone}.',
+  },
+  {
+    id: 'arena.eruption-drag', ...h('eruption'), shape: 'unit', uSize: GROUP, roles: A_B_IN_U, weight: 1,
+    effects: [{ kind: 'injure', who: 'B' }],
+    text: '{B} is hit by flying rock, and {A} drags {B.them} into the surf to put out the flames.',
+  },
+  // --- Tsunami (Volcanic Island; everyone runs up the slopes) ---
+  {
+    id: 'arena.tsunami-climb', ...h('tsunami'), shape: 'unit', uSize: ANY, weight: 2,
+    effects: [],
+    text: "{U} {U#scrambles|scramble} high up the volcano's slopes as the wave smashes the shore below.",
+  },
+  {
+    id: 'arena.tsunami-watch', ...h('tsunami'), shape: 'unit', uSize: ANY, weight: 1,
+    effects: [],
+    text: '{U} {U#watches|watch} the sea swallow the beach and the edge of the jungle.',
+  },
+  {
+    id: 'arena.tsunami-battered', ...h('tsunami'), shape: 'unit', weight: 1,
+    effects: [{ kind: 'injure', who: 'A' }],
+    text: '{A} {A#is|are} caught by the edge of the wave and slammed against the rocks.',
+  },
+  {
+    id: 'arena.tsunami-swept', ...h('tsunami'), shape: 'unit', weight: 0.8,
+    effects: [{ kind: 'kill', who: 'A', cause: 'swept out to sea' }],
+    text: '{A} {A#is|are} too slow, and the wave carries {A.them} out to sea.',
+  },
+  {
+    id: 'arena.tsunami-gear', ...h('tsunami'), shape: 'unit', weight: 0.8, when: c => hasAnyItem(c.A),
+    effects: [{ kind: 'take', from: 'A', to: null, item: 'anyItem' }],
+    text: '{A} {A#reaches|reach} high ground, but the water tears {A.their} {item} away.',
+  },
+  {
+    id: 'arena.tsunami-pull', ...h('tsunami'), shape: 'unit', uSize: GROUP, roles: A_B_IN_U, weight: 1,
+    effects: [{ kind: 'injure', who: 'B' }],
+    text: '{B} is knocked flat by the water, and {A} hauls {B.them} up the slope by the collar.',
+  },
   // --- The arena shrinks (everyone starts at the Cornucopia) ---
   {
     id: 'arena.shrink-driven', ...h('convergence'), shape: 'unit', uSize: ANY, weight: 1,

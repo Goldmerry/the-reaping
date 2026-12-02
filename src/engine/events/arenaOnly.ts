@@ -1,6 +1,6 @@
 import type { EventTemplate } from '../types';
 import { hasItem, inZone, isHurt } from '../conditions';
-import { ANY, DAY, NIGHT, NORMAL } from './common';
+import { AFTERNOON, ANY, DAY, NIGHT, NORMAL } from './common';
 
 /** Signature moments that only happen in one arena. Ids use the usual categories. */
 export const ARENA_ONLY_EVENTS: EventTemplate[] = [
@@ -37,5 +37,40 @@ export const ARENA_ONLY_EVENTS: EventTemplate[] = [
     id: 'flavor.aurora', arenas: ['frozen'], modes: NORMAL, times: NIGHT, shape: 'unit', uSize: ANY, weight: 0.5,
     effects: [],
     text: '{U} {U#watches|watch} green light ripple across the sky, too cold to sleep.',
+  },
+  // --- Volcanic Island ---
+  {
+    id: 'deaths.steam-vent', arenas: ['volcanic'], modes: NORMAL, shape: 'unit', weight: 0.12, tags: ['exposure'],
+    when: c => inZone(c, 'hills'),
+    effects: [{ kind: 'kill', who: 'A', cause: 'scalded by a steam vent' }],
+    text: '{A} {A#steps|step} too close to a vent on the slopes as it bursts, and the scalding steam is too much.',
+  },
+  {
+    id: 'deaths.lava-crust', arenas: ['volcanic'], modes: NORMAL, shape: 'unit', weight: 0.08,
+    when: c => inZone(c, 'hills'),
+    effects: [{ kind: 'kill', who: 'A', cause: 'fell into lava' }],
+    text: '{A} {A#breaks|break} through the thin crust of an old lava flow and {A#falls|fall} into the glowing rock beneath.',
+  },
+  {
+    id: 'injury.steam-burn', arenas: ['volcanic'], modes: NORMAL, times: DAY, shape: 'unit', weight: 0.4, tags: ['exposure'],
+    effects: [{ kind: 'injure', who: 'A' }],
+    text: '{A} {A#is|are} scalded by a sudden jet of steam from a crack in the ground.',
+  },
+  {
+    id: 'injury.heatstroke', arenas: ['volcanic'], modes: NORMAL, times: AFTERNOON, shape: 'unit', weight: 0.4, tags: ['exposure'],
+    when: c => inZone(c, 'meadow'),
+    effects: [{ kind: 'injure', who: 'A' }],
+    text: '{A} {A#collapses|collapse} from the heat on the black sand and {A#wakes|wake} up burned and dizzy.',
+  },
+  {
+    id: 'survival.coconuts', arenas: ['volcanic'], modes: NORMAL, times: DAY, shape: 'unit', uSize: ANY, weight: 0.8, tags: ['forage'],
+    when: c => inZone(c, 'forest') || inZone(c, 'meadow'),
+    effects: [{ kind: 'eat', who: 'U' }],
+    text: '{U} {U#knocks|knock} down a cluster of coconuts and {U#feasts|feast} on them.',
+  },
+  {
+    id: 'flavor.rumble', arenas: ['volcanic'], modes: NORMAL, shape: 'unit', uSize: ANY, weight: 0.6,
+    effects: [],
+    text: 'The volcano rumbles, and {U} {U#watches|watch} a plume of smoke rise from its crater.',
   },
 ];
