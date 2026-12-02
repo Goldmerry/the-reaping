@@ -1,10 +1,11 @@
+import { sponsorsByTribute, type Sponsor } from '../session/sponsors';
 import { openSponsors } from './sponsorsScreen';
 import { getStats } from '../engine/stats';
 import { randomSeed } from '../engine/rng';
 import { makeRecording, serializeRecording } from '../io/recording';
 import { exportFile, safeFileName } from '../io/exportFile';
 import {
-  aliveAt, arenaOf, castOf, currentScreen, phasesOf, proceed, sessionScreens, skipPhase, skipToResults, startLive, stepsIn, type Screen, type Session,
+  aliveAt, arenaOf, castOf, sponsorsOf, currentScreen, phasesOf, proceed, sessionScreens, skipPhase, skipToResults, startLive, stepsIn, type Screen, type Session,
 } from '../session/session';
 import { registerSessionRenderer, type AppCtx } from './app';
 import { h, icon, ICONS } from './dom';
@@ -97,6 +98,8 @@ export function renderSessionScreen(ctx: AppCtx): HTMLElement {
   const phases = phasesOf(s);
 
   const dead = new Set(castList.map(c => c.id).filter(id => !alive.has(id)));
+  const sponsors = sponsorsOf(s);
+  const tags = sponsorsByTribute(sponsors);
   const go = (next: Session) => {
     const newScreen = next.cursor !== s.cursor;
     ctx.session = next;
@@ -115,8 +118,8 @@ export function renderSessionScreen(ctx: AppCtx): HTMLElement {
   };
 
   let body: HTMLElement;
-  if (screen.kind === 'phase') body = renderPhaseBody(phases[screen.index]!, cast, s.step ?? 0, dead, arenaOf(s), animate);
-  else if (screen.kind === 'fallen') body = renderFallenBody(phases, screen.day, cast);
+  if (screen.kind === 'phase') body = renderPhaseBody(phases[screen.index]!, cast, s.step ?? 0, dead, arenaOf(s), animate, tags);
+  else if (screen.kind === 'fallen') body = renderFallenBody(phases, screen.day, cast, tags);
   else if (screen.kind === 'victor') {
     body = renderVictorBody(statsOf(s), cast, arenaOf(s), {
       onStats: () => go(proceed(s)),
@@ -160,7 +163,7 @@ export function renderSessionScreen(ctx: AppCtx): HTMLElement {
             type: 'button', class: 'btn primary proceed', onclick: () => advance(ctx),
           }, proceedLabel, icon(ICONS.next)))));
 
-  const roster = ui.rosterOpen && renderTributesPanel(castList, alive, () => { ui.rosterOpen = false; ctx.rerender(); });
+  const roster = ui.rosterOpen && renderTributesPanel(castList, alive, () => { ui.rosterOpen = false; ctx.rerender(); }, tags);
 
   // Autoplay: exactly one pending tick, rescheduled on every render; never on Victor/Stats or with the roster open.
   activeCtx = ctx;
@@ -176,11 +179,24 @@ export function renderSessionScreen(ctx: AppCtx): HTMLElement {
   const head = header(s, screen, alive.size);
   if (ticked) head.querySelector('.remaining strong')?.classList.add('tick');
 
+  const strip = sponsors.length > 0 && (screen.kind === 'phase' || screen.kind === 'fallen') && sponsorStrip(sponsors, cast, alive);
+
   return h('main', { class: 'screen session-screen' },
     head,
+    strip,
     body,
     footer,
     roster);
+}
+
+/** One chip per Sponsor: their pick, and whether it's still alive as far as the viewer has seen. */
+function sponsorStrip(sponsors: Sponsor[], cast: CastMap, alive: Set<string>): HTMLElement {
+  return h('div', { class: 'sponsor-strip', 'aria-label': 'Sponsors' },
+    sponsors.map(sp => {
+      const out = !alive.has(sp.tributeId);
+      return h('span', { class: `sponsor-chip ${out ? 'out' : 'alive'}`, title: out ? 'Out of the Games' : 'Still in the Games' },
+        h('strong', null, sp.name), ` → ${cast.get(sp.tributeId)?.name ?? '?'} `, h('span', { class: 'chip-state' }, out ? '✕' : '●'));
+    }));
 }
 
 /** Brings the newest revealed section/action into view after a step. */

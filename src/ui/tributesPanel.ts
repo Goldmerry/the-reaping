@@ -1,9 +1,9 @@
 import type { CastMember } from '../io/recording';
 import { h, icon, ICONS } from './dom';
-import { face, type CastMap } from './gameScreen';
+import { face, sponsorTag, type CastMap, type SponsorTags } from './gameScreen';
 
 /** Overlay listing every tribute by District. Shows only alive/dead as of the current screen. */
-export function renderTributesPanel(cast: CastMember[], alive: Set<string>, onClose: () => void): HTMLElement {
+export function renderTributesPanel(cast: CastMember[], alive: Set<string>, onClose: () => void, tags: SponsorTags = new Map()): HTMLElement {
   const map: CastMap = new Map(cast.map(c => [c.id, c]));
   const byDistrict = new Map<number, CastMember[]>();
   for (const c of cast) byDistrict.set(c.district, [...(byDistrict.get(c.district) ?? []), c]);
@@ -19,7 +19,7 @@ export function renderTributesPanel(cast: CastMember[], alive: Set<string>, onCl
             h('div', { class: 'roster-row' },
               members.map(m => {
                 const dead = !alive.has(m.id);
-                return h('div', { class: `roster-item${dead ? ' dead' : ''}` }, face(map, m.id, { dead, size: 'md' }), m.name);
+                return h('div', { class: `roster-item${dead ? ' dead' : ''}` }, face(map, m.id, { dead, size: 'md' }), m.name, sponsorTag(tags, m.id));
               })))))));
   overlay.addEventListener('click', e => { if (e.target === overlay) onClose(); });
   overlay.addEventListener('keydown', e => { if (e.key === 'Escape') onClose(); });

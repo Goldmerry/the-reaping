@@ -6,7 +6,8 @@ import { handleImportText, handleRecordingText } from '../src/ui/setupScreen';
 import { openStore } from '../src/io/persist';
 import { makeRecording, serializeRecording } from '../src/io/recording';
 import { advance, newGame } from '../src/engine/game';
-import { defaultSetup, resizeSetup } from '../src/engine/setup';
+import { defaultSetup, randomizeSetup, resizeSetup } from '../src/engine/setup';
+import { createRng } from '../src/engine/rng';
 
 async function mount() {
   const root = document.createElement('div');
@@ -822,4 +823,98 @@ test('the sponsors switch persists across a remount', async () => {
   const second = await mountWith();
   expect((second.root.querySelector('input[name="sponsors-toggle"]') as HTMLInputElement).checked).toBe(true);
   sponsorsOff(second.ctx);
+});
+
+// ---- Sponsors: shown during the Games ----
+async function mountSponsored(seed: number, choose: (game: import('../src/engine/types').GameState) => { name: string; tributeId: string }[]) {
+  const { prepareGame, beginLive } = await import('../src/session/session');
+  const m = await mount();
+  const p = prepareGame(randomizeSetup(resizeSetup(defaultSetup(), 12, 2), createRng(seed)), seed);
+  // Pick from a copy of the game that has played its opening, so tests can aim at specific fates.
+  const preview = structuredClone(p.game);
+  advance(preview);
+  m.ctx.setSession(beginLive(p, choose(preview)));
+  m.ctx.show('session');
+  return m;
+}
+const chips = (root: HTMLElement) => [...root.querySelectorAll('.sponsor-chip')] as HTMLElement[];
+
+test('strip follows revealed deaths step by step', async () => {
+  let target = '';
+  const { root, ctx } = await mountSponsored(11, g => {
+    const opening = g.log[0]!;
+    // A death that is not in the first section, so the chip must start alive and flip later.
+    const later = opening.sections.slice(1).flatMap(s => s.actions.flatMap(a => a.deaths))[0]!;
+    target = later;
+    const survivor = g.tributes.find(t => t.alive)!.id;
+    return [{ name: 'Sam', tributeId: later }, { name: 'Priya', tributeId: survivor }];
+  });
+  expect(target).not.toBe('');
+  let sawAlive = false;
+  let sawOut = false;
+  let guard = 0;
+  while (currentScreen(ctx.session as Session).kind === 'phase' || currentScreen(ctx.session as Session).kind === 'fallen') {
+    const s = ctx.session as Session;
+    const alive = aliveAt(s, currentScreen(s));
+    const strip = chips(root);
+    expect(strip).toHaveLength(2);
+    const sam = strip[0]!;
+    expect(sam.classList.contains('out')).toBe(!alive.has(target));
+    expect(strip[1]!.classList.contains('out')).toBe(!alive.has((s as Session & { sponsors: { tributeId: string }[] }).sponsors[1]!.tributeId));
+    if (sam.classList.contains('out')) sawOut = true; else sawAlive = true;
+    if (sawOut && sawAlive && guard > 40) break;
+    click(root, 'button.proceed');
+    if (++guard > 600) break;
+  }
+  expect(sawAlive).toBe(true);
+  expect(sawOut).toBe(true);
+});
+
+test('section headers tag picked tributes, and shared picks list both sponsors', async () => {
+  let id = '';
+  const { root } = await mountSponsored(5, g => {
+    id = g.log[0]!.sections[0]!.sideA[0]!;
+    return [{ name: 'Priya', tributeId: id }, { name: 'Jo', tributeId: id }];
+  });
+  click(root, 'button.skip-phase');
+  const tags = [...root.querySelectorAll('.section-head .sponsor-tag')].map(t => t.textContent);
+  expect(tags).toContain('Priya, Jo');
+});
+
+test('Fallen cards say whose pick fell', async () => {
+  let id = '';
+  const { root, ctx } = await mountSponsored(11, g => {
+    id = g.log[0]!.deaths[0]!;
+    return [{ name: 'Priya', tributeId: id }, { name: 'Jo', tributeId: id }];
+  });
+  let guard = 0;
+  while (currentScreen(ctx.session as Session).kind !== 'fallen') { click(root, 'button.proceed'); if (++guard > 300) throw new Error('no fallen'); }
+  const notes = [...root.querySelectorAll('.fallen-card .sponsor-note')].map(n => n.textContent);
+  expect(notes).toContain("Priya and Jo's pick");
+});
+
+test('Tributes panel shows sponsor tags', async () => {
+  let id = '';
+  const { root } = await mountSponsored(5, g => {
+    id = g.tributes[0]!.id;
+    return [{ name: 'Sam', tributeId: id }];
+  });
+  click(root, 'button.open-roster');
+  expect([...root.querySelectorAll('.roster-item .sponsor-tag')].map(t => t.textContent)).toEqual(['Sam']);
+});
+
+test('replays and unsponsored Games show no strip or tags, even with the switch on', async () => {
+  const { root, ctx } = await mount();
+  ctx.prefs.sponsors = true;
+  click(root, 'button.start');
+  click(root, 'button.skip-sponsors');
+  expect(root.querySelector('.sponsor-strip')).toBeNull();
+  expect(root.querySelector('.sponsor-tag')).toBeNull();
+  const g = newGame(defaultSetup(), 2);
+  while (!g.over) advance(g);
+  ctx.setSession({ kind: 'replay', recording: makeRecording(g), cursor: 0, step: 0 });
+  ctx.show('session');
+  expect(root.querySelector('.sponsor-strip')).toBeNull();
+  ctx.prefs.sponsors = false;
+  ctx.setSession(null);
 });
