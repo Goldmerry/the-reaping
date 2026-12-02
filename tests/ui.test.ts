@@ -8,6 +8,7 @@ import { makeRecording, serializeRecording } from '../src/io/recording';
 import { advance, newGame } from '../src/engine/game';
 import { defaultSetup, randomizeSetup, resizeSetup } from '../src/engine/setup';
 import { createRng } from '../src/engine/rng';
+import { getStats } from '../src/engine/stats';
 
 async function mount() {
   const root = document.createElement('div');
@@ -917,4 +918,61 @@ test('replays and unsponsored Games show no strip or tags, even with the switch 
   expect(root.querySelector('.sponsor-strip')).toBeNull();
   ctx.prefs.sponsors = false;
   ctx.setSession(null);
+});
+
+// ---- Sponsors: the reveal ----
+async function sponsoredToVictor(seed: number, choose: (final: import('../src/engine/types').GameState) => { name: string; tributeId: string }[]) {
+  const { prepareGame } = await import('../src/session/session');
+  // Play a copy to the end so tests can pick the victor or a specific placing.
+  const probe = prepareGame(randomizeSetup(resizeSetup(defaultSetup(), 12, 2), createRng(seed)), seed).game;
+  while (!probe.over) advance(probe);
+  const m = await mountSponsored(seed, () => choose(probe));
+  toVictor(m.root, m.ctx);
+  return { ...m, probe };
+}
+
+test('victor button reads The Sponsors and leads to the reveal, then Stats', async () => {
+  const { root, ctx } = await sponsoredToVictor(9, g => [{ name: 'Priya', tributeId: g.victorId! }]);
+  const btn = root.querySelector('button.view-stats') as HTMLButtonElement;
+  expect(btn.textContent).toContain('The Sponsors');
+  btn.click();
+  expect(currentScreen(ctx.session as Session).kind).toBe('sponsors');
+  expect(root.querySelector('.phase-title')!.textContent).toBe('The Sponsors');
+  expect(root.querySelector('.sponsors-reveal')).not.toBeNull();
+  click(root, 'button.proceed');
+  expect(currentScreen(ctx.session as Session).kind).toBe('stats');
+});
+
+test('reveal lists winners first, groups shared picks, and orders the rest by place', async () => {
+  const { root, probe } = await sponsoredToVictor(9, g => {
+    const order = getStats(g).placements;
+    return [
+      { name: 'Sam', tributeId: order[5]!.id }, { name: 'Priya', tributeId: g.victorId! },
+      { name: 'Jo', tributeId: order[2]!.id }, { name: 'Ana', tributeId: order[2]!.id },
+    ];
+  });
+  click(root, 'button.view-stats');
+  const lines = [...root.querySelectorAll('.sponsors-reveal .reveal-line')];
+  expect(lines).toHaveLength(3);
+  expect(lines[0]!.classList.contains('won')).toBe(true);
+  expect(lines[0]!.textContent).toContain(`Priya picked ${probe.tributes.find(t => t.id === probe.victorId)!.name}, the victor!`);
+  expect(lines[1]!.textContent).toMatch(/^.*Jo and Ana picked/);
+  expect(lines[2]!.textContent).toMatch(/Sam picked .*: 6th/);
+  expect(root.querySelector('.sponsors-reveal .nobody')).toBeNull();
+});
+
+test('nobody picked the victor shows Nobody saw that coming', async () => {
+  const { root } = await sponsoredToVictor(9, g => [{ name: 'Sam', tributeId: getStats(g).placements[1]!.id }]);
+  click(root, 'button.view-stats');
+  expect(root.querySelector('.sponsors-reveal .nobody')!.textContent).toBe('Nobody saw that coming.');
+  expect(root.querySelector('.reveal-line.won')).toBeNull();
+});
+
+test('without sponsors the victor button reads View stats and goes to Stats', async () => {
+  const { root, ctx } = await startGame();
+  toVictor(root, ctx);
+  const btn = root.querySelector('button.view-stats') as HTMLButtonElement;
+  expect(btn.textContent).toContain('View stats');
+  btn.click();
+  expect(currentScreen(ctx.session as Session).kind).toBe('stats');
 });

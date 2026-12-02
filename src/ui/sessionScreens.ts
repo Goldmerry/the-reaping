@@ -1,4 +1,5 @@
-import { sponsorsByTribute, type Sponsor } from '../session/sponsors';
+import { revealLines, sponsorsByTribute, type Sponsor } from '../session/sponsors';
+import { renderSponsorsRevealBody } from './sponsorsReveal';
 import { openSponsors } from './sponsorsScreen';
 import { getStats } from '../engine/stats';
 import { randomSeed } from '../engine/rng';
@@ -63,6 +64,10 @@ function header(s: Session, screen: Screen, remaining: number): HTMLElement {
     kicker = 'The Games are over';
     title = 'Victor';
     special = true;
+  } else if (screen.kind === 'sponsors') {
+    kicker = 'The Games are over';
+    title = 'The Sponsors';
+    special = true;
   } else {
     kicker = 'The Games are over';
     title = 'Results';
@@ -123,6 +128,7 @@ export function renderSessionScreen(ctx: AppCtx): HTMLElement {
   else if (screen.kind === 'victor') {
     body = renderVictorBody(statsOf(s), cast, arenaOf(s), {
       onStats: () => go(proceed(s)),
+      statsLabel: sponsors.length > 0 ? 'The Sponsors' : 'View stats',
       onExport: () => exportRecording(s, cast),
       onPlayAgain: s.kind === 'live' ? () => {
         autoplay.cancel();
@@ -131,12 +137,13 @@ export function renderSessionScreen(ctx: AppCtx): HTMLElement {
       } : null,
       onSetup: () => toSetup(false),
     });
-  } else body = renderStatsBody(statsOf(s), cast, arenaOf(s));
+  } else if (screen.kind === 'sponsors') body = renderSponsorsRevealBody(revealLines(sponsors, statsOf(s), cast), cast);
+  else body = renderStatsBody(statsOf(s), cast, arenaOf(s));
 
-  const atEnd = screen.kind === 'victor' || screen.kind === 'stats';
+  const atEnd = screen.kind === 'victor' || screen.kind === 'sponsors' || screen.kind === 'stats';
   const nextKind = screens[s.cursor + 1]?.kind;
   const stepsLeft = screen.kind === 'phase' && (s.step ?? 0) < stepsIn(phases[screen.index]!) - 1;
-  const proceedLabel = stepsLeft ? 'Continue' : nextKind === 'victor' ? 'Crown the victor' : 'Next';
+  const proceedLabel = stepsLeft ? 'Continue' : nextKind === 'victor' ? 'Crown the victor' : nextKind === 'stats' ? 'View stats' : 'Next';
 
   const footer = h('footer', { class: 'footer-bar' },
     h('div', { class: 'footer-inner' },
@@ -147,6 +154,8 @@ export function renderSessionScreen(ctx: AppCtx): HTMLElement {
         s.kind === 'replay' && !atEnd && h('button', { type: 'button', class: 'btn small ghost skip', onclick: () => go(skipToResults(s)) }, 'Skip to results')),
       screen.kind === 'stats'
         ? h('button', { type: 'button', class: 'btn primary export-recording', onclick: () => exportRecording(s, cast) }, icon(ICONS.download), 'Export recording')
+        : screen.kind === 'sponsors'
+          ? h('button', { type: 'button', class: 'btn primary proceed', onclick: () => go(proceed(s)) }, proceedLabel, icon(ICONS.next))
         : !atEnd && h('div', { class: 'footer-right' },
           h('div', { class: 'autoplay-controls' },
             h('button', {
