@@ -1,16 +1,19 @@
 import type { ArenaId, GameState, PhaseRecord, Setup } from '../engine/types';
 import { advance, newGame } from '../engine/game';
 import { castFromState, type CastMember, type Recording } from '../io/recording';
+import type { Sponsor } from './sponsors';
 
 export type Screen =
   | { kind: 'phase'; index: number }
   | { kind: 'fallen'; day: number }
   | { kind: 'victor' }
+  /** The Sponsors reveal (live sessions with Sponsors only). */
+  | { kind: 'sponsors' }
   | { kind: 'stats' };
 
 /** `step`: reveal step within the current phase screen (missing = 0; always 0 on other screens). */
 export type Session =
-  | { kind: 'live'; setup: Setup; game: GameState; cursor: number; step?: number }
+  | { kind: 'live'; setup: Setup; game: GameState; cursor: number; step?: number; sponsors?: Sponsor[] }
   | { kind: 'replay'; recording: Recording; cursor: number; step?: number };
 
 /** Reveal steps in a phase: one per unit section, one per action in an encounter (at least 1). */
@@ -34,7 +37,7 @@ export function revealed(rec: PhaseRecord, step: number): { sections: number; ac
 
 const stepOf = (s: Session) => s.step ?? 0;
 
-export function screensOf(phases: PhaseRecord[], over: boolean): Screen[] {
+export function screensOf(phases: PhaseRecord[], over: boolean, sponsors = false): Screen[] {
   const screens: Screen[] = [];
   phases.forEach((p, index) => {
     screens.push({ kind: 'phase', index });
@@ -43,7 +46,9 @@ export function screensOf(phases: PhaseRecord[], over: boolean): Screen[] {
   if (over) {
     const last = phases[phases.length - 1];
     if (last && last.time !== 'night') screens.push({ kind: 'fallen', day: last.day });
-    screens.push({ kind: 'victor' }, { kind: 'stats' });
+    screens.push({ kind: 'victor' });
+    if (sponsors) screens.push({ kind: 'sponsors' });
+    screens.push({ kind: 'stats' });
   }
   return screens;
 }
@@ -56,7 +61,7 @@ export function arenaOf(s: Session): ArenaId {
 export const phasesOf = (s: Session): PhaseRecord[] => (s.kind === 'live' ? s.game.log : s.recording.phases);
 
 export function sessionScreens(s: Session): Screen[] {
-  return s.kind === 'live' ? screensOf(s.game.log, s.game.over) : screensOf(s.recording.phases, true);
+  return s.kind === 'live' ? screensOf(s.game.log, s.game.over, sponsorsOf(s).length > 0) : screensOf(s.recording.phases, true);
 }
 
 export function currentScreen(s: Session): Screen {
@@ -64,12 +69,27 @@ export function currentScreen(s: Session): Screen {
   return screens[Math.min(s.cursor, screens.length - 1)] as Screen;
 }
 
+/** Everyone sponsoring a tribute in this session (none for replays). */
+export function sponsorsOf(s: Session): Sponsor[] {
+  return s.kind === 'live' ? s.sponsors ?? [] : [];
+}
+
+/** Builds the Games (resolving random names) without playing a phase: the first half of startLive. */
+export function prepareGame(setup: Setup, seed: number): { setup: Setup; game: GameState } {
+  const own = structuredClone(setup);
+  return { setup: own, game: newGame(own, seed) };
+}
+
+/** Plays the opening phase of a prepared game and returns the live session. */
+export function beginLive(p: { setup: Setup; game: GameState }, sponsors?: Sponsor[]): Session {
+  advance(p.game);
+  const s: Session = { kind: 'live', setup: p.setup, game: p.game, cursor: 0, step: 0 };
+  return sponsors && sponsors.length > 0 ? { ...s, sponsors: sponsors.map(x => ({ ...x })) } : s;
+}
+
 /** Starts a new live session and resolves the opening phase. */
 export function startLive(setup: Setup, seed: number): Session {
-  const own = structuredClone(setup);
-  const game = newGame(own, seed);
-  advance(game);
-  return { kind: 'live', setup: own, game, cursor: 0, step: 0 };
+  return beginLive(prepareGame(setup, seed));
 }
 
 export function canProceed(s: Session): boolean {

@@ -46,7 +46,8 @@ TypeScript (strict), Vite 8, Vitest 5 (+ happy-dom and fake-indexeddb), vite-plu
 | `src/engine/` | Pure, JSON-serializable simulation. `rng.ts` is a serializable sfc32 RNG, and all randomness goes through it. Other files: `types.ts`, `text.ts` (placeholders and pronoun rendering), `effects.ts` (planEffects/applyEffects), `select.ts` (eligible options, weights), `turn.ts` (multi-action turns, encounters), `phase.ts`, `modes.ts` (opening, arena hazards, Feast, convergence, passive hunger/thirst/wounds), `game.ts` (`newGame`, `advance`), `stats.ts`, `setup.ts`, `catalog.ts` (zones, items, hazards), `conditions.ts`, `settings.ts` (GameSettings → GameRules, pace presets, level tables), `arenas.ts` (the four arenas: zone names, hazard pools and skins, intros, causes, tag weights, terrain-word lint; helpers `zoneName`, `templateText`, `availableIn`, `causeFor`) |
 | `src/engine/events/` | About 330 data-driven event templates by category: opening, flavor, survival, items, injury, sponsor, feast, social, combat, deaths, final, arena, approach, aftermath, followup. `arenaOnly.ts` holds arena-only templates; `arenaText/<arena>.ts` holds each arena's wording for shared templates (id → text, or `null` to switch one off), merged in by `withArenaText` |
 | `src/io/` | Setup files (format **2**, with settings; format 1 loads as defaults), setup text codes (`HGS2:` + deflate + base64url; `HGS1:` still loads), recordings (format **3**, with `arena` and `rules`; v1/v2 load as The Wilds), `legacy.ts` (upgrades v1 phases and old saved sessions), `persist.ts` (IndexedDB with memory fallback and a 2 s timeout) |
-| `src/session/session.ts` | Turns a live game or a recording into screens (phase → Fallen after each night → Victor → Stats) and reveal `step`s within a phase. Spoiler-free `aliveAt` |
+| `src/session/session.ts` | Turns a live game or a recording into screens (phase → Fallen after each night → Victor → The Sponsors, when there are Sponsors → Stats) and reveal `step`s within a phase. Spoiler-free `aliveAt`. `prepareGame` / `beginLive` split `startLive` so the Sponsors screen can show the resolved cast. Live sessions may carry `sponsors` |
+| `src/session/sponsors.ts` | Sponsors (betting): roster validation, grouping by tribute, "Sam's pick" wording, reveal lines. Presentation only: never in the engine, setups, codes or recordings |
 | `src/ui/` | Vanilla DOM screens. `setupScreen.ts`, `sessionScreens.ts` (header, footer, Continue/Next/Skip, autoplay), `gameScreen.ts` (sections), `fallenScreen.ts`, `victorScreen.ts`, `statsScreen.ts`, `tributesPanel.ts`, `autoplay.ts`, `styles.css` (dark, phone-first; animations are transform-only and never start hidden) |
 | `tests/` | About 300 tests. `soak.test.ts` plays about 3,000 default Games across 8 cast shapes and checks invariants, pacing and a prose lint (`soakHelpers.ts`). `soak-<arena>.test.ts` (via `soakArena.ts`) soak each arena at every pace with pacing bands and a terrain lint. `golden.test.ts` replays Games recorded with v1.0.0 to prove the default Games is unchanged. `fixtures/v1-*` are real files from before format changes |
 | `docs/specs/` | The approved designs: the original simulator, and multi-action turns |
@@ -96,10 +97,17 @@ TypeScript (strict), Vite 8, Vitest 5 (+ happy-dom and fake-indexeddb), vite-plu
    - Pace (Quick/Standard/Long) and Advanced controls (hazards, frequency, deadliness, alliances, Feast, Shrink);
    - settings travel in setup files, codes, saves and recordings; the default (Simple, Wilds, Standard) replays v1.0.0 Games exactly (golden test).
    - Merged to `main` and released as v1.1.0.
+5. **Sponsors (betting)** (spec `docs/specs/2026-12-02-sponsors-design.md`, plan `docs/superpowers/plans/2026-12-02-sponsors.md`):
+   - a **Sponsors** switch on the setup screen (device preference, off by default);
+   - **Choose your Sponsors** before the Games on one device: up to 12 named Sponsors each back a tribute; a named row with no pick sits out; names are remembered;
+   - picks are public during the Games (strip under the header, name tags in sections and the Tributes panel, "Sam's pick" on Fallen cards), never ahead of the reveal;
+   - **The Sponsors** reveal after the Victor screen; Play again asks for new picks with names kept;
+   - not in setup codes, files or recordings; replays show nothing Sponsor-related.
+   - Built on branch `feature/sponsors`.
 
 ## 7. Agreed roadmap: what's next
 
-The user asked for three projects and agreed to this order. Projects 1 and 2 are done (Project 2 released as v1.1.0). **Project 3 is not started.** Each should go through the same process: brainstorm and confirm the details, write a spec for approval, write a plan, build on a branch, review, merge on the user's OK.
+The user asked for three projects and agreed to this order. All three are done (Project 2 released as v1.1.0; Project 3 on `feature/sponsors` until the user OKs the merge). Each should go through the same process: brainstorm and confirm the details, write a spec for approval, write a plan, build on a branch, review, merge on the user's OK.
 
 ### Project 2: Simple/Advanced setup modes + arena types (done, see §6)
 
@@ -125,9 +133,9 @@ My proposal, which the user accepted as the direction when agreeing the order. C
   - Zones are fixed in `catalog.ts`, and some templates guard on specific zones (river, hills, caves, meadow), so renaming zones means keeping zone IDs and changing only display names, or auditing those guards.
   - The arena and pace settings must be stored in the **setup** (and setup files and codes, so likely setup format 2 with v1 still accepted) and in the **GameState** (so recordings and resume stay exact).
 
-### Project 3: Betting (next)
+### Project 3: Betting (done as "Sponsors", see §6)
 
-The user called it "awesome". Friends **pick who they think will win before the Games start**, and the results are **revealed at the end**. Everything else is open: how many bettors, whether it's pass-and-play on one device, points or odds, whether bets travel in recordings, and what the end screen shows. Brainstorm it first.
+The user chose: one device only, one round per Games, picks public during the Games, off by default, and the name "Sponsors".
 
 ## 8. Other ideas offered, not yet agreed
 
@@ -135,6 +143,7 @@ These were suggested to the user; only autoplay was built. Raise them again, don
 - **Tribute traits:** strength, stealth and charisma, set at setup or rolled, shifting odds. Probably an Advanced-mode feature.
 - **Highlights:** a daily or end-of-Games recap (first kill, biggest betrayal, longest alliance).
 - **Arena map:** a small map showing which zone each tribute is in.
+- **Sponsor aid (the user's own idea, wanted in a future version):** Sponsors earn the right to help their pick, sending supplies or intel, once it reaches a milestone (a number of kills or days survived), with different costs for different aid. The anonymous "sponsor" gift events stay, but **only for tributes no player sponsors**, so real players can't ferry their pick to a guaranteed win. This needs Sponsors in the game state and engine hooks (spec `docs/specs/2026-12-02-sponsors-design.md` §9).
 
 ## 9. Known small gaps and notes
 

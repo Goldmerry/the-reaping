@@ -1,9 +1,12 @@
+import { revealLines, sponsorsByTribute, type Sponsor } from '../session/sponsors';
+import { renderSponsorsRevealBody } from './sponsorsReveal';
+import { openSponsors } from './sponsorsScreen';
 import { getStats } from '../engine/stats';
 import { randomSeed } from '../engine/rng';
 import { makeRecording, serializeRecording } from '../io/recording';
 import { exportFile, safeFileName } from '../io/exportFile';
 import {
-  aliveAt, arenaOf, castOf, currentScreen, phasesOf, proceed, sessionScreens, skipPhase, skipToResults, startLive, stepsIn, type Screen, type Session,
+  aliveAt, arenaOf, castOf, sponsorsOf, currentScreen, phasesOf, proceed, sessionScreens, skipPhase, skipToResults, startLive, stepsIn, type Screen, type Session,
 } from '../session/session';
 import { registerSessionRenderer, type AppCtx } from './app';
 import { h, icon, ICONS } from './dom';
@@ -61,6 +64,10 @@ function header(s: Session, screen: Screen, remaining: number): HTMLElement {
     kicker = 'The Games are over';
     title = 'Victor';
     special = true;
+  } else if (screen.kind === 'sponsors') {
+    kicker = 'The Games are over';
+    title = 'The Sponsors';
+    special = true;
   } else {
     kicker = 'The Games are over';
     title = 'Results';
@@ -96,6 +103,8 @@ export function renderSessionScreen(ctx: AppCtx): HTMLElement {
   const phases = phasesOf(s);
 
   const dead = new Set(castList.map(c => c.id).filter(id => !alive.has(id)));
+  const sponsors = sponsorsOf(s);
+  const tags = sponsorsByTribute(sponsors);
   const go = (next: Session) => {
     const newScreen = next.cursor !== s.cursor;
     ctx.session = next;
@@ -114,21 +123,27 @@ export function renderSessionScreen(ctx: AppCtx): HTMLElement {
   };
 
   let body: HTMLElement;
-  if (screen.kind === 'phase') body = renderPhaseBody(phases[screen.index]!, cast, s.step ?? 0, dead, arenaOf(s), animate);
-  else if (screen.kind === 'fallen') body = renderFallenBody(phases, screen.day, cast);
+  if (screen.kind === 'phase') body = renderPhaseBody(phases[screen.index]!, cast, s.step ?? 0, dead, arenaOf(s), animate, tags);
+  else if (screen.kind === 'fallen') body = renderFallenBody(phases, screen.day, cast, tags);
   else if (screen.kind === 'victor') {
     body = renderVictorBody(statsOf(s), cast, arenaOf(s), {
       onStats: () => go(proceed(s)),
+      statsLabel: sponsors.length > 0 ? 'The Sponsors' : 'View stats',
       onExport: () => exportRecording(s, cast),
-      onPlayAgain: s.kind === 'live' ? () => { ctx.setSession(startLive(s.setup, randomSeed())); ctx.rerender(); window.scrollTo?.(0, 0); } : null,
+      onPlayAgain: s.kind === 'live' ? () => {
+        autoplay.cancel();
+        if (ctx.prefs.sponsors) { openSponsors(ctx, s.setup, s); return; }
+        ctx.setSession(startLive(s.setup, randomSeed())); ctx.rerender(); window.scrollTo?.(0, 0);
+      } : null,
       onSetup: () => toSetup(false),
     });
-  } else body = renderStatsBody(statsOf(s), cast, arenaOf(s));
+  } else if (screen.kind === 'sponsors') body = renderSponsorsRevealBody(revealLines(sponsors, statsOf(s), cast), cast);
+  else body = renderStatsBody(statsOf(s), cast, arenaOf(s));
 
-  const atEnd = screen.kind === 'victor' || screen.kind === 'stats';
+  const atEnd = screen.kind === 'victor' || screen.kind === 'sponsors' || screen.kind === 'stats';
   const nextKind = screens[s.cursor + 1]?.kind;
   const stepsLeft = screen.kind === 'phase' && (s.step ?? 0) < stepsIn(phases[screen.index]!) - 1;
-  const proceedLabel = stepsLeft ? 'Continue' : nextKind === 'victor' ? 'Crown the victor' : 'Next';
+  const proceedLabel = stepsLeft ? 'Continue' : nextKind === 'victor' ? 'Crown the victor' : nextKind === 'stats' ? 'View stats' : 'Next';
 
   const footer = h('footer', { class: 'footer-bar' },
     h('div', { class: 'footer-inner' },
@@ -139,6 +154,8 @@ export function renderSessionScreen(ctx: AppCtx): HTMLElement {
         s.kind === 'replay' && !atEnd && h('button', { type: 'button', class: 'btn small ghost skip', onclick: () => go(skipToResults(s)) }, 'Skip to results')),
       screen.kind === 'stats'
         ? h('button', { type: 'button', class: 'btn primary export-recording', onclick: () => exportRecording(s, cast) }, icon(ICONS.download), 'Export recording')
+        : screen.kind === 'sponsors'
+          ? h('button', { type: 'button', class: 'btn primary proceed', onclick: () => go(proceed(s)) }, proceedLabel, icon(ICONS.next))
         : !atEnd && h('div', { class: 'footer-right' },
           h('div', { class: 'autoplay-controls' },
             h('button', {
@@ -155,7 +172,7 @@ export function renderSessionScreen(ctx: AppCtx): HTMLElement {
             type: 'button', class: 'btn primary proceed', onclick: () => advance(ctx),
           }, proceedLabel, icon(ICONS.next)))));
 
-  const roster = ui.rosterOpen && renderTributesPanel(castList, alive, () => { ui.rosterOpen = false; ctx.rerender(); });
+  const roster = ui.rosterOpen && renderTributesPanel(castList, alive, () => { ui.rosterOpen = false; ctx.rerender(); }, tags);
 
   // Autoplay: exactly one pending tick, rescheduled on every render; never on Victor/Stats or with the roster open.
   activeCtx = ctx;
@@ -171,11 +188,27 @@ export function renderSessionScreen(ctx: AppCtx): HTMLElement {
   const head = header(s, screen, alive.size);
   if (ticked) head.querySelector('.remaining strong')?.classList.add('tick');
 
+  const strip = sponsors.length > 0 && (screen.kind === 'phase' || screen.kind === 'fallen') && sponsorStrip(sponsors, cast, alive);
+
   return h('main', { class: 'screen session-screen' },
     head,
+    strip,
     body,
     footer,
     roster);
+}
+
+/** One chip per Sponsor: their pick, and whether it's still alive as far as the viewer has seen. */
+function sponsorStrip(sponsors: Sponsor[], cast: CastMap, alive: Set<string>): HTMLElement {
+  return h('div', { class: 'sponsor-strip', role: 'group', 'aria-label': 'Sponsors' },
+    sponsors.map(sp => {
+      const out = !alive.has(sp.tributeId);
+      const tribute = cast.get(sp.tributeId)?.name ?? '?';
+      const state = out ? 'out of the Games' : 'still in the Games';
+      // The tribute name truncates on its own, so the ✕ / ● at the end is never clipped.
+      return h('span', { class: `sponsor-chip ${out ? 'out' : 'alive'}`, title: `${tribute} is ${state}`, 'aria-label': `${sp.name} backs ${tribute}, ${state}` },
+        h('strong', null, sp.name), ' → ', h('span', { class: 'chip-name' }, tribute), h('span', { class: 'chip-state', 'aria-hidden': 'true' }, out ? '✕' : '●'));
+    }));
 }
 
 /** Brings the newest revealed section/action into view after a step. */

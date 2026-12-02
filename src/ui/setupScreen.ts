@@ -13,6 +13,7 @@ import { placeholderAvatar, portrait } from './portrait';
 import { fileToSquareJpeg } from './images';
 import { renderArenaPanel } from './arenaPanel';
 import { creditLine } from './credit';
+import { openSponsors } from './sponsorsScreen';
 
 const GENDERS: { value: Gender; label: string; title: string }[] = [
   { value: 'male', label: 'M', title: 'Male (he/him)' },
@@ -211,6 +212,15 @@ async function copyCode(ctx: AppCtx): Promise<void> {
   }
 }
 
+/** The Sponsors switch: a device preference, never part of the setup. */
+function sponsorsPanel(ctx: AppCtx): HTMLElement {
+  const box = h('input', { type: 'checkbox', name: 'sponsors-toggle', checked: ctx.prefs.sponsors }) as HTMLInputElement;
+  box.addEventListener('change', () => { ctx.prefs = { ...ctx.prefs, sponsors: box.checked }; ctx.savePrefs(); });
+  return h('section', { class: 'panel sponsors-panel' },
+    h('label', { class: 'check' }, box, h('span', null, h('strong', null, 'Sponsors'))),
+    h('p', { class: 'muted hint' }, 'Friends each pick a tribute to back before the Games begin.'));
+}
+
 export function renderSetupScreen(ctx: AppCtx): HTMLElement {
   const s = ctx.setup;
   const problems = validateSetup(s);
@@ -259,7 +269,12 @@ export function renderSetupScreen(ctx: AppCtx): HTMLElement {
     problems.length > 0 && h('ul', { class: 'problems' }, problems.map(p => h('li', null, p))),
     h('button', {
       type: 'button', class: 'btn primary start', disabled: problems.length > 0,
-      onclick: () => { if (!okToReplace(ctx)) return; ctx.setSession(startLive(ctx.setup, randomSeed())); ctx.show('session'); },
+      onclick: () => {
+        if (!okToReplace(ctx)) return;
+        if (ctx.prefs.sponsors) { openSponsors(ctx, ctx.setup, null); return; }
+        ctx.setSession(startLive(ctx.setup, randomSeed()));
+        ctx.show('session');
+      },
     }, icon(ICONS.play), 'Begin the Games'));
 
   return h('main', { class: 'screen setup-screen' },
@@ -269,6 +284,7 @@ export function renderSetupScreen(ctx: AppCtx): HTMLElement {
     resume, storage,
     controls,
     renderArenaPanel(ctx),
+    sponsorsPanel(ctx),
     ui.recordingError && h('div', { class: 'banner error recording-error', role: 'alert' },
       h('span', null, `Couldn't open that recording. ${ui.recordingError}`),
       h('button', { type: 'button', class: 'icon-btn', title: 'Dismiss', onclick: () => { ui.recordingError = null; ctx.rerender(); } }, icon(ICONS.x))),
