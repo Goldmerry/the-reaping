@@ -7,7 +7,7 @@ import { ARENA_IDS, ARENAS } from './arenas';
 /** Chance per eligible phase that a random hazard strikes. `normal` must stay today's 0.12. */
 export const HAZARD_CHANCE: Record<HazardFrequency, number> = { never: 0, rare: 0.06, normal: 0.12, often: 0.2, chaos: 0.35 };
 /** Multiplies the weight of every lethal event. `normal` must stay 1. */
-export const KILL_MULTIPLIER: Record<Deadliness, number> = { gentle: 0.6, normal: 1, brutal: 1.6, bloodbath: 2.5 };
+export const KILL_MULTIPLIER: Record<Deadliness, number> = { gentle: 0.6, normal: 1, brutal: 2.2, bloodbath: 3.2 };
 /** Phases without a death before the arena shrinks. `normal` must stay 3. */
 export const STALL_PHASES: Record<Deadliness, number> = { gentle: 5, normal: 3, brutal: 2, bloodbath: 2 };
 /** Multiplies the weight of alliance-forming events. */
