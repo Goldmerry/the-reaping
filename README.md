@@ -83,3 +83,11 @@ Project layout:
 `npm run build:single` produces `dist-single/the-reaping.html`. It's one file with everything inside, so you can email it or put it on a USB stick. It opens in any desktop browser and works offline.
 
 Phones often won't run an HTML file opened from email or a files app, so send phone users the [hosted link](https://goldmerry.github.io/the-reaping/) instead. Some browsers block storage for files opened from disk. The app still works in that case, but it shows a notice that autosave is off.
+
+## Contributing
+
+Found a bug or have an idea? [Open an issue](https://github.com/Goldmerry/the-reaping/issues/new/choose). Pull requests are welcome. Run `npm test` before you open one.
+
+## License
+
+The Reaping is created by [Goldmerry](https://github.com/Goldmerry) and released under the [MIT License](LICENSE). You're free to use, change and host it, including the downloadable builds. Keep the copyright and license notice with your copy, and please keep the small credit line in the app that links back here.

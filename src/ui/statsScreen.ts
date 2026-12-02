@@ -1,3 +1,4 @@
+import { creditLine } from './credit';
 import type { ArenaId } from '../engine/types';
 import { ARENAS } from '../engine/arenas';
 import type { AllianceEnd } from '../engine/types';
@@ -48,5 +49,6 @@ export function renderStatsBody(stats: GameStats, cast: CastMap, arena: ArenaId)
           h('strong', null, nameList(a.members.map(id => name(id)))),
           h('small', null,
             `Formed Day ${a.formedDay} ${TIME_LABEL[a.formedTime].toLowerCase()} · `,
-            a.ended ? `${ENDINGS[a.ended.reason]} on Day ${a.ended.day}` : 'Lasted to the end')))));
+            a.ended ? `${ENDINGS[a.ended.reason]} on Day ${a.ended.day}` : 'Lasted to the end')))),
+    creditLine());
 }

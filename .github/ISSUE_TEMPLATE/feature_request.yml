@@ -1,0 +1,23 @@
+name: Feature request
+description: Suggest an idea, a new arena, new events or an improvement.
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like?
+      description: Describe the idea, and what you'd see or be able to do with it.
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why?
+      description: What problem does it solve, or what would it make better or more fun?
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Anything else?
+      description: Examples from elsewhere, alternatives you've thought about, or sketches.

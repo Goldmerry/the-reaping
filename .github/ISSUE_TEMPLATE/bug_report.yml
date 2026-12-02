@@ -1,0 +1,68 @@
+name: Bug report
+description: Something went wrong, or the story contradicted itself.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! Consistency matters most here: a tribute acting after dying, using an item they never found, or wording that doesn't fit the arena are all bugs worth reporting.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: Describe the problem. If it's a line of story text, paste it exactly.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: How can someone see it happen? Settings, cast size, what you clicked.
+      placeholder: |
+        1. Choose Frozen Wastes, Quick pace
+        2. 12 Districts × 2 tributes
+        3. ...
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where are you running The Reaping?
+      options:
+        - The hosted site (goldmerry.github.io/the-reaping)
+        - The downloaded single file (the-reaping.html)
+        - My own host (the-reaping-web.zip)
+        - A local development build
+    validations:
+      required: true
+  - type: dropdown
+    id: arena
+    attributes:
+      label: Arena
+      options:
+        - The Wilds
+        - Frozen Wastes
+        - Volcanic Island
+        - Flooded City
+        - Random / not sure
+        - Not about the Games
+  - type: input
+    id: version
+    attributes:
+      label: App version
+      description: Shown at the bottom of the setup screen, e.g. "The Reaping v1.1.0".
+      placeholder: v1.1.0
+  - type: input
+    id: browser
+    attributes:
+      label: Device and browser
+      placeholder: e.g. iPhone 15, Safari; Windows 11, Chrome
+  - type: textarea
+    id: recording
+    attributes:
+      label: Recording (optional)
+      description: If the problem happened during a Games, use "Export recording" at the end and attach the .recording.json file here. It lets anyone replay exactly what you saw.

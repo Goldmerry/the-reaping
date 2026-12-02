@@ -12,6 +12,7 @@ import { h, icon, ICONS } from './dom';
 import { placeholderAvatar, portrait } from './portrait';
 import { fileToSquareJpeg } from './images';
 import { renderArenaPanel } from './arenaPanel';
+import { creditLine } from './credit';
 
 const GENDERS: { value: Gender; label: string; title: string }[] = [
   { value: 'male', label: 'M', title: 'Male (he/him)' },
@@ -274,5 +275,6 @@ export function renderSetupScreen(ctx: AppCtx): HTMLElement {
     ui.importOpen && importPanel(ctx),
     ui.shownCode && codePanel(ctx, ui.shownCode),
     districts,
+    creditLine(),
     start);
 }

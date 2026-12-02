@@ -627,3 +627,27 @@ test('arena settings persist through the setup save', async () => {
   pick(second.root, 'arena', 'wilds');
   await wait(400);
 });
+
+// ---- Credit ----
+test('setup and stats screens credit the creator and link to the source', async () => {
+  const { APP_VERSION } = await import('../src/io/setupFile');
+  const check = (root: HTMLElement) => {
+    const credit = root.querySelector('.credit');
+    expect(credit, 'credit line').not.toBeNull();
+    expect(credit!.textContent).toContain(`The Reaping v${APP_VERSION}`);
+    expect(credit!.textContent).toContain('Made by Goldmerry');
+    const links = [...credit!.querySelectorAll('a')].map(a => a.getAttribute('href'));
+    expect(links).toContain('https://github.com/Goldmerry/the-reaping');
+    expect(links).toContain('https://github.com/Goldmerry');
+    for (const a of credit!.querySelectorAll('a')) expect(a.getAttribute('rel')).toContain('noopener');
+  };
+  const { root, ctx } = await startGame();
+  let guard = 0;
+  while (currentScreen(ctx.session as Session).kind !== 'victor') {
+    click(root, 'button.proceed');
+    if (++guard > 500) throw new Error('no victor');
+  }
+  click(root, 'button.view-stats');
+  check(root);
+  check((await mount()).root);
+});
