@@ -2,7 +2,9 @@ import type { Setup } from '../engine/types';
 import { ImportError, MESSAGES } from './errors';
 import { coerceSetup } from './setupFile';
 
-const PREFIX = 'HGS1:';
+/** HGS2 codes carry settings; HGS1 codes (same payload, no settings) still load with defaults. */
+const PREFIX = 'HGS2:';
+const ACCEPTED = ['HGS1:', 'HGS2:'];
 
 export function canEncodeAsCode(s: Setup): boolean {
   return !s.tributes.flat().some(t => t.image?.kind === 'data');
@@ -34,10 +36,11 @@ export async function encodeSetupCode(s: Setup): Promise<string> {
 
 export async function decodeSetupCode(code: string): Promise<Setup> {
   const trimmed = code.replace(/\s+/g, '');
-  if (!trimmed.startsWith(PREFIX)) throw new ImportError(MESSAGES.badCode);
+  const prefix = ACCEPTED.find(p => trimmed.startsWith(p));
+  if (!prefix) throw new ImportError(MESSAGES.badCode);
   let parsed: unknown;
   try {
-    const bytes = await pipe(fromBase64Url(trimmed.slice(PREFIX.length)), new DecompressionStream('deflate-raw'));
+    const bytes = await pipe(fromBase64Url(trimmed.slice(prefix.length)), new DecompressionStream('deflate-raw'));
     parsed = JSON.parse(new TextDecoder().decode(bytes));
   } catch {
     throw new ImportError(MESSAGES.badCode);

@@ -2,7 +2,7 @@ import type { Setup } from '../engine/types';
 import { defaultSetup } from '../engine/setup';
 import { KEYS, type Store } from '../io/persist';
 import type { Session } from '../session/session';
-import { upgradeSession } from '../io/legacy';
+import { upgradeSession, upgradeSetup } from '../io/legacy';
 import { coercePrefs, type Prefs } from './autoplay';
 import { h } from './dom';
 import { renderSetupScreen } from './setupScreen';
@@ -41,7 +41,7 @@ function isSetup(v: unknown): v is Setup {
 }
 
 export async function mountApp(root: HTMLElement, store: Store): Promise<AppCtx> {
-  const savedSetup = await store.get<Setup>(KEYS.setup);
+  const savedSetup = upgradeSetup(await store.get<unknown>(KEYS.setup));
   const savedSession = await store.get<unknown>(KEYS.session);
   const savedPrefs = await store.get<unknown>(KEYS.prefs);
   let setupTimer: ReturnType<typeof setTimeout> | null = null;

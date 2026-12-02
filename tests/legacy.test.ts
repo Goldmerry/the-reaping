@@ -48,3 +48,33 @@ test('upgradeSession rejects junk', async () => {
   expect(upgradeSession({ kind: 'live' })).toBeNull();
   expect(upgradeSession('nope')).toBeNull();
 });
+
+test('upgradeSetup fills settings for an old saved setup', async () => {
+  const { upgradeSetup } = await import('../src/io/legacy');
+  const { defaultSettings } = await import('../src/engine/settings');
+  const { defaultSetup } = await import('../src/engine/setup');
+  const { settings: _drop, ...old } = defaultSetup();
+  old.tributes[0]![0]!.name = 'Ava';
+  const s = upgradeSetup(old)!;
+  expect(s.settings).toEqual(defaultSettings());
+  expect(s.tributes[0]![0]!.name).toBe('Ava');
+  expect(upgradeSetup({ ...old, settings: { arena: 'city' } })!.settings.arena).toBe('city');
+  expect(upgradeSetup('junk')).toBeNull();
+  expect(upgradeSetup({ districtCount: 99, perDistrict: 1, tributes: [] })).toBeNull();
+});
+
+test('resumes a v1 save identically', async () => {
+  const { upgradeState } = await import('../src/io/legacy');
+  const { advance, newGame } = await import('../src/engine/game');
+  const { loadGolden } = await import('./goldenData');
+  const golden = loadGolden()[0]!;
+  const live = newGame(golden.setup, golden.seed);
+  for (let i = 0; i < 5; i++) advance(live);
+  const old = JSON.parse(JSON.stringify(live));
+  delete old.rules; old.version = 1;
+  const resumed = upgradeState(old);
+  while (!resumed.over) advance(resumed);
+  const strip = (log: typeof resumed.log) => log.map((p, i) => (i === 0 ? { ...p, intro: null } : p));
+  expect(strip(resumed.log)).toEqual(strip(golden.log));
+  expect(resumed.rules.arena).toBe('wilds');
+});
