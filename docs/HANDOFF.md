@@ -8,7 +8,7 @@ Written 2026-12-01 at the end of a long build session, so work can continue in a
 
 - **Live site:** https://goldmerry.github.io/the-reaping/ (GitHub Pages, installable, works offline)
 - **Repo:** https://github.com/Goldmerry/the-reaping (branch `main`)
-- **Latest release:** v1.1.0 (arenas and Simple/Advanced setup), https://github.com/Goldmerry/the-reaping/releases/tag/v1.1.0
+- **Latest release:** v1.2.0 (Sponsors), https://github.com/Goldmerry/the-reaping/releases/tag/v1.2.0. The v1.1.0 release was deleted at the user's request; v1.0.0 remains
 - **Local folder:** `E:\Projects\Claude Projects\hunger-games-simulator` (the folder still has the old name; the app is branded "The Reaping")
 
 ## 2. What the user cares about
@@ -103,11 +103,11 @@ TypeScript (strict), Vite 8, Vitest 5 (+ happy-dom and fake-indexeddb), vite-plu
    - picks are public during the Games (strip under the header, name tags in sections and the Tributes panel, "Sam's pick" on Fallen cards), never ahead of the reveal;
    - **The Sponsors** reveal after the Victor screen; Play again asks for new picks with names kept;
    - not in setup codes, files or recordings; replays show nothing Sponsor-related.
-   - Merged to `main` (live on the site); not yet in a tagged release.
+   - Released as v1.2.0.
 
 ## 7. Agreed roadmap: what's next
 
-The user asked for three projects and agreed to this order. All three are done (Project 2 released as v1.1.0; Project 3 merged to `main`, not yet tagged as a release). Each should go through the same process: brainstorm and confirm the details, write a spec for approval, write a plan, build on a branch, review, merge on the user's OK.
+The user asked for three projects and agreed to this order. All three are done (Project 2 released as v1.1.0; Project 3 released as v1.2.0). Each should go through the same process: brainstorm and confirm the details, write a spec for approval, write a plan, build on a branch, review, merge on the user's OK.
 
 ### Project 2: Simple/Advanced setup modes + arena types (done, see §6)
 

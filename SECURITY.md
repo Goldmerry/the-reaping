@@ -6,8 +6,8 @@ Only the latest release gets security fixes. The hosted app at https://goldmerry
 
 | Version | Supported |
 |---|---|
-| 1.1.x | Yes |
-| Older than 1.1 | No. Please update. |
+| 1.2.x | Yes |
+| Older than 1.2 | No. Please update. |
 
 ## What's in scope
 
