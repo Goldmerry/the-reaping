@@ -10,6 +10,30 @@ The simulation keeps real state for every tribute, so the story stays consistent
 - Hunger and thirst build up over time.
 - Grudges lead to revenge.
 
+## Choosing the arena
+
+The **Arena** panel on the setup screen has two modes.
+
+- **Simple** offers an arena and a pace.
+  - Arenas:
+    - **The Wilds**: the classic arena of forest, river, hills and caves.
+    - **Frozen Wastes**: blizzards, avalanches and white wolves.
+    - **Volcanic Island**: eruptions, tsunamis and steam vents.
+    - **Flooded City**: collapsing buildings, storm surges and rat swarms.
+    - **Random**: rolled when the Games begin.
+  - Each arena has its own terrain, its own wording and its own hazards.
+  - **Pace:** **Quick** (about 5 days with 24 tributes), **Standard** (about 8) or **Long** (about 11).
+- **Advanced** adds finer controls:
+  - which of the arena's hazards can strike;
+  - how often hazards strike (Never to Chaos);
+  - how deadly the Games are (Gentle to Bloodbath);
+  - how often alliances form;
+  - switches for **The Feast** and **The Arena Shrinks**. When The Arena Shrinks is switched off, it still happens from Day 30, so the Games always end.
+
+  Changing a value marks the pace as **Custom**, and picking a pace resets the values it controls.
+
+Simple always plays exactly what it shows. Your Advanced choices are remembered, but they only apply while Advanced is on.
+
 ## Watching the Games
 
 Each phase is told in sections, one per tribute or alliance, with 1–3 actions that build on each other. When tributes meet, the encounter gets its own section and plays out step by step: how they find each other, the fight, and what happens after.
@@ -22,8 +46,9 @@ Each phase is told in sections, one per tribute or alliance, with 1–3 actions 
 
 ## Sharing
 
-- **Share a setup.** Use **Export** to save a `.setup.json` file, or **Copy code** for a short text code. Codes only work for setups without uploaded photos. Whoever loads it gets your exact cast, but their Games play out differently.
+- **Share a setup.** Use **Export** to save a `.setup.json` file, or **Copy code** for a short text code. Codes only work for setups without uploaded photos. Whoever loads it gets your exact cast, arena and settings, but their Games play out differently. A Random arena stays random, so each friend rolls their own. Setup files and codes from earlier versions still load, as The Wilds at Standard pace.
 - **Share a recording.** When the Games end, use **Export recording** to save a `.recording.json` file. Anyone who opens it with **Watch a recording** steps through exactly the same Games you saw.
+  - Recordings keep their arena, so a Frozen Wastes replay shows Frozen Wastes names on any device.
   - Recordings made before sectioned phases still open; they replay with one action per section.
   - Recordings made with the current version need the current app. Anyone on an old copy of the single file should download the new one.
 

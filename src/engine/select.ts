@@ -1,3 +1,4 @@
+import { ARENAS, availableIn } from './arenas';
 import type { Rng } from './rng';
 import type { ClashInfo, Ctx, EventTemplate, GameState, HazardId, PhaseMode, RoleKey, TimeOfDay, Tribute, UnitKey } from './types';
 import type { Binding } from './effects';
@@ -97,9 +98,11 @@ export function makeCtx(state: GameState, env: PhaseEnv, b: Binding, map = byId(
 function modifiedWeight(t: EventTemplate, c: Ctx, env: PhaseEnv, state: GameState): number {
   let w = typeof t.weight === 'function' ? t.weight(c) : t.weight;
   if (w <= 0) return 0;
+  const { rules } = state;
   if (t.effects.some(e => e.kind === 'kill')) {
     w *= 1 + 0.25 * (state.day - 1) + 0.25 * state.phasesSinceDeath;
     if (state.day >= 30) w *= 5;
+    w *= rules.killMultiplier;
   }
   if (t.shape === 'meet') w *= 1 + env.encounterBoost;
   const tags = t.tags ?? [];
@@ -107,6 +110,9 @@ function modifiedWeight(t: EventTemplate, c: Ctx, env: PhaseEnv, state: GameStat
   if (tags.includes('formsAlliance') && c.A && c.B && sameDistrict(c.A, c.B)) w *= 3;
   if (tags.includes('sponsor') && [...c.U, ...c.V].some(x => isHurt(x) || isHungry(x) || isThirsty(x))) w *= 3;
   if (tags.includes('revenge')) w *= 4;
+  if (tags.includes('formsAlliance')) w *= rules.allianceMultiplier;
+  const nudges = ARENAS[rules.arena].tagWeights;
+  for (const tag of tags) w *= nudges[tag] ?? 1;
   return w;
 }
 
@@ -143,6 +149,7 @@ export function optionsFor(
 
   for (const t of templates) {
     if (filter ? !filter(t) : !!t.role) continue;
+    if (!availableIn(t, state.rules.arena)) continue;
     if (!isCandidate(t, env, finalUnit) || !fits(unit.length, t.uSize)) continue;
     if (t.shape === 'unit') consider(t, []);
     else for (const p of partnersHere) if (fits(p.length, t.vSize)) consider(t, p);

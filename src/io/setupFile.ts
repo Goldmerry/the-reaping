@@ -1,9 +1,11 @@
+import { coerceSettings } from '../engine/settings';
 import pkg from '../../package.json';
 import type { Gender, ImageRef, Setup, TributeSetup } from '../engine/types';
 import { validateSetup } from '../engine/setup';
 import { ImportError, MESSAGES } from './errors';
 
-export const SETUP_FORMAT = 1;
+/** v2 adds game settings (arena, pace, Advanced options). v1 files load with default settings. */
+export const SETUP_FORMAT = 2;
 export const APP_VERSION: string = pkg.version;
 
 const GENDERS: Gender[] = ['male', 'female', 'nonbinary'];
@@ -53,6 +55,7 @@ export function coerceSetup(v: unknown): Setup {
         if (!Array.isArray(row)) throw new Error('bad row');
         return row.map(parseTribute);
       }),
+      settings: coerceSettings(v.settings),
     };
   } catch {
     throw new ImportError(MESSAGES.invalidSetup);

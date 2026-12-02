@@ -5,6 +5,7 @@ import { applyPassive, choosePhaseEnv, CONVERGENCE_BOOST } from './modes';
 import { resolvePhase } from './phase';
 import { HAZARDS } from './catalog';
 import { ALL_TEMPLATES } from './events';
+import { defaultSettings, resolveRules } from './settings';
 
 const NEXT_TIME: Record<TimeOfDay, TimeOfDay> = { morning: 'afternoon', afternoon: 'night', night: 'morning' };
 
@@ -73,9 +74,12 @@ export function newGame(setup: Setup, seed: number): GameState {
       });
     }
   });
+  // After names: a Random arena is rolled last, so the default Games draws exactly as before.
+  const rules = resolveRules(setup.settings ?? defaultSettings(), rng);
   return {
-    version: 1,
+    version: 2,
     rng: { ...rng.state },
+    rules,
     day: 1,
     time: 'morning',
     totalTributes: tributes.length,

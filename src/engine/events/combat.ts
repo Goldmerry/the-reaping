@@ -7,7 +7,7 @@ const A_IN_U_B_IN_V: EventTemplate['roles'] = [{ key: 'A', from: 'U' }, { key: '
 export const COMBAT_EVENTS: EventTemplate[] = [
   // --- Solo vs solo kills ---
   {
-    id: 'combat.ambush-armed', modes: NORMAL, shape: 'meet', weight: 1, when: c => hasWeapon(c.A),
+    id: 'combat.ambush-armed', tags: ['ambush'], modes: NORMAL, shape: 'meet', weight: 1, when: c => hasWeapon(c.A),
     effects: [{ kind: 'kill', who: 'B', by: 'A', cause: 'ambushed' }],
     text: '{A} {A#ambushes|ambush} {B} with {A.their} {A.weapon}. It is over in seconds.',
   },
@@ -32,7 +32,7 @@ export const COMBAT_EVENTS: EventTemplate[] = [
     text: '{A} {A#corners|corner} {B} and finishes {B.them} with {A.their} trident.',
   },
   {
-    id: 'combat.night-kill', modes: NORMAL, times: NIGHT, shape: 'meet', weight: 0.6, tags: ['selfStaged'], when: c => hasWeapon(c.A),
+    id: 'combat.night-kill', modes: NORMAL, times: NIGHT, shape: 'meet', weight: 0.6, tags: ['selfStaged', 'ambush'], when: c => hasWeapon(c.A),
     effects: [{ kind: 'kill', who: 'B', by: 'A', cause: 'killed in the night' }],
     text: '{A} {A#finds|find} {B} asleep and kills {B.them} in the dark with {A.their} {A.weapon}.',
   },
@@ -112,7 +112,7 @@ export const COMBAT_EVENTS: EventTemplate[] = [
     text: '{U} chase {B} through the undergrowth. {B} escapes, wounded, and goes to ground in {zone}.',
   },
   {
-    id: 'combat.lone-strike', modes: NORMAL, times: NIGHT, shape: 'meet', vSize: GROUP, roles: A_IN_U_B_IN_V, weight: 0.4, tags: ['selfStaged'],
+    id: 'combat.lone-strike', modes: NORMAL, times: NIGHT, shape: 'meet', vSize: GROUP, roles: A_IN_U_B_IN_V, weight: 0.4, tags: ['selfStaged', 'ambush'],
     effects: [{ kind: 'kill', who: 'B', by: 'A', cause: 'killed in a night raid' }, { kind: 'move', who: 'U' }],
     text: '{A} {A#creeps|creep} up on the camp where {V} sleep, kills {B} and escapes into the dark toward {zone}.',
   },

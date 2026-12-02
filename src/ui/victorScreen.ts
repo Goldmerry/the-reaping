@@ -1,3 +1,5 @@
+import type { ArenaId } from '../engine/types';
+import { ARENAS } from '../engine/arenas';
 import type { GameStats } from '../engine/stats';
 import { h, icon, ICONS } from './dom';
 import { face, type CastMap } from './gameScreen';
@@ -9,7 +11,7 @@ export interface VictorActions {
   onSetup: () => void;
 }
 
-export function renderVictorBody(stats: GameStats, cast: CastMap, actions: VictorActions): HTMLElement {
+export function renderVictorBody(stats: GameStats, cast: CastMap, arena: ArenaId, actions: VictorActions): HTMLElement {
   const v = cast.get(stats.victorId);
   const p = stats.placements[0];
   return h('section', { class: 'victor' },
@@ -17,6 +19,7 @@ export function renderVictorBody(stats: GameStats, cast: CastMap, actions: Victo
     face(cast, stats.victorId, { size: 'xl' }),
     h('h2', null, v?.name ?? '?'),
     h('p', { class: 'muted' }, `District ${v?.district ?? '?'}`),
+    h('p', { class: 'muted arena-line' }, `Arena: ${ARENAS[arena].name}`),
     h('div', { class: 'victor-stats' },
       h('div', null, h('strong', null, String(p?.kills ?? 0)), h('span', null, p?.kills === 1 ? 'Kill' : 'Kills')),
       h('div', null, h('strong', null, String(p?.daysSurvived ?? stats.days)), h('span', null, 'Days survived'))),

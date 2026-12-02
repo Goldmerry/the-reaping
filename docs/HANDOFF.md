@@ -43,12 +43,12 @@ TypeScript (strict), Vite 8, Vitest 5 (+ happy-dom and fake-indexeddb), vite-plu
 
 | Path | What's in it |
 |---|---|
-| `src/engine/` | Pure, JSON-serializable simulation. `rng.ts` is a serializable sfc32 RNG, and all randomness goes through it. Other files: `types.ts`, `text.ts` (placeholders and pronoun rendering), `effects.ts` (planEffects/applyEffects), `select.ts` (eligible options, weights), `turn.ts` (multi-action turns, encounters), `phase.ts`, `modes.ts` (opening, arena hazards, Feast, convergence, passive hunger/thirst/wounds), `game.ts` (`newGame`, `advance`), `stats.ts`, `setup.ts`, `catalog.ts` (zones, items, hazards), `conditions.ts` |
-| `src/engine/events/` | 283 data-driven event templates by category: opening, flavor, survival, items, injury, sponsor, feast, social, combat, deaths, final, arena, approach, aftermath, followup |
-| `src/io/` | Setup files (format 1), setup text codes (`HGS1:` + deflate + base64url), recordings (format **2**; v1 converted on import), `legacy.ts` (upgrades v1 phases and old saved sessions), `persist.ts` (IndexedDB with memory fallback and a 2 s timeout) |
+| `src/engine/` | Pure, JSON-serializable simulation. `rng.ts` is a serializable sfc32 RNG, and all randomness goes through it. Other files: `types.ts`, `text.ts` (placeholders and pronoun rendering), `effects.ts` (planEffects/applyEffects), `select.ts` (eligible options, weights), `turn.ts` (multi-action turns, encounters), `phase.ts`, `modes.ts` (opening, arena hazards, Feast, convergence, passive hunger/thirst/wounds), `game.ts` (`newGame`, `advance`), `stats.ts`, `setup.ts`, `catalog.ts` (zones, items, hazards), `conditions.ts`, `settings.ts` (GameSettings → GameRules, pace presets, level tables), `arenas.ts` (the four arenas: zone names, hazard pools and skins, intros, causes, tag weights, terrain-word lint; helpers `zoneName`, `templateText`, `availableIn`, `causeFor`) |
+| `src/engine/events/` | About 330 data-driven event templates by category: opening, flavor, survival, items, injury, sponsor, feast, social, combat, deaths, final, arena, approach, aftermath, followup. `arenaOnly.ts` holds arena-only templates; `arenaText/<arena>.ts` holds each arena's wording for shared templates (id → text, or `null` to switch one off), merged in by `withArenaText` |
+| `src/io/` | Setup files (format **2**, with settings; format 1 loads as defaults), setup text codes (`HGS2:` + deflate + base64url; `HGS1:` still loads), recordings (format **3**, with `arena` and `rules`; v1/v2 load as The Wilds), `legacy.ts` (upgrades v1 phases and old saved sessions), `persist.ts` (IndexedDB with memory fallback and a 2 s timeout) |
 | `src/session/session.ts` | Turns a live game or a recording into screens (phase → Fallen after each night → Victor → Stats) and reveal `step`s within a phase. Spoiler-free `aliveAt` |
 | `src/ui/` | Vanilla DOM screens. `setupScreen.ts`, `sessionScreens.ts` (header, footer, Continue/Next/Skip, autoplay), `gameScreen.ts` (sections), `fallenScreen.ts`, `victorScreen.ts`, `statsScreen.ts`, `tributesPanel.ts`, `autoplay.ts`, `styles.css` (dark, phone-first; animations are transform-only and never start hidden) |
-| `tests/` | 216 tests. `soak.test.ts` plays about 3,000 Games across 8 cast shapes and checks invariants, pacing and a prose lint. `fixtures/v1-*.json` are real files from before the format change |
+| `tests/` | About 300 tests. `soak.test.ts` plays about 3,000 default Games across 8 cast shapes and checks invariants, pacing and a prose lint (`soakHelpers.ts`). `soak-<arena>.test.ts` (via `soakArena.ts`) soak each arena at every pace with pacing bands and a terrain lint. `golden.test.ts` replays Games recorded with v1.0.0 to prove the default Games is unchanged. `fixtures/v1-*` are real files from before format changes |
 | `docs/specs/` | The approved designs: the original simulator, and multi-action turns |
 | `docs/superpowers/plans/` | The implementation plans that were executed |
 | `.github/workflows/` | `deploy.yml` (Pages, on push to `main`) and `release.yml` (on `v*` tags) |
@@ -59,9 +59,9 @@ TypeScript (strict), Vite 8, Vitest 5 (+ happy-dom and fake-indexeddb), vite-plu
 
 - **Tribute state:** health (healthy → injured → critical), hunger and thirst counters, inventory (weapons and supplies), zone (cornucopia, forest, river, hills, caves, meadow), alliance, grudges and kills.
 - **Phases:** Day 1 morning is the Cornucopia opening.
-  - Random arena hazards (12% per phase from Day 2, never two in a row): wildfire, flood, fog, mutts, quake, freeze.
+  - Random arena hazards from Day 2, never two in a row. Which hazards and how often come from `state.rules` (the arena's pool and the hazard frequency; Standard is 12% per phase). The Wilds' pool is wildfire, flood, fog, mutts, quake and freeze.
   - The Feast happens once, when about a third of the cast remains; everyone gathers at the Cornucopia.
-  - "The Arena Shrinks" (convergence) after 3 phases without a death, or from Day 30.
+  - "The Arena Shrinks" (convergence) after `rules.stallPhases` phases without a death (3 at Standard; never if Shrink is off), and always from Day 30.
   - When only one alliance is left, it must break up.
   - An event can never leave zero alive.
 - **Turns (multi-action, v1.0.0):** units (solo tributes or alliances) act one at a time in a random order.
@@ -91,12 +91,17 @@ TypeScript (strict), Vite 8, Vitest 5 (+ happy-dom and fake-indexeddb), vite-plu
    - recording format v2 with v1 conversion;
    - a reviewer pass and fixes, including the prose lint.
 3. **Release v1.0.0**, with a reusable release workflow.
+4. **Arenas and Simple/Advanced setup** (spec `docs/specs/2026-12-01-arenas-and-setup-modes-design.md`, plan `docs/superpowers/plans/2026-12-01-arenas-and-setup-modes.md`):
+   - four arenas (The Wilds, Frozen Wastes, Volcanic Island, Flooded City) plus Random, each with its own zone names, wording, hazards (six new ones) and signature events;
+   - Pace (Quick/Standard/Long) and Advanced controls (hazards, frequency, deadliness, alliances, Feast, Shrink);
+   - settings travel in setup files, codes, saves and recordings; the default (Simple, Wilds, Standard) replays v1.0.0 Games exactly (golden test).
+   - Built on branch `feature/arenas`.
 
 ## 7. Agreed roadmap: what's next
 
-The user asked for three projects and agreed to this order. Project 1 is done. **Projects 2 and 3 are not started.** Each should go through the same process: brainstorm and confirm the details, write a spec for approval, write a plan, build on a branch, review, merge on the user's OK.
+The user asked for three projects and agreed to this order. Projects 1 and 2 are done (Project 2 on `feature/arenas` until the user OKs the merge). **Project 3 is not started.** Each should go through the same process: brainstorm and confirm the details, write a spec for approval, write a plan, build on a branch, review, merge on the user's OK.
 
-### Project 2: Simple/Advanced setup modes + arena types (next)
+### Project 2: Simple/Advanced setup modes + arena types (done, see §6)
 
 The user asked for a **toggle on the setup screen**:
 - a **"Simple"** mode limited to broad, easy-to-understand options;
@@ -113,14 +118,14 @@ My proposal, which the user accepted as the direction when agreeing the order. C
   - setting hazard frequency;
   - fine-tuning pace (how deadly fights are, how often alliances form);
   - **tribute traits** could live here later (see §8).
-- **Implementation notes:**
-  - Today hazards are a fixed list in `catalog.ts` (`RANDOM_HAZARDS`).
-  - `ARENA_CHANCE = 0.12` is in `modes.ts`.
+- **Implementation notes (from before the build; kept for history, see §4–§6 for how it works now):**
+  - Hazards were a fixed list in `catalog.ts` (`RANDOM_HAZARDS`, now The Wilds' pool).
+  - `ARENA_CHANCE = 0.12` was in `modes.ts` (now `HAZARD_CHANCE.normal` in `settings.ts`).
   - The lethality ramp and weights are in `select.ts` `modifiedWeight`.
   - Zones are fixed in `catalog.ts`, and some templates guard on specific zones (river, hills, caves, meadow), so renaming zones means keeping zone IDs and changing only display names, or auditing those guards.
   - The arena and pace settings must be stored in the **setup** (and setup files and codes, so likely setup format 2 with v1 still accepted) and in the **GameState** (so recordings and resume stay exact).
 
-### Project 3: Betting
+### Project 3: Betting (next)
 
 The user called it "awesome". Friends **pick who they think will win before the Games start**, and the results are **revealed at the end**. Everything else is open: how many bettors, whether it's pass-and-play on one device, points or odds, whether bets travel in recordings, and what the end screen shows. Brainstorm it first.
 
@@ -137,6 +142,9 @@ These were suggested to the user; only autoplay was built. Raise them again, don
 - A follow-up "She…" can occasionally be ambiguous when the previous line ended on the other side of a fight. This follows the spec's pronoun rule.
 - Some older event text has same-gender ambiguity ("He creeps into Skye's camp while he sleeps").
 - Animations are covered by DOM tests, but nobody has watched them play in a visible browser pane yet: the pane was hidden during checks, which freezes animations.
+
+- **Arena wording is enforced by tests, not by hand.** Adding or editing a template: run `npm test`; `content.test.ts` lists any line whose words don't fit an arena (`ARENAS[a].forbidden`), and each arena's soak lints the rendered text too. Fix it with an entry in `src/engine/events/arenaText/<arena>.ts`.
+- **Tuning pace:** only the non-`normal` values in `settings.ts` may change; `normal` must stay `0.12` / `1` / `3` or the golden test fails. Set `SOAK_SUMMARY=<file>` when running the arena soaks to get the medians.
 
 ## 10. Environment gotchas (Windows)
 

@@ -12,4 +12,6 @@ export const NIGHT: TimeOfDay[] = ['night'];
 export const ANY: [number, number] = [1, 6];
 /** Alliances only. */
 export const GROUP: [number, number] = [2, 6];
-export const ALL_HAZARDS: HazardId[] = ['wildfire', 'flood', 'fog', 'mutts', 'quake', 'freeze', 'convergence'];
+export const ALL_HAZARDS: HazardId[] = [
+  'wildfire', 'flood', 'fog', 'mutts', 'quake', 'freeze', 'blizzard', 'avalanche', 'eruption', 'tsunami', 'collapse', 'surge', 'convergence',
+];

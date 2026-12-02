@@ -188,6 +188,177 @@ export const ARENA_EVENTS: EventTemplate[] = [
     effects: [],
     text: '{U} burn everything they can find to keep a fire alive until the freeze breaks.',
   },
+  // --- Blizzard (Frozen Wastes) ---
+  {
+    id: 'arena.blizzard-shelter', ...h('blizzard'), shape: 'unit', uSize: ANY, weight: 2,
+    effects: [],
+    text: '{U} {U#huddles|huddle} in the lee of a boulder while the blizzard screams past.',
+  },
+  {
+    id: 'arena.blizzard-lost', ...h('blizzard'), shape: 'unit', uSize: ANY, weight: 1,
+    effects: [{ kind: 'move', who: 'U' }],
+    text: '{U} {U#loses|lose} all sense of direction in the blizzard and {U#stumbles|stumble} into {zone}.',
+  },
+  {
+    id: 'arena.blizzard-frostbite', ...h('blizzard'), shape: 'unit', weight: 1,
+    effects: [{ kind: 'injure', who: 'A' }],
+    text: '{A} {A#is|are} caught in the open when the blizzard hits, and frostbite takes hold of {A.their} feet.',
+  },
+  {
+    id: 'arena.blizzard-death', ...h('blizzard'), shape: 'unit', weight: 0.7, when: c => !hasItem(c.A, 'sleepingBag'),
+    effects: [{ kind: 'kill', who: 'A', cause: 'lost in the blizzard' }],
+    text: '{A} {A#wanders|wander} away from shelter in the driving snow and {A#is|are} never seen alive again.',
+  },
+  {
+    id: 'arena.blizzard-bag', ...h('blizzard'), shape: 'unit', weight: 2, when: c => hasItem(c.A, 'sleepingBag'),
+    effects: [],
+    text: '{A} {A#crawls|crawl} into {A.their} sleeping bag and {A#rides|ride} out the blizzard half-buried in snow.',
+  },
+  {
+    id: 'arena.blizzard-huddle', ...h('blizzard'), shape: 'unit', uSize: GROUP, weight: 1,
+    effects: [],
+    text: '{U} crowd together for warmth and take turns keeping watch until the blizzard passes.',
+  },
+  // --- Avalanche (Frozen Wastes) ---
+  {
+    id: 'arena.avalanche-outrun', ...h('avalanche'), shape: 'unit', uSize: ANY, weight: 2,
+    effects: [{ kind: 'move', who: 'U' }],
+    text: '{U} {U#hears|hear} the roar in time and {U#scrambles|scramble} clear, all the way to {zone}.',
+  },
+  {
+    id: 'arena.avalanche-watch', ...h('avalanche'), shape: 'unit', uSize: ANY, weight: 1,
+    effects: [],
+    text: '{U} {U#watches|watch} the snow thunder down the far side of the ridge, close enough to feel it.',
+  },
+  {
+    id: 'arena.avalanche-buried', ...h('avalanche'), shape: 'unit', weight: 1,
+    effects: [{ kind: 'injure', who: 'A' }],
+    text: '{A} {A#is|are} swept off {A.their} feet and buried, and {A#claws|claw} free bruised and half-frozen.',
+  },
+  {
+    id: 'arena.avalanche-death', ...h('avalanche'), shape: 'unit', weight: 0.8,
+    effects: [{ kind: 'kill', who: 'A', cause: 'buried in an avalanche' }],
+    text: '{A} {A#disappears|disappear} beneath a wall of snow.',
+  },
+  {
+    id: 'arena.avalanche-dig', ...h('avalanche'), shape: 'unit', uSize: GROUP, roles: A_B_IN_U, weight: 1,
+    effects: [{ kind: 'injure', who: 'B' }],
+    text: '{B} is buried by the avalanche, and {A} digs {B.them} out with bare hands.',
+  },
+  // --- Eruption (Volcanic Island; everyone is driven to the beach) ---
+  {
+    id: 'arena.eruption-shelter', ...h('eruption'), shape: 'unit', uSize: ANY, weight: 2,
+    effects: [],
+    text: '{U} {U#crouches|crouch} at the edge of the surf while burning rock rains down on the jungle.',
+  },
+  {
+    id: 'arena.eruption-burned', ...h('eruption'), shape: 'unit', weight: 1,
+    effects: [{ kind: 'injure', who: 'A' }],
+    text: '{A} {A#is|are} struck by a falling cinder and badly burned before reaching the shore.',
+  },
+  {
+    id: 'arena.eruption-death', ...h('eruption'), shape: 'unit', weight: 0.8,
+    effects: [{ kind: 'kill', who: 'A', cause: 'killed in the eruption' }],
+    text: '{A} {A#is|are} caught high on the slopes as the lava breaks loose, and never reaches the beach.',
+  },
+  {
+    id: 'arena.eruption-aftermath', ...h('eruption'), shape: 'unit', uSize: ANY, weight: 1,
+    effects: [{ kind: 'move', who: 'U' }],
+    text: 'When the ash settles, {U} {U#picks|pick} a way through the smoking island toward {zone}.',
+  },
+  {
+    id: 'arena.eruption-drag', ...h('eruption'), shape: 'unit', uSize: GROUP, roles: A_B_IN_U, weight: 1,
+    effects: [{ kind: 'injure', who: 'B' }],
+    text: '{B} is hit by flying rock, and {A} drags {B.them} into the surf to put out the flames.',
+  },
+  // --- Tsunami (Volcanic Island; everyone runs up the slopes) ---
+  {
+    id: 'arena.tsunami-climb', ...h('tsunami'), shape: 'unit', uSize: ANY, weight: 2,
+    effects: [],
+    text: "{U} {U#scrambles|scramble} high up the volcano's slopes as the wave smashes the shore below.",
+  },
+  {
+    id: 'arena.tsunami-watch', ...h('tsunami'), shape: 'unit', uSize: ANY, weight: 1,
+    effects: [],
+    text: '{U} {U#watches|watch} the sea swallow the beach and the edge of the jungle.',
+  },
+  {
+    id: 'arena.tsunami-battered', ...h('tsunami'), shape: 'unit', weight: 1,
+    effects: [{ kind: 'injure', who: 'A' }],
+    text: '{A} {A#is|are} caught by the edge of the wave and slammed against the rocks.',
+  },
+  {
+    id: 'arena.tsunami-swept', ...h('tsunami'), shape: 'unit', weight: 0.8,
+    effects: [{ kind: 'kill', who: 'A', cause: 'swept out to sea' }],
+    text: '{A} {A#is|are} too slow, and the wave carries {A.them} out to sea.',
+  },
+  {
+    id: 'arena.tsunami-gear', ...h('tsunami'), shape: 'unit', weight: 0.8, when: c => hasAnyItem(c.A),
+    effects: [{ kind: 'take', from: 'A', to: null, item: 'anyItem' }],
+    text: '{A} {A#reaches|reach} high ground, but the water tears {A.their} {item} away.',
+  },
+  {
+    id: 'arena.tsunami-pull', ...h('tsunami'), shape: 'unit', uSize: GROUP, roles: A_B_IN_U, weight: 1,
+    effects: [{ kind: 'injure', who: 'B' }],
+    text: '{B} is knocked flat by the water, and {A} hauls {B.them} up the slope by the collar.',
+  },
+  // --- Building Collapse (Flooded City) ---
+  {
+    id: 'arena.collapse-dodge', ...h('collapse'), shape: 'unit', uSize: ANY, weight: 2,
+    effects: [{ kind: 'move', who: 'U' }],
+    text: '{U} {U#runs|run} as a tower comes down, and {U#reaches|reach} {zone} coated in dust.',
+  },
+  {
+    id: 'arena.collapse-doorway', ...h('collapse'), shape: 'unit', uSize: ANY, weight: 1,
+    effects: [],
+    text: '{U} {U#shelters|shelter} in a doorway while the ruins thunder down all around.',
+  },
+  {
+    id: 'arena.collapse-pinned', ...h('collapse'), shape: 'unit', weight: 1,
+    effects: [{ kind: 'injure', who: 'A' }],
+    text: '{A} {A#is|are} pinned under falling debris and {A#drags|drag} {A.themself} free with a crushed leg.',
+  },
+  {
+    id: 'arena.collapse-death', ...h('collapse'), shape: 'unit', weight: 0.8,
+    effects: [{ kind: 'kill', who: 'A', cause: 'crushed by a falling building' }],
+    text: '{A} {A#is|are} buried when a building comes down on top of {A.them}.',
+  },
+  {
+    id: 'arena.collapse-dig', ...h('collapse'), shape: 'unit', uSize: GROUP, roles: A_B_IN_U, weight: 1,
+    effects: [{ kind: 'injure', who: 'B' }],
+    text: '{B} is trapped under the rubble, and {A} digs {B.them} out with bare hands.',
+  },
+  // --- Storm Surge (Flooded City; everyone climbs to the rooftops) ---
+  {
+    id: 'arena.surge-climb', ...h('surge'), shape: 'unit', uSize: ANY, weight: 2,
+    effects: [],
+    text: '{U} {U#climbs|climb} onto the rooftops as the water swallows the streets below.',
+  },
+  {
+    id: 'arena.surge-watch', ...h('surge'), shape: 'unit', uSize: ANY, weight: 1,
+    effects: [],
+    text: '{U} {U#watches|watch} the storm drive the sea through the empty streets.',
+  },
+  {
+    id: 'arena.surge-battered', ...h('surge'), shape: 'unit', weight: 1,
+    effects: [{ kind: 'injure', who: 'A' }],
+    text: '{A} {A#is|are} slammed against a wall by the rising water before reaching a fire escape.',
+  },
+  {
+    id: 'arena.surge-swept', ...h('surge'), shape: 'unit', weight: 0.8,
+    effects: [{ kind: 'kill', who: 'A', cause: 'swept away by the storm surge' }],
+    text: '{A} {A#is|are} caught in the street when the surge arrives, and the water takes {A.them}.',
+  },
+  {
+    id: 'arena.surge-gear', ...h('surge'), shape: 'unit', weight: 0.8, when: c => hasAnyItem(c.A),
+    effects: [{ kind: 'take', from: 'A', to: null, item: 'anyItem' }],
+    text: '{A} {A#reaches|reach} the rooftops, but the water tears {A.their} {item} away.',
+  },
+  {
+    id: 'arena.surge-pull', ...h('surge'), shape: 'unit', uSize: GROUP, roles: A_B_IN_U, weight: 1,
+    effects: [{ kind: 'injure', who: 'B' }],
+    text: '{B} is knocked flat by the water, and {A} hauls {B.them} up a fire escape.',
+  },
   // --- The arena shrinks (everyone starts at the Cornucopia) ---
   {
     id: 'arena.shrink-driven', ...h('convergence'), shape: 'unit', uSize: ANY, weight: 1,

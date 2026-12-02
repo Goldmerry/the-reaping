@@ -128,7 +128,7 @@ const handPhase: PhaseRecord = {
 };
 function handReplay(): Session {
   const cast = ['t0', 't1', 't2', 't3'].map((id, i) => ({ id, name: `N${i}`, gender: 'female' as const, district: 1, image: null }));
-  const recording = { type: 'hgs-recording', formatVersion: 2, appVersion: 'x', createdAt: '', cast,
+  const recording = { type: 'hgs-recording', formatVersion: 3, appVersion: 'x', createdAt: '', arena: 'wilds', cast,
     phases: [handPhase, { ...handPhase, time: 'afternoon', sections: [unitSec('t0', 1)], deaths: [] }],
     stats: { victorId: 't0', days: 1, placements: [], alliances: [] } } as unknown as Recording;
   return { kind: 'replay', recording, cursor: 0, step: 0 };
@@ -178,4 +178,15 @@ test('replay steps match live steps', () => {
     return out;
   };
   expect(walk({ ...live, cursor: 0, step: 0 })).toEqual(walk(replay));
+});
+
+test('arenaOf reads live rules and the recording arena', async () => {
+  const { arenaOf } = await import('../src/session/session');
+  const { advance } = await import('../src/engine/game');
+  const live = startLive({ ...setup(), settings: { ...setup().settings, arena: 'city' } }, 5);
+  expect(arenaOf(live)).toBe('city');
+  if (live.kind !== 'live') throw new Error('live');
+  while (!live.game.over) advance(live.game);
+  const replay: Session = { kind: 'replay', recording: makeRecording(live.game), cursor: 0 };
+  expect(arenaOf(replay)).toBe('city');
 });

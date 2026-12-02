@@ -1,4 +1,4 @@
-import type { GameState, PhaseRecord, Setup } from '../engine/types';
+import type { ArenaId, GameState, PhaseRecord, Setup } from '../engine/types';
 import { advance, newGame } from '../engine/game';
 import { castFromState, type CastMember, type Recording } from '../io/recording';
 
@@ -46,6 +46,11 @@ export function screensOf(phases: PhaseRecord[], over: boolean): Screen[] {
     screens.push({ kind: 'victor' }, { kind: 'stats' });
   }
   return screens;
+}
+
+/** The arena a session plays in: from the live game's rules or the recording. */
+export function arenaOf(s: Session): ArenaId {
+  return s.kind === 'live' ? s.game.rules.arena : s.recording.arena;
 }
 
 export const phasesOf = (s: Session): PhaseRecord[] => (s.kind === 'live' ? s.game.log : s.recording.phases);

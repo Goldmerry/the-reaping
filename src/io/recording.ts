@@ -1,19 +1,26 @@
-import type { Gender, GameState, ImageRef, PhaseRecord } from '../engine/types';
+import type { ArenaId, Gender, GameRules, GameState, HazardId, ImageRef, PhaseRecord } from '../engine/types';
+import { ARENA_IDS } from '../engine/arenas';
+import { HAZARDS } from '../engine/catalog';
+import { defaultRules } from '../engine/settings';
 import { getStats, type GameStats } from '../engine/stats';
 import { ImportError, MESSAGES } from './errors';
 import { APP_VERSION, parseImage, readEnvelope } from './setupFile';
 import { upgradePhase } from './legacy';
 
-/** v2: phases hold sections of actions. v1 (flat events) is still accepted and converted. */
-export const RECORDING_FORMAT = 2;
+/**
+ * v3: adds the arena and rules. v2 (sections) and v1 (flat events) are still accepted; they load as The Wilds.
+ */
+export const RECORDING_FORMAT = 3;
 
 export interface CastMember { id: string; name: string; gender: Gender; district: number; image: ImageRef | null }
 
 export interface Recording {
   type: 'hgs-recording';
-  formatVersion: 2;
+  formatVersion: 3;
   appVersion: string;
   createdAt: string;
+  arena: ArenaId;
+  rules: GameRules;
   cast: CastMember[];
   phases: PhaseRecord[];
   stats: GameStats;
@@ -30,6 +37,8 @@ export function makeRecording(state: GameState): Recording {
     formatVersion: RECORDING_FORMAT,
     appVersion: APP_VERSION,
     createdAt: new Date().toISOString(),
+    arena: state.rules.arena,
+    rules: JSON.parse(JSON.stringify(state.rules)) as GameRules,
     cast: castFromState(state),
     phases: JSON.parse(JSON.stringify(state.log)) as PhaseRecord[],
     stats: getStats(state),
@@ -48,11 +57,13 @@ const MODES = ['opening', 'normal', 'arena', 'feast'];
 const ENDS = ['split', 'quarrel', 'betrayal', 'death', 'final'];
 const ZONE_IDS = ['cornucopia', 'forest', 'river', 'hills', 'caves', 'meadow'];
 const STEPS = ['solo', 'approach', 'clash', 'aftermath'];
+const HAZARD_IDS = Object.keys(HAZARDS);
 const fail = (): never => { throw new Error('invalid'); };
 
 function checkPhase(p: unknown, ids: Set<string>, version: number): void {
   if (!isObj(p) || !isNum(p.day) || !TIMES.includes(p.time as string) || !MODES.includes(p.mode as string) ||
     typeof p.title !== 'string' || !(p.intro === null || typeof p.intro === 'string') ||
+    !(p.hazard === null || p.hazard === undefined || HAZARD_IDS.includes(p.hazard as string)) ||
     !isStrArr(p.deaths)) fail();
   const phase = p as Record<string, unknown>;
   for (const id of phase.deaths as string[]) if (!ids.has(id)) fail();
@@ -76,6 +87,15 @@ function checkPhase(p: unknown, ids: Set<string>, version: number): void {
     if (section.kind === 'encounter' && clashes !== 1) fail();
     if (section.kind === 'unit' && clashes !== 0) fail();
   }
+}
+
+function checkRules(v: unknown): GameRules {
+  if (!isObj(v) || !ARENA_IDS.includes(v.arena as ArenaId) || !Array.isArray(v.hazards) ||
+    !isNum(v.hazardChance) || !isNum(v.killMultiplier) || !isNum(v.allianceMultiplier) || !isNum(v.stallPhases) ||
+    typeof v.feast !== 'boolean' || typeof v.shrink !== 'boolean') fail();
+  const rules = v as Record<string, unknown>;
+  for (const h of rules.hazards as unknown[]) if (!isObj(h) || !HAZARD_IDS.includes(h.id as HazardId) || !isNum(h.weight)) fail();
+  return rules as unknown as GameRules;
 }
 
 function checkStats(stats: unknown, ids: Set<string>): void {
@@ -110,12 +130,17 @@ export function parseRecording(text: string): Recording {
       return { id: c.id, name: c.name, gender: c.gender as Gender, district: c.district, image: parseImage(c.image) };
     });
     for (const p of phases) checkPhase(p, ids, data.formatVersion as number);
+    const old = (data.formatVersion as number) < 3;
+    const rules = old ? defaultRules() : checkRules(data.rules);
+    if (!old && data.arena !== rules.arena) fail();
     checkStats(stats, ids);
     return {
       type: 'hgs-recording',
       formatVersion: RECORDING_FORMAT,
       appVersion: typeof data.appVersion === 'string' ? data.appVersion : 'unknown',
       createdAt: typeof data.createdAt === 'string' ? data.createdAt : '',
+      arena: rules.arena,
+      rules,
       cast: parsedCast,
       // v1 phases are always rebuilt from their validated events; any `sections` they carry is ignored.
       phases: phases.map(p => upgradePhase(data.formatVersion === 1 ? { ...(p as object), sections: undefined } : p)),

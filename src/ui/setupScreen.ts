@@ -11,6 +11,7 @@ import type { AppCtx } from './app';
 import { h, icon, ICONS } from './dom';
 import { placeholderAvatar, portrait } from './portrait';
 import { fileToSquareJpeg } from './images';
+import { renderArenaPanel } from './arenaPanel';
 
 const GENDERS: { value: Gender; label: string; title: string }[] = [
   { value: 'male', label: 'M', title: 'Male (he/him)' },
@@ -266,6 +267,7 @@ export function renderSetupScreen(ctx: AppCtx): HTMLElement {
       h('p', { class: 'muted' }, 'Name your tributes, give them faces, and send them into the arena.')),
     resume, storage,
     controls,
+    renderArenaPanel(ctx),
     ui.recordingError && h('div', { class: 'banner error recording-error', role: 'alert' },
       h('span', null, `Couldn't open that recording. ${ui.recordingError}`),
       h('button', { type: 'button', class: 'icon-btn', title: 'Dismiss', onclick: () => { ui.recordingError = null; ctx.rerender(); } }, icon(ICONS.x))),

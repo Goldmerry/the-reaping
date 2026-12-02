@@ -7,7 +7,8 @@ import { safeFileName } from '../src/io/exportFile';
 import { defaultSetup, randomizeSetup, resizeSetup } from '../src/engine/setup';
 import { advance, newGame } from '../src/engine/game';
 import { createRng } from '../src/engine/rng';
-import type { Setup } from '../src/engine/types';
+import type { GameSettings, Setup } from '../src/engine/types';
+import { defaultRules, defaultSettings } from '../src/engine/settings';
 import pkg from '../package.json';
 
 function sampleSetup(): Setup {
@@ -31,7 +32,7 @@ test('setup file round-trips', () => {
   const s = sampleSetup();
   const text = serializeSetup(s);
   const parsed = JSON.parse(text);
-  expect(parsed).toMatchObject({ type: 'hgs-setup', formatVersion: 1, appVersion: pkg.version });
+  expect(parsed).toMatchObject({ type: 'hgs-setup', formatVersion: 2, appVersion: pkg.version });
   expect(parseSetup(text)).toEqual(s);
 });
 
@@ -43,7 +44,7 @@ test('rejects wrong type', () => {
 
 test('rejects newer formatVersion', () => {
   const obj = JSON.parse(serializeSetup(sampleSetup()));
-  obj.formatVersion = 2;
+  obj.formatVersion = 3;
   expectImportError(() => parseSetup(JSON.stringify(obj)), 'This file was made with a newer version of The Reaping.');
 });
 
@@ -67,8 +68,8 @@ test('rejects out-of-limit counts and malformed tributes', () => {
 test('text code round-trips', async () => {
   const s = sampleSetup();
   const code = await encodeSetupCode(s);
-  expect(code.startsWith('HGS1:')).toBe(true);
-  expect(code).toMatch(/^HGS1:[A-Za-z0-9_-]+$/);
+  expect(code.startsWith('HGS2:')).toBe(true);
+  expect(code).toMatch(/^HGS2:[A-Za-z0-9_-]+$/);
   expect(await decodeSetupCode(`  ${code}\n`)).toEqual(s);
 });
 
@@ -127,10 +128,10 @@ describe('damaged recordings are rejected at import', () => {
   }
 });
 
-describe('recording format v2', () => {
-  test('recording v2 round-trips', () => {
+describe('recording format v3', () => {
+  test('recording v3 round-trips', () => {
     const r = makeRecording(finishedGame());
-    expect(r.formatVersion).toBe(2);
+    expect(r.formatVersion).toBe(3);
     expect(parseRecording(serializeRecording(r))).toEqual(r);
   });
   test('the pre-upgrade v1 fixture parses and converts', async () => {
@@ -146,9 +147,9 @@ describe('recording format v2', () => {
     });
     expect(r.stats).toEqual(raw.stats);
   });
-  test('rejects formatVersion 3', () => {
+  test('rejects formatVersion 4', () => {
     const r = JSON.parse(serializeRecording(makeRecording(finishedGame())));
-    r.formatVersion = 3;
+    r.formatVersion = 4;
     expectImportError(() => parseRecording(JSON.stringify(r)), 'This file was made with a newer version of The Reaping.');
   });
   test('rejects encounter section without exactly one clash', () => {
@@ -167,8 +168,8 @@ describe('recording format v2', () => {
     r.phases[0].sections[0].zone = 'moon';
     expect(() => parseRecording(JSON.stringify(r))).toThrow(ImportError);
   });
-  test('setup files stay at format 1', () => {
-    expect(JSON.parse(serializeSetup(sampleSetup())).formatVersion).toBe(1);
+  test('setup files are format 2', () => {
+    expect(JSON.parse(serializeSetup(sampleSetup())).formatVersion).toBe(2);
   });
 });
 
@@ -179,4 +180,78 @@ test('a v1 recording cannot smuggle in unvalidated sections', async () => {
   const r = parseRecording(JSON.stringify(raw));
   expect(r.phases[0]!.sections.every(s => s.kind === 'unit' && Array.isArray(s.actions))).toBe(true);
   expect(r.phases[0]!.sections.map(s => s.actions[0]!.text)).toEqual(raw.phases[0].events.map((e: { text: string }) => e.text));
+});
+
+// ---------- Arenas and settings in files ----------
+const readFixture = async (name: string) => (await import('node:fs')).readFileSync(`tests/fixtures/${name}`, 'utf8');
+const customSettings = (): GameSettings => ({
+  ...defaultSettings(), mode: 'advanced', arena: 'frozen', pace: 'long',
+  advanced: { ...defaultSettings().advanced, deadliness: 'brutal', feast: false, disabledHazards: { frozen: ['blizzard'] } },
+});
+
+describe('settings travel with setups', () => {
+  test('v1 setup file loads with default settings', async () => {
+    const s = parseSetup(await readFixture('v1-setup.json'));
+    expect(s.settings).toEqual(defaultSettings());
+    expect(s.tributes.flat().length).toBe(24);
+  });
+  test('v1 code loads with default settings', async () => {
+    const s = await decodeSetupCode(await readFixture('v1-code.txt'));
+    expect(s.settings).toEqual(defaultSettings());
+  });
+  test('setup v2 round trip keeps every setting', () => {
+    const s = { ...sampleSetup(), settings: customSettings() };
+    expect(parseSetup(serializeSetup(s))).toEqual(s);
+  });
+  test('invalid settings in a file fall back to defaults', () => {
+    const raw = JSON.parse(serializeSetup(sampleSetup()));
+    raw.setup.settings = { arena: 'mars', pace: 7 };
+    expect(parseSetup(JSON.stringify(raw)).settings).toEqual(defaultSettings());
+  });
+  test('HGS2 code starts with HGS2: and round-trips settings', async () => {
+    const s = { ...sampleSetup(), settings: customSettings() };
+    const code = await encodeSetupCode(s);
+    expect(code.startsWith('HGS2:')).toBe(true);
+    expect((await decodeSetupCode(code)).settings).toEqual(customSettings());
+  });
+  test('random survives a code round trip', async () => {
+    const s = { ...sampleSetup(), settings: { ...defaultSettings(), arena: 'random' as const } };
+    expect((await decodeSetupCode(await encodeSetupCode(s))).settings.arena).toBe('random');
+  });
+});
+
+describe('recordings carry their arena', () => {
+  const frozenGame = () => {
+    const setup = { ...randomizeSetup(defaultSetup(), createRng(3)), settings: { ...defaultSettings(), arena: 'frozen' as const } };
+    const g = newGame(setup, 3);
+    while (!g.over) advance(g);
+    return g;
+  };
+  test('recording v3 round trip keeps arena and rules', () => {
+    const g = frozenGame();
+    const r = makeRecording(g);
+    expect(r.arena).toBe('frozen');
+    expect(r.rules).toEqual(g.rules);
+    expect(parseRecording(serializeRecording(r))).toEqual(r);
+  });
+  test('v1 and v2 recordings import as wilds', async () => {
+    expect(parseRecording(await readFixture('v1-recording.json')).arena).toBe('wilds');
+    const v2 = JSON.parse(serializeRecording(makeRecording(finishedGame())));
+    v2.formatVersion = 2; delete v2.arena; delete v2.rules;
+    const r = parseRecording(JSON.stringify(v2));
+    expect(r.arena).toBe('wilds');
+    expect(r.rules).toEqual(defaultRules());
+  });
+  test("v3 recording with arena 'mars' is rejected", () => {
+    const r = JSON.parse(serializeRecording(makeRecording(frozenGame())));
+    r.arena = 'mars';
+    expectImportError(() => parseRecording(JSON.stringify(r)), 'This recording is damaged or incomplete.');
+  });
+  test('recordings accept new hazards and reject unknown ones', () => {
+    const r = JSON.parse(serializeRecording(makeRecording(frozenGame())));
+    r.phases[1].hazard = 'blizzard';
+    expect(parseRecording(JSON.stringify(r)).phases[1]!.hazard).toBe('blizzard');
+    r.phases[1].hazard = 'meteor';
+    expect(() => parseRecording(JSON.stringify(r))).toThrow(ImportError);
+  });
 });

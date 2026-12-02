@@ -9,7 +9,7 @@ const thirstyBoost = (base: number) => (c: Parameters<NonNullable<EventTemplate[
 
 export const SURVIVAL_EVENTS: EventTemplate[] = [
   {
-    id: 'survival.forage', modes: NORMAL, times: DAY, shape: 'unit', uSize: ANY, weight: hungryBoost(0.8),
+    id: 'survival.forage', tags: ['forage'], modes: NORMAL, times: DAY, shape: 'unit', uSize: ANY, weight: hungryBoost(0.8),
     effects: [{ kind: 'eat', who: 'U' }],
     text: '{U} {U#forages|forage} for roots and wild berries and {U#scrapes|scrape} together a decent meal.',
   },
@@ -30,12 +30,12 @@ export const SURVIVAL_EVENTS: EventTemplate[] = [
     text: '{U} {U#collects|collect} rainwater in broad leaves and {U#drinks|drink} every drop.',
   },
   {
-    id: 'survival.nuts', modes: NORMAL, times: AFTERNOON, shape: 'unit', uSize: ANY, weight: hungryBoost(0.5),
+    id: 'survival.nuts', tags: ['forage'], modes: NORMAL, times: AFTERNOON, shape: 'unit', uSize: ANY, weight: hungryBoost(0.5),
     effects: [{ kind: 'eat', who: 'U' }],
     text: '{U} {U#cracks|crack} open a pile of nuts gathered from beneath the trees.',
   },
   {
-    id: 'survival.test-berries', modes: NORMAL, times: DAY, shape: 'unit', uSize: ANY, weight: hungryBoost(0.5),
+    id: 'survival.test-berries', tags: ['forage'], modes: NORMAL, times: DAY, shape: 'unit', uSize: ANY, weight: hungryBoost(0.5),
     effects: [{ kind: 'eat', who: 'U' }],
     text: '{U} {U#finds|find} a bush heavy with berries and carefully {U#tests|test} a few before eating.',
   },

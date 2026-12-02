@@ -14,8 +14,10 @@ import { ARENA_EVENTS } from './arena';
 import { APPROACH_EVENTS } from './approach';
 import { AFTERMATH_EVENTS } from './aftermath';
 import { FOLLOW_UP_EVENTS } from './followup';
+import { ARENA_ONLY_EVENTS } from './arenaOnly';
+import { withArenaText } from './arenaText';
 
-export const ALL_TEMPLATES: readonly EventTemplate[] = [
+export const ALL_TEMPLATES: readonly EventTemplate[] = withArenaText([
   ...OPENING_EVENTS,
   ...FLAVOR_EVENTS,
   ...SURVIVAL_EVENTS,
@@ -31,4 +33,5 @@ export const ALL_TEMPLATES: readonly EventTemplate[] = [
   ...APPROACH_EVENTS,
   ...AFTERMATH_EVENTS,
   ...FOLLOW_UP_EVENTS,
-];
+  ...ARENA_ONLY_EVENTS,
+]);

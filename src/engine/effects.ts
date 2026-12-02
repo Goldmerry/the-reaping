@@ -1,8 +1,9 @@
+import { causeFor, zoneName } from './arenas';
 import type { Rng } from './rng';
 import type {
   AllianceEnd, EventTemplate, GameState, ItemChoice, ItemId, Ref, RoleKey, SupplyId, Tribute, ZoneId,
 } from './types';
-import { ITEMS, SUPPLIES, WEAPONS, ZONE_IDS, ZONES } from './catalog';
+import { ITEMS, SUPPLIES, WEAPONS, ZONE_IDS } from './catalog';
 
 export const MAX_ALLIANCE = 6;
 
@@ -76,7 +77,7 @@ export function planEffects(state: GameState, t: EventTemplate, b: Binding, rng:
       case 'kill': {
         const ids = refIds(b, e.who);
         for (const id of ids) if (!deaths.includes(id)) deaths.push(id);
-        effects.push({ kind: 'kill', ids, by: e.by ? role(b, e.by) : null, cause: e.cause });
+        effects.push({ kind: 'kill', ids, by: e.by ? role(b, e.by) : null, cause: causeFor(state.rules.arena, e.cause) });
         break;
       }
       case 'injure': effects.push({ kind: 'injure', ids: refIds(b, e.who), steps: e.steps ?? 1 }); break;
@@ -106,7 +107,7 @@ export function planEffects(state: GameState, t: EventTemplate, b: Binding, rng:
         const ids = e.who === 'UV' ? [...b.U, ...b.V] : refIds(b, e.who);
         const from = tribute(state, ids[0] as string).zone;
         const to = e.to ?? rng.pick(ZONE_IDS.filter(z => z !== from));
-        vars.zone = ZONES[to].name;
+        vars.zone = zoneName(state.rules.arena, to);
         effects.push({ kind: 'move', ids, to });
         break;
       }
