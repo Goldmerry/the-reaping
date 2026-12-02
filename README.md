@@ -34,6 +34,15 @@ The **Arena** panel on the setup screen has two modes.
 
 Simple always plays exactly what it shows. Your Advanced choices are remembered, but they only apply while Advanced is on.
 
+## Sponsors
+
+Playing with friends on one device? Turn on **Sponsors** on the setup screen. It's off by default, and the app remembers your choice.
+
+- When you press **Begin the Games**, **Choose your Sponsors** lets each friend type their name and tap the tribute they're backing. Several Sponsors can back the same tribute. Anyone left without a pick sits that Games out. Names are remembered for next time.
+- During the Games, everyone can see who's backing whom: a strip under the header shows each Sponsor's pick and whether it's still in the Games, and picked tributes carry their Sponsors' names in the story, the Tributes panel and on the Fallen screen. Nothing is shown before you reach it.
+- After the Victor, **The Sponsors** reveals who called it, and how far every other pick got.
+- **Play again** asks for new picks with the same names. Sponsors are for one device only: they aren't included in setup codes, files or recordings.
+
 ## Watching the Games
 
 Each phase is told in sections, one per tribute or alliance, with 1–3 actions that build on each other. When tributes meet, the encounter gets its own section and plays out step by step: how they find each other, the fight, and what happens after.
