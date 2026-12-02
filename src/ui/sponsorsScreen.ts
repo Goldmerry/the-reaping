@@ -56,7 +56,8 @@ export function renderSponsorsScreen(ctx: AppCtx): HTMLElement {
   };
 
   const beginBtn = h('button', { type: 'button', class: 'btn primary begin-sponsored', onclick: begin }, icon(ICONS.play), 'Begin the Games');
-  const problemsList = h('ul', { class: 'problems' });
+  // One polite live region for every problem; the per-row messages are visual only.
+  const problemsList = h('ul', { class: 'problems', 'aria-live': 'polite' });
   const rowsEl = h('div', { class: 'sponsor-rows' });
 
   /** Updates validation messages and the Begin button in place, so typing keeps focus. */
@@ -105,7 +106,7 @@ export function renderSponsorsScreen(ctx: AppCtx): HTMLElement {
     }, icon(ICONS.x));
     const el = h('div', { class: `sponsor-row${p.selected === i ? ' selected' : ''}` },
       h('div', { class: 'sponsor-row-main' }, input, summary, remove),
-      h('p', { class: 'row-problem', role: 'alert' }));
+      h('p', { class: 'row-problem' }));
     el.addEventListener('click', e => {
       if (e.target === input || p.selected === i) return;
       p.selected = i;

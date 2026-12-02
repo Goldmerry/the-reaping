@@ -1031,3 +1031,15 @@ test('removing a row above the selected one keeps the selection on the same pers
   expect(s.rows.find(r => r.name === 'B')!.tributeId).toBeNull();
   sponsorsOff(ctx);
 });
+
+test('sponsors strip is a labelled group and row problems are announced politely from one place', async () => {
+  const { root } = await mountSponsored(5, g => [{ name: 'Sam', tributeId: g.tributes[0]!.id }]);
+  const strip = root.querySelector('.sponsor-strip')!;
+  expect(strip.getAttribute('role')).toBe('group');
+  expect(strip.getAttribute('aria-label')).toBe('Sponsors');
+  const m = await sponsorsOn();
+  click(m.root, 'button.start');
+  expect(m.root.querySelectorAll('.row-problem[role="alert"]')).toHaveLength(0);
+  expect(m.root.querySelector('.sponsors-bar .problems')!.getAttribute('aria-live')).toBe('polite');
+  sponsorsOff(m.ctx);
+});

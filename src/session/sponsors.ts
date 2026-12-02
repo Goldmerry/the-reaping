@@ -32,11 +32,10 @@ export function validateRoster(rows: SponsorRow[]): RosterCheck {
   for (const row of rows) {
     const name = row.name.trim();
     let problem: string | null = null;
-    if (name.length > 0 && (counts.get(name.toLowerCase()) ?? 0) > 1) problem = `Another row is already called ${name}.`;
-    else if (row.tributeId !== null) {
-      if (name.length === 0) problem = 'This Sponsor needs a name.';
-      else if (name.length > MAX_SPONSOR_NAME) problem = `Names can be at most ${MAX_SPONSOR_NAME} characters.`;
-    }
+    // Name checks apply to every named row (names are remembered for next time); a pick needs a name.
+    if (name.length > MAX_SPONSOR_NAME) problem = `Names can be at most ${MAX_SPONSOR_NAME} characters.`;
+    else if (name.length > 0 && (counts.get(name.toLowerCase()) ?? 0) > 1) problem = `Another row is already called ${name}.`;
+    else if (row.tributeId !== null && name.length === 0) problem = 'This Sponsor needs a name.';
     rowProblems.push(problem);
     if (problem) problems.push(problem);
     else if (row.tributeId !== null) sponsors.push({ name, tributeId: row.tributeId });

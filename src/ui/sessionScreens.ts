@@ -200,7 +200,7 @@ export function renderSessionScreen(ctx: AppCtx): HTMLElement {
 
 /** One chip per Sponsor: their pick, and whether it's still alive as far as the viewer has seen. */
 function sponsorStrip(sponsors: Sponsor[], cast: CastMap, alive: Set<string>): HTMLElement {
-  return h('div', { class: 'sponsor-strip', 'aria-label': 'Sponsors' },
+  return h('div', { class: 'sponsor-strip', role: 'group', 'aria-label': 'Sponsors' },
     sponsors.map(sp => {
       const out = !alive.has(sp.tributeId);
       const tribute = cast.get(sp.tributeId)?.name ?? '?';

@@ -137,3 +137,9 @@ test('duplicate names are flagged whatever the row order, including rows sitting
     expect(r.rowProblems.find(Boolean)).toMatch(/another row is already called/i);
   }
 });
+
+test('an over-long name blocks Begin even on a row sitting out, so only valid names are remembered', () => {
+  const r = validateRoster([{ name: 'Sam', tributeId: 't1' }, { name: 'x'.repeat(25), tributeId: null }]);
+  expect(r.rowProblems[1]).toMatch(/24/);
+  expect(r.problems.length).toBe(1);
+});
