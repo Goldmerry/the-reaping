@@ -352,3 +352,29 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .credit { margin: 32px 0 8px; text-align: center; font-size: 12px; color: var(--faint); }
 .credit a { color: var(--muted); text-decoration: underline; text-underline-offset: 2px; }
 .credit a:hover, .credit a:focus-visible { color: var(--accent); }
+
+/* ---------- Sponsors ---------- */
+.sponsors-panel { display: grid; gap: 4px; }
+.sponsors-panel .hint { margin: 0; font-size: 13px; }
+.sponsor-rows { display: grid; gap: 8px; margin-bottom: 12px; }
+.sponsor-row { border: 1px solid var(--border); border-radius: 12px; padding: 8px 10px; background: var(--surface-2); cursor: pointer; }
+.sponsor-row.selected { border-color: var(--accent); }
+.sponsor-row-main { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; min-width: 0; }
+.sponsor-row .sponsor-name {
+  flex: 1 1 140px; min-width: 0; background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+  color: inherit; font: inherit; padding: 8px 10px;
+}
+.pick-summary { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; flex: 1 1 160px; min-width: 0; }
+.row-problem { margin: 4px 0 0; font-size: 12px; color: var(--danger); }
+.row-problem:empty { display: none; }
+.pick-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; margin-top: 10px; }
+.pick-tribute {
+  display: grid; justify-items: center; gap: 4px; padding: 8px 4px; border-radius: 12px; border: 1px solid var(--border);
+  background: var(--surface-2); color: inherit; font: inherit; cursor: pointer; min-width: 0;
+}
+.pick-tribute .name { font-size: 13px; font-weight: 600; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pick-tribute .district { font-size: 11px; }
+.pick-tribute.chosen { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+.sponsors-actions { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+.sponsors-bar .begin-sponsored { min-height: 52px; font-size: 17px; }
+.sponsors-screen { padding-bottom: 200px; }

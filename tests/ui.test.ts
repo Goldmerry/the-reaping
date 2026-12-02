@@ -651,3 +651,175 @@ test('setup and stats screens credit the creator and link to the source', async 
   check(root);
   check((await mount()).root);
 });
+
+// ---- Sponsors: switch and Choose your Sponsors ----
+async function mountShared() {
+  const store = await openStore();
+  const mountWith = async () => {
+    const root = document.createElement('div');
+    document.body.replaceChildren(root);
+    return { root, ctx: await mountApp(root, store) };
+  };
+  return { store, mountWith };
+}
+function setSponsorsSwitch(root: HTMLElement, on: boolean) {
+  const box = root.querySelector('input[name="sponsors-toggle"]') as HTMLInputElement;
+  box.checked = on;
+  box.dispatchEvent(new Event('change', { bubbles: true }));
+}
+function typeSponsor(root: HTMLElement, i: number, name: string) {
+  const input = root.querySelectorAll('input.sponsor-name')[i] as HTMLInputElement;
+  input.value = name;
+  input.dispatchEvent(new Event('input', { bubbles: true }));
+}
+const pickTribute = (root: HTMLElement, id: string) => (root.querySelector(`button.pick-tribute[data-id="${id}"]`) as HTMLButtonElement).click();
+const beginSponsored = (root: HTMLElement) => root.querySelector('button.begin-sponsored') as HTMLButtonElement;
+function toVictor(root: HTMLElement, ctx: { session: unknown }) {
+  let guard = 0;
+  while (currentScreen(ctx.session as Session).kind !== 'victor') {
+    click(root, 'button.proceed');
+    if (++guard > 600) throw new Error('no victor');
+  }
+}
+async function sponsorsOn() {
+  const m = await mount();
+  setSponsorsSwitch(m.root, true);
+  return m;
+}
+function sponsorsOff(ctx: { prefs: { sponsors: boolean; sponsorNames: string[] }; savePrefs(): void }) {
+  ctx.prefs.sponsors = false;
+  ctx.prefs.sponsorNames = [];
+  ctx.savePrefs();
+}
+
+test('sponsors switch is off by default and Begin goes straight to the Games', async () => {
+  const { root } = await mount();
+  expect((root.querySelector('input[name="sponsors-toggle"]') as HTMLInputElement).checked).toBe(false);
+  click(root, 'button.start');
+  expect(root.querySelector('.sponsors-screen')).toBeNull();
+  expect(root.querySelector('.phase-title')).not.toBeNull();
+});
+
+test('with sponsors on, Begin opens Choose your Sponsors showing the names the Games will use', async () => {
+  const { root, ctx } = await sponsorsOn();
+  click(root, 'button.start');
+  expect(root.querySelector('.sponsors-screen')).not.toBeNull();
+  const shown = [...root.querySelectorAll('button.pick-tribute')].map(b => b.querySelector('.name')!.textContent);
+  expect(shown).toHaveLength(24);
+  expect(shown.every(n => n && n.length > 0)).toBe(true);
+  typeSponsor(root, 0, 'Sam');
+  const id = (root.querySelector('button.pick-tribute') as HTMLElement).dataset.id!;
+  pickTribute(root, id);
+  beginSponsored(root).click();
+  const s = ctx.session as Session;
+  if (s.kind !== 'live') throw new Error('live');
+  expect(s.game.tributes.map(t => t.name)).toEqual(shown);
+  expect(s.sponsors).toEqual([{ name: 'Sam', tributeId: id }]);
+  sponsorsOff(ctx);
+});
+
+test('Begin is disabled until a named sponsor has a pick', async () => {
+  const { root, ctx } = await sponsorsOn();
+  click(root, 'button.start');
+  expect(beginSponsored(root).disabled).toBe(true);
+  typeSponsor(root, 0, 'Sam');
+  expect(beginSponsored(root).disabled).toBe(true);
+  pickTribute(root, 't3');
+  expect(beginSponsored(root).disabled).toBe(false);
+  sponsorsOff(ctx);
+});
+
+test('duplicate names ignoring case block Begin and show why', async () => {
+  const { root, ctx } = await sponsorsOn();
+  click(root, 'button.start');
+  typeSponsor(root, 0, 'Sam');
+  pickTribute(root, 't1');
+  click(root, 'button.add-sponsor');
+  typeSponsor(root, 1, 'sam');
+  pickTribute(root, 't2');
+  expect(beginSponsored(root).disabled).toBe(true);
+  expect(root.querySelectorAll('.sponsor-row')[1]!.querySelector('.row-problem')!.textContent).toMatch(/already/i);
+  sponsorsOff(ctx);
+});
+
+test('a named row without a pick sits out', async () => {
+  const { root, ctx } = await sponsorsOn();
+  click(root, 'button.start');
+  typeSponsor(root, 0, 'Sam');
+  pickTribute(root, 't1');
+  click(root, 'button.add-sponsor');
+  typeSponsor(root, 1, 'Jo');
+  expect(root.querySelectorAll('.sponsor-row')[1]!.textContent).toMatch(/sitting out/i);
+  beginSponsored(root).click();
+  const s = ctx.session as Session;
+  expect(s.kind === 'live' && s.sponsors).toEqual([{ name: 'Sam', tributeId: 't1' }]);
+  sponsorsOff(ctx);
+});
+
+test('Skip starts without sponsors', async () => {
+  const { root, ctx } = await sponsorsOn();
+  click(root, 'button.start');
+  click(root, 'button.skip-sponsors');
+  const s = ctx.session as Session;
+  expect(s.kind === 'live' && (s.sponsors ?? [])).toEqual([]);
+  expect(root.querySelector('.phase-title')).not.toBeNull();
+  sponsorsOff(ctx);
+});
+
+test('remembered names come back as rows with no picks, and Play again then Back returns to the Victor screen', async () => {
+  const { root, ctx } = await sponsorsOn();
+  click(root, 'button.start');
+  typeSponsor(root, 0, 'Sam');
+  pickTribute(root, 't1');
+  click(root, 'button.add-sponsor');
+  typeSponsor(root, 1, 'Jo');
+  pickTribute(root, 't2');
+  beginSponsored(root).click();
+  toVictor(root, ctx);
+  const finished = ctx.session as Session;
+  click(root, 'button.play-again');
+  expect(root.querySelector('.sponsors-screen')).not.toBeNull();
+  expect([...root.querySelectorAll('input.sponsor-name')].map(i => (i as HTMLInputElement).value)).toEqual(['Sam', 'Jo']);
+  expect(root.querySelectorAll('.sponsor-row .pick-summary.picked')).toHaveLength(0);
+  click(root, 'button.back-from-sponsors');
+  expect(root.querySelector('.sponsors-screen')).toBeNull();
+  expect(ctx.session).toBe(finished);
+  expect(currentScreen(ctx.session as Session).kind).toBe('victor');
+  sponsorsOff(ctx);
+});
+
+test('Back from a fresh Choose your Sponsors returns to setup', async () => {
+  const { root, ctx } = await sponsorsOn();
+  click(root, 'button.start');
+  click(root, 'button.back-from-sponsors');
+  expect(root.querySelector('.setup-screen')).not.toBeNull();
+  expect(ctx.session).toBeNull();
+  sponsorsOff(ctx);
+});
+
+test('a reload while picking shows setup and keeps saved Games resumable', async () => {
+  const { mountWith } = await mountShared();
+  const first = await mountWith();
+  click(first.root, 'button.start');
+  first.ctx.prefs.sponsors = true;
+  first.ctx.savePrefs();
+  first.ctx.show('setup');
+  click(first.root, 'button.start');
+  expect(first.root.querySelector('.sponsors-screen')).not.toBeNull();
+  await new Promise(r => setTimeout(r, 50));
+  const second = await mountWith();
+  expect(second.root.querySelector('.setup-screen')).not.toBeNull();
+  expect(second.ctx.resumable).not.toBeNull();
+  sponsorsOff(second.ctx);
+  second.ctx.setSession(null);
+});
+
+test('the sponsors switch persists across a remount', async () => {
+  const { mountWith } = await mountShared();
+  const first = await mountWith();
+  setSponsorsSwitch(first.root, true);
+  await new Promise(r => setTimeout(r, 20));
+  const second = await mountWith();
+  expect((second.root.querySelector('input[name="sponsors-toggle"]') as HTMLInputElement).checked).toBe(true);
+  sponsorsOff(second.ctx);
+});

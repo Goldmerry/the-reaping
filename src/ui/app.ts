@@ -1,4 +1,5 @@
-import type { Setup } from '../engine/types';
+import type { GameState, Setup } from '../engine/types';
+import type { SponsorRow } from '../session/sponsors';
 import { defaultSetup } from '../engine/setup';
 import { KEYS, type Store } from '../io/persist';
 import type { Session } from '../session/session';
@@ -6,8 +7,20 @@ import { upgradeSession, upgradeSetup } from '../io/legacy';
 import { coercePrefs, type Prefs } from './autoplay';
 import { h } from './dom';
 import { renderSetupScreen } from './setupScreen';
+import { renderSponsorsScreen } from './sponsorsScreen';
 
-export type View = 'setup' | 'session';
+export type View = 'setup' | 'session' | 'sponsors';
+
+/** Choose your Sponsors in progress: a built but unplayed Games. Memory only, never saved. */
+export interface PendingSponsors {
+  setup: Setup;
+  game: GameState;
+  rows: SponsorRow[];
+  /** The row a tapped tribute is assigned to. */
+  selected: number;
+  /** The finished session to go back to (Play again), or null when coming from setup. */
+  returnTo: Session | null;
+}
 
 export interface AppCtx {
   store: Store;
@@ -19,6 +32,7 @@ export interface AppCtx {
   /** A saved session found at startup, offered for resuming. */
   resumable: Session | null;
   importError: string | null;
+  pending: PendingSponsors | null;
   /** Per-device viewing preferences (autoplay). */
   prefs: Prefs;
   savePrefs(): void;
@@ -63,6 +77,7 @@ export async function mountApp(root: HTMLElement, store: Store): Promise<AppCtx>
     view: 'setup',
     resumable: upgradeSession(savedSession),
     importError: null,
+    pending: null,
     prefs: coercePrefs(savedPrefs),
     savePrefs() {
       void store.set(KEYS.prefs, ctx.prefs);
@@ -73,7 +88,9 @@ export async function mountApp(root: HTMLElement, store: Store): Promise<AppCtx>
       window.scrollTo?.(0, 0);
     },
     rerender() {
-      const screen = ctx.view === 'session' && ctx.session && sessionRenderer ? sessionRenderer(ctx) : renderSetupScreen(ctx);
+      const screen = ctx.view === 'session' && ctx.session && sessionRenderer ? sessionRenderer(ctx)
+        : ctx.view === 'sponsors' && ctx.pending ? renderSponsorsScreen(ctx)
+        : renderSetupScreen(ctx);
       root.replaceChildren(screen, toastHost);
     },
     setSession(s) {

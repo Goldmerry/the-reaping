@@ -1,3 +1,4 @@
+import { openSponsors } from './sponsorsScreen';
 import { getStats } from '../engine/stats';
 import { randomSeed } from '../engine/rng';
 import { makeRecording, serializeRecording } from '../io/recording';
@@ -120,7 +121,11 @@ export function renderSessionScreen(ctx: AppCtx): HTMLElement {
     body = renderVictorBody(statsOf(s), cast, arenaOf(s), {
       onStats: () => go(proceed(s)),
       onExport: () => exportRecording(s, cast),
-      onPlayAgain: s.kind === 'live' ? () => { ctx.setSession(startLive(s.setup, randomSeed())); ctx.rerender(); window.scrollTo?.(0, 0); } : null,
+      onPlayAgain: s.kind === 'live' ? () => {
+        autoplay.cancel();
+        if (ctx.prefs.sponsors) { openSponsors(ctx, s.setup, s); return; }
+        ctx.setSession(startLive(s.setup, randomSeed())); ctx.rerender(); window.scrollTo?.(0, 0);
+      } : null,
       onSetup: () => toSetup(false),
     });
   } else body = renderStatsBody(statsOf(s), cast, arenaOf(s));
