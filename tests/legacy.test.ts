@@ -78,3 +78,16 @@ test('resumes a v1 save identically', async () => {
   expect(strip(resumed.log)).toEqual(strip(golden.log));
   expect(resumed.rules.arena).toBe('wilds');
 });
+
+test('upgradeSession keeps valid sponsors and drops unknown tributes', async () => {
+  const { upgradeSession } = await import('../src/io/legacy');
+  const { startLive } = await import('../src/session/session');
+  const { defaultSetup } = await import('../src/engine/setup');
+  const live = JSON.parse(JSON.stringify(startLive(defaultSetup(), 3)));
+  live.sponsors = [{ name: 'Sam', tributeId: 't0' }, { name: 'Jo', tributeId: 't999' }, { bad: 1 }, { name: '', tributeId: 't1' }];
+  const s = upgradeSession(live)!;
+  expect(s.kind === 'live' && s.sponsors).toEqual([{ name: 'Sam', tributeId: 't0' }]);
+  delete live.sponsors;
+  const old = upgradeSession(live)!;
+  expect(old.kind === 'live' && (old.sponsors ?? [])).toEqual([]);
+});

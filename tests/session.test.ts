@@ -1,4 +1,4 @@
-import { test, expect } from 'vitest';
+import { test, expect, describe } from 'vitest';
 import {
   screensOf, sessionScreens, proceed, skipToResults, aliveAt, fallenOn, castOf, startLive, currentScreen, type Session,
 } from '../src/session/session';
@@ -189,4 +189,53 @@ test('arenaOf reads live rules and the recording arena', async () => {
   while (!live.game.over) advance(live.game);
   const replay: Session = { kind: 'replay', recording: makeRecording(live.game), cursor: 0 };
   expect(arenaOf(replay)).toBe('city');
+});
+
+// ---- Sponsors ----
+describe('sponsors in sessions', () => {
+  test('prepareGame then beginLive equals startLive', async () => {
+    const { prepareGame, beginLive } = await import('../src/session/session');
+    expect(beginLive(prepareGame(setup(), 7))).toEqual(startLive(setup(), 7));
+  });
+  test('prepareGame plays nothing', async () => {
+    const { prepareGame } = await import('../src/session/session');
+    expect(prepareGame(setup(), 7).game.log).toHaveLength(0);
+  });
+  test('beginLive keeps the sponsors', async () => {
+    const { prepareGame, beginLive, sponsorsOf } = await import('../src/session/session');
+    const s = beginLive(prepareGame(setup(), 7), [{ name: 'Sam', tributeId: 't0' }]);
+    expect(sponsorsOf(s)).toEqual([{ name: 'Sam', tributeId: 't0' }]);
+  });
+  test('screensOf puts sponsors after victor', () => {
+    const phases = [rec(1, 'morning', ['t1'])];
+    expect(screensOf(phases, true, true).map(x => x.kind).slice(-3)).toEqual(['victor', 'sponsors', 'stats']);
+    expect(screensOf(phases, true).map(x => x.kind).slice(-2)).toEqual(['victor', 'stats']);
+  });
+  test('sponsorsOf is empty for replays and old sessions', async () => {
+    const { sponsorsOf } = await import('../src/session/session');
+    const live = startLive(setup(), 2);
+    expect(sponsorsOf(live)).toEqual([]);
+    if (live.kind !== 'live') throw new Error('live');
+    while (!live.game.over) { const { advance } = await import('../src/engine/game'); advance(live.game); }
+    expect(sponsorsOf({ kind: 'replay', recording: makeRecording(live.game), cursor: 0 })).toEqual([]);
+  });
+  test('a sponsored live session lists the reveal screen; without sponsors it does not', async () => {
+    const { prepareGame, beginLive, sessionScreens } = await import('../src/session/session');
+    const { advance } = await import('../src/engine/game');
+    const s = beginLive(prepareGame(setup(), 4), [{ name: 'Sam', tributeId: 't0' }]);
+    if (s.kind !== 'live') throw new Error('live');
+    while (!s.game.over) advance(s.game);
+    expect(sessionScreens(s).map(x => x.kind)).toContain('sponsors');
+    expect(sessionScreens({ ...s, sponsors: [] }).map(x => x.kind)).not.toContain('sponsors');
+  });
+  test('recordings never carry sponsors', async () => {
+    const { prepareGame, beginLive } = await import('../src/session/session');
+    const { advance } = await import('../src/engine/game');
+    const s = beginLive(prepareGame(setup(), 4), [{ name: 'Zebedee-Sponsor', tributeId: 't0' }]);
+    if (s.kind !== 'live') throw new Error('live');
+    while (!s.game.over) advance(s.game);
+    const rec = makeRecording(s.game);
+    expect(Object.keys(rec)).not.toContain('sponsors');
+    expect(JSON.stringify(rec)).not.toContain('Zebedee-Sponsor');
+  });
 });
