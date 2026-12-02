@@ -66,8 +66,9 @@ export function rulesFor(arena: ArenaId, eff: AdvancedSettings): GameRules {
 
 /** Resolves settings into rules. Uses the RNG only to roll a Random arena. */
 export function resolveRules(s: GameSettings, rng: Rng): GameRules {
-  const arena = s.arena === 'random' ? rng.pick(ARENA_IDS) : s.arena;
-  return rulesFor(arena, effectiveSettings(s));
+  if (s.arena !== 'random') return rulesFor(s.arena, effectiveSettings(s));
+  // A Random arena plays its full hazard pool: per-arena toggles aren't shown while Random is picked.
+  return rulesFor(rng.pick(ARENA_IDS), { ...effectiveSettings(s), disabledHazards: {} });
 }
 
 /** Today's rules: The Wilds at Standard pace. Used for saves and recordings made before arenas. */

@@ -3,6 +3,9 @@
  * roles and effects in the arena's terrain. `null` switches a template off here.
  */
 export const FROZEN_TEXT: Record<string, string | null> = {
+  // --- Opening (the Cornucopia stands on a frozen plain, not in a clearing) ---
+  'opening.kill-throw': '{A} {A#hurls|hurl} {aItem} across the snow. It finds {B}, who falls and does not get up.',
+  'opening.kill-chase': '{A} {A#snatches|snatch} {aItem}, chases {B} out across the snow and kills {B.them}, then disappears into {zone}.',
   // --- Flavor ---
   'flavor.rain': 'Sleet falls all day, and {U} {U#spends|spend} hours soaked and miserable.',
   'flavor.climb-tree': '{A} {A#climbs|climb} a tall snowdrift to get a look at the arena.',
@@ -12,7 +15,7 @@ export const FROZEN_TEXT: Record<string, string | null> = {
   // --- Survival ---
   'survival.forage': '{U} {U#strips|strip} the inner bark from a pine and {U#scrapes|scrape} together a bitter meal.',
   'survival.fish': '{U} {U#cuts|cut} a hole in the lake ice, {U#catches|catch} a few fish and {U#eats|eat} well for once.',
-  'survival.rainwater': '{U} {U#packs|pack} snow into a flask, {U#warms|warm} it against {U.their} body and {U#drinks|drink} every drop.',
+  'survival.rainwater': '{U} {U#packs|pack} snow into a flask, {U#holds|hold} it close until it melts and {U#drinks|drink} every drop.',
   'survival.nuts': '{U} {U#cracks|crack} open a cache of pine cones and {U#eats|eat} the seeds inside.',
   'survival.test-berries': null,
   'survival.shelter': '{U} {U#digs|dig} a snow cave before dark.',
@@ -24,13 +27,16 @@ export const FROZEN_TEXT: Record<string, string | null> = {
   // --- Items ---
   'items.craft-spear': '{A} {A#spends|spend} hours sharpening a long pine bough into a crude {item}.',
   'items.dead-tree-knife': '{A} {A#pries|pry} {aItem} out of the ice, where someone must have hidden it.',
+  'items.tangled-bow': '{A} {A#finds|find} {aItem} and a handful of arrows frozen into a snowdrift.',
   'items.roots-medkit': '{A} {A#spots|spot} {aItem} half-buried in a snowdrift.',
   'items.lose-stream': '{A} {A#drops|drop} {A.their} {item} into a deep snowdrift and {A#loses|lose} it for good.',
   // --- Injury ---
   'injury.slope': '{A} {A#slips|slip} down an icy slope and {A#lands|land} hard at the edge of {zone}.',
   'injury.herbs': '{A} {A#finds|find} a clump of bitter lichen, chews it into a paste and packs {A.their} wound.',
   'injury.group-tend': "{A} {A#cleans|clean} {B}'s wounds with snowmelt warmed over a tiny fire.",
-  // --- Combat ---
+  // --- Social and combat ---
+  'social.back-away': '{U} {U#spots|spot} {V} across the snow. Nobody wants a fight today, and {V} {V#backs|back} off toward {zone}.',
+  'combat.bow-shot': '{A} {A#spots|spot} {B} across the snow, draws {A.their} bow and fires. The arrow flies true.',
   'combat.ledge': "{A} and {B} grapple on a narrow ice ledge high on the ridges. Only {A} is still standing when it's over.",
   'combat.river-struggle': '{A} and {B} struggle on the frozen lake until the ice gives way. Only {A} climbs out.',
   'combat.group-chase': '{U} chase {B} through the drifts. {B} escapes, wounded, and goes to ground in {zone}.',
@@ -51,6 +57,7 @@ export const FROZEN_TEXT: Record<string, string | null> = {
   'arena.mutts-killed': '{A} {A#is|are} run down by a pack of white wolves.',
   'arena.mutts-fight': '{A} {A#fights|fight} off a snarling white wolf with {A.their} {A.weapon}.',
   'arena.mutts-overrun': "The white wolves overrun the group's camp. {A} doesn't make it out.",
+  'arena.shrink-scan': '{U} {U#reaches|reach} the Cornucopia and {U#scans|scan} the frozen plain for enemies.',
   'arena.freeze-burrow': '{U} {U#burrows|burrow} into a snowdrift and {U#waits|wait} out the cold.',
   // --- Encounters and follow-ups ---
   'approach.snap': 'The crunch of a boot breaking the snow crust gives {V} away, and {U} {U#turns|turn} toward the sound.',
@@ -69,4 +76,5 @@ export const FROZEN_CAUSES: Record<string, string> = {
   'swallowed by a mire': 'fell into a crevasse',
   'choked by poison fog': 'lost in the whiteout',
   'killed by mutts': 'killed by white wolves',
+  'chased down at the edge of the clearing': 'chased down in the snow',
 };

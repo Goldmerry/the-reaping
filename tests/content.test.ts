@@ -312,3 +312,12 @@ test('arena wording only names templates that exist', () => {
     for (const id of Object.keys(texts)) expect(ids.has(id), `${arena}: ${id}`).toBe(true);
   }
 });
+
+test('group possessives take plural body nouns', () => {
+  // ("their skin" reads fine for a group; "their body" doesn't.)
+  const SINGULAR_BODY = /\{U\.their\} (body|face|head|hand|arm|leg)\b/;
+  for (const t of ALL_TEMPLATES) {
+    if ((t.uSize?.[1] ?? 1) < 2) continue;
+    for (const text of allTexts(t)) expect(SINGULAR_BODY.test(text), `${t.id}: ${text}`).toBe(false);
+  }
+});

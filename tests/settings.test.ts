@@ -86,3 +86,11 @@ test('resizeSetup keeps settings', () => {
   const s = { ...defaultSetup(), settings: { ...defaultSettings(), arena: 'frozen' as const } };
   expect(resizeSetup(s, 4, 3).settings.arena).toBe('frozen');
 });
+
+test('a Random arena rolls with its full hazard pool, ignoring hidden per-arena toggles', () => {
+  const s: GameSettings = { ...advanced({ disabledHazards: { frozen: ['blizzard'], volcanic: ['eruption'], city: ['collapse'], wilds: ['flood'] } }), arena: 'random' };
+  for (let seed = 0; seed < 40; seed++) {
+    const r = resolveRules(s, createRng(seed));
+    expect(r.hazards.map(h => h.id)).toEqual(rulesFor(r.arena, effectiveSettings(advanced({}))).hazards.map(h => h.id));
+  }
+});

@@ -59,9 +59,9 @@ TypeScript (strict), Vite 8, Vitest 5 (+ happy-dom and fake-indexeddb), vite-plu
 
 - **Tribute state:** health (healthy → injured → critical), hunger and thirst counters, inventory (weapons and supplies), zone (cornucopia, forest, river, hills, caves, meadow), alliance, grudges and kills.
 - **Phases:** Day 1 morning is the Cornucopia opening.
-  - Random arena hazards (12% per phase from Day 2, never two in a row): wildfire, flood, fog, mutts, quake, freeze.
+  - Random arena hazards from Day 2, never two in a row. Which hazards and how often come from `state.rules` (the arena's pool and the hazard frequency; Standard is 12% per phase). The Wilds' pool is wildfire, flood, fog, mutts, quake and freeze.
   - The Feast happens once, when about a third of the cast remains; everyone gathers at the Cornucopia.
-  - "The Arena Shrinks" (convergence) after 3 phases without a death, or from Day 30.
+  - "The Arena Shrinks" (convergence) after `rules.stallPhases` phases without a death (3 at Standard; never if Shrink is off), and always from Day 30.
   - When only one alliance is left, it must break up.
   - An event can never leave zero alive.
 - **Turns (multi-action, v1.0.0):** units (solo tributes or alliances) act one at a time in a random order.
@@ -118,9 +118,9 @@ My proposal, which the user accepted as the direction when agreeing the order. C
   - setting hazard frequency;
   - fine-tuning pace (how deadly fights are, how often alliances form);
   - **tribute traits** could live here later (see §8).
-- **Implementation notes:**
-  - Today hazards are a fixed list in `catalog.ts` (`RANDOM_HAZARDS`).
-  - `ARENA_CHANCE = 0.12` is in `modes.ts`.
+- **Implementation notes (from before the build; kept for history, see §4–§6 for how it works now):**
+  - Hazards were a fixed list in `catalog.ts` (`RANDOM_HAZARDS`, now The Wilds' pool).
+  - `ARENA_CHANCE = 0.12` was in `modes.ts` (now `HAZARD_CHANCE.normal` in `settings.ts`).
   - The lethality ramp and weights are in `select.ts` `modifiedWeight`.
   - Zones are fixed in `catalog.ts`, and some templates guard on specific zones (river, hills, caves, meadow), so renaming zones means keeping zone IDs and changing only display names, or auditing those guards.
   - The arena and pace settings must be stored in the **setup** (and setup files and codes, so likely setup format 2 with v1 still accepted) and in the **GameState** (so recordings and resume stay exact).

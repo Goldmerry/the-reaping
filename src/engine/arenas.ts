@@ -66,7 +66,7 @@ export const ARENAS: Record<ArenaId, ArenaDef> = {
     convergenceIntro: 'A wall of freezing wind sweeps in from the edges of the arena, driving every surviving tribute toward the Cornucopia.',
     causes: FROZEN_CAUSES,
     tagWeights: { forage: 0.5, exposure: 2 },
-    forbidden: /\b(trees?|forest|river|stream|meadow|hills?|grass|moss|nuts|berries|jungle|lava|beach|rooftops?|streets?|leaves|leafy|bush(es)?|branch(es)?|mud(dy)?|undergrowth|thicket|rain|shallows|dirt|fog|mutts?|snakes?|herbs|rabbits?|heat)\b/i,
+    forbidden: /\b(trees?|forest|river|stream|meadow|hills?|grass|moss|nuts|berries|jungle|lava|beach|rooftops?|streets?|leaves|leafy|(thorn)?bush(es)?|branch(es)?|mud(dy)?|undergrowth|thicket|rain|shallows|dirt|fog|mutts?|snakes?|herbs|rabbits?|heat|clearings?)\b/i,
   },
   volcanic: {
     id: 'volcanic', name: 'Volcanic Island',
@@ -109,7 +109,7 @@ export const ARENAS: Record<ArenaId, ArenaDef> = {
     convergenceIntro: 'Walls of force sweep in from the edges of the city, herding every surviving tribute toward the plaza and the Cornucopia.',
     causes: CITY_CAUSES,
     tagWeights: { itemFind: 1.5, ambush: 1.5 },
-    forbidden: /\b(forest|river|stream|meadow|hills?|caves?|snow|jungle|lava|beach|fog|mutts?)\b/i,
+    forbidden: /\b(forest|river|stream|meadow|hills?|caves?|snow|jungle|lava|beach|fog|mutts?|howl\w*|beasts?|prowl\w*|cliffs?|clearings?)\b/i,
   },
 };
 
