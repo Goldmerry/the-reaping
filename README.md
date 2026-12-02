@@ -86,7 +86,7 @@ Phones often won't run an HTML file opened from email or a files app, so send ph
 
 ## Contributing
 
-Found a bug or have an idea? [Open an issue](https://github.com/Goldmerry/the-reaping/issues/new/choose). Pull requests are welcome. Run `npm test` before you open one.
+Found a bug or have an idea? [Open an issue](https://github.com/Goldmerry/the-reaping/issues/new/choose). Pull requests are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md) for how to set up, add events and test. Everyone taking part follows the [Code of Conduct](CODE_OF_CONDUCT.md). To report a security problem, see [SECURITY.md](SECURITY.md).
 
 ## License
 
