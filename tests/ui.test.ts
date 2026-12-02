@@ -485,11 +485,11 @@ test('autoplay preference persists', async () => {
     return { root, ctx };
   };
   const first = await mountWith();
-  first.ctx.prefs = { autoplay: true, speed: 'slow' };
+  first.ctx.prefs = { ...first.ctx.prefs, autoplay: true, speed: 'slow' };
   first.ctx.savePrefs();
   await new Promise(r => setTimeout(r, 10));
   const second = await mountWith();
-  expect(second.ctx.prefs).toEqual({ autoplay: true, speed: 'slow' });
+  expect(second.ctx.prefs).toMatchObject({ autoplay: true, speed: 'slow' });
   second.ctx.prefs.autoplay = false;
   second.ctx.savePrefs();
 });
