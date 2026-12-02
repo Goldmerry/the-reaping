@@ -23,7 +23,16 @@ export function renderSponsorsScreen(ctx: AppCtx): HTMLElement {
   const p = ctx.pending;
   if (!p) return h('main', { class: 'screen' });
   const cast: CastMap = new Map(castFromState(p.game).map(c => [c.id, c]));
-  const rerender = () => ctx.rerender();
+  /** Rebuilds the screen, then puts keyboard focus back where it was (the whole screen is replaced). */
+  const rerender = (focusSelector?: string) => {
+    ctx.rerender();
+    if (focusSelector) (document.querySelector(`.sponsors-screen ${focusSelector}`) as HTMLElement | null)?.focus();
+  };
+  const headingText = () => {
+    const name = p.rows[p.selected]?.name.trim();
+    return name ? `${name} sponsors…` : 'Tap a tribute to sponsor';
+  };
+  const heading = h('h3', { class: 'pick-heading' }, headingText());
 
   const finish = (session: Session | null) => {
     ctx.pending = null;
@@ -66,11 +75,16 @@ export function renderSponsorsScreen(ctx: AppCtx): HTMLElement {
       class: 'sponsor-name', type: 'text', value: row.name, maxlength: String(MAX_SPONSOR_NAME + 8),
       placeholder: 'Sponsor name', 'aria-label': `Sponsor ${i + 1} name`,
     }) as HTMLInputElement;
-    input.addEventListener('input', () => { row.name = input.value; refresh(); });
+    input.addEventListener('input', () => {
+      row.name = input.value;
+      if (p.selected === i) heading.textContent = headingText();
+      refresh();
+    });
     input.addEventListener('focus', () => {
       if (p.selected === i) return;
       p.selected = i;
-      rowsEl.querySelectorAll('.sponsor-row').forEach((r, j) => r.classList.toggle('selected', j === i));
+      // The grid and heading follow the selected row; rebuild, then keep typing where the user was.
+      rerender(`.sponsor-row:nth-child(${i + 1}) input.sponsor-name`);
     });
     const picked = row.tributeId ? cast.get(row.tributeId) : undefined;
     const summary = picked
@@ -83,6 +97,8 @@ export function renderSponsorsScreen(ctx: AppCtx): HTMLElement {
         e.stopPropagation();
         p.rows.splice(i, 1);
         if (p.rows.length === 0) p.rows.push({ name: '', tributeId: null });
+        // Keep the same person selected when a row above them goes.
+        if (i < p.selected) p.selected--;
         p.selected = Math.min(p.selected, p.rows.length - 1);
         rerender();
       },
@@ -107,11 +123,12 @@ export function renderSponsorsScreen(ctx: AppCtx): HTMLElement {
   const grid = h('div', { class: 'pick-grid' },
     [...cast.values()].map(c => h('button', {
       type: 'button', class: `pick-tribute${selectedRow?.tributeId === c.id ? ' chosen' : ''}`, 'data-id': c.id,
+      'aria-pressed': String(selectedRow?.tributeId === c.id),
       onclick: () => {
         const row = p.rows[p.selected];
         if (!row) return;
         row.tributeId = row.tributeId === c.id ? null : c.id;
-        rerender();
+        rerender(`button.pick-tribute[data-id="${c.id}"]`);
       },
     }, face(cast, c.id, { size: 'md' }), h('span', { class: 'name' }, c.name), h('span', { class: 'district muted' }, `District ${c.district}`))));
 
@@ -121,7 +138,7 @@ export function renderSponsorsScreen(ctx: AppCtx): HTMLElement {
       h('p', { class: 'muted' }, 'Each Sponsor backs one tribute. Leave a Sponsor without a pick to sit this Games out.')),
     h('section', { class: 'panel' }, rowsEl, add),
     h('section', { class: 'panel' },
-      h('h3', null, selectedRow?.name.trim() ? `${selectedRow.name.trim()} sponsors…` : 'Tap a tribute to sponsor'),
+      heading,
       grid),
     h('div', { class: 'start-bar sponsors-bar' },
       problemsList,

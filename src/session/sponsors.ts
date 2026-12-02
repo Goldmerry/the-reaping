@@ -22,17 +22,21 @@ export function validateRoster(rows: SponsorRow[]): RosterCheck {
   const problems: string[] = [];
   const rowProblems: (string | null)[] = [];
   const sponsors: Sponsor[] = [];
-  const seen = new Set<string>();
   if (rows.length > MAX_SPONSORS) problems.push(`There can be at most ${MAX_SPONSORS} Sponsors.`);
+  // Every named row counts, picked or sitting out, so the result never depends on row order.
+  const counts = new Map<string, number>();
+  for (const row of rows) {
+    const key = row.name.trim().toLowerCase();
+    if (key.length > 0) counts.set(key, (counts.get(key) ?? 0) + 1);
+  }
   for (const row of rows) {
     const name = row.name.trim();
     let problem: string | null = null;
-    if (row.tributeId !== null) {
+    if (name.length > 0 && (counts.get(name.toLowerCase()) ?? 0) > 1) problem = `Another row is already called ${name}.`;
+    else if (row.tributeId !== null) {
       if (name.length === 0) problem = 'This Sponsor needs a name.';
       else if (name.length > MAX_SPONSOR_NAME) problem = `Names can be at most ${MAX_SPONSOR_NAME} characters.`;
-      else if (seen.has(name.toLowerCase())) problem = `${name} is already a Sponsor.`;
     }
-    if (name.length > 0) seen.add(name.toLowerCase());
     rowProblems.push(problem);
     if (problem) problems.push(problem);
     else if (row.tributeId !== null) sponsors.push({ name, tributeId: row.tributeId });

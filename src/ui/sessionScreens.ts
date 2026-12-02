@@ -203,8 +203,11 @@ function sponsorStrip(sponsors: Sponsor[], cast: CastMap, alive: Set<string>): H
   return h('div', { class: 'sponsor-strip', 'aria-label': 'Sponsors' },
     sponsors.map(sp => {
       const out = !alive.has(sp.tributeId);
-      return h('span', { class: `sponsor-chip ${out ? 'out' : 'alive'}`, title: out ? 'Out of the Games' : 'Still in the Games' },
-        h('strong', null, sp.name), ` → ${cast.get(sp.tributeId)?.name ?? '?'} `, h('span', { class: 'chip-state' }, out ? '✕' : '●'));
+      const tribute = cast.get(sp.tributeId)?.name ?? '?';
+      const state = out ? 'out of the Games' : 'still in the Games';
+      // The tribute name truncates on its own, so the ✕ / ● at the end is never clipped.
+      return h('span', { class: `sponsor-chip ${out ? 'out' : 'alive'}`, title: `${tribute} is ${state}`, 'aria-label': `${sp.name} backs ${tribute}, ${state}` },
+        h('strong', null, sp.name), ' → ', h('span', { class: 'chip-name' }, tribute), h('span', { class: 'chip-state', 'aria-hidden': 'true' }, out ? '✕' : '●'));
     }));
 }
 

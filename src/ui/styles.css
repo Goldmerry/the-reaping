@@ -381,8 +381,11 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .sponsor-strip { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 12px; }
 .sponsor-chip {
   display: inline-flex; align-items: center; gap: 4px; max-width: 100%; padding: 4px 10px; border-radius: 999px;
-  border: 1px solid var(--border); background: var(--surface-2); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  border: 1px solid var(--border); background: var(--surface-2); font-size: 13px; white-space: nowrap; min-width: 0;
 }
+.sponsor-chip strong { flex-shrink: 0; max-width: 40%; overflow: hidden; text-overflow: ellipsis; }
+.sponsor-chip .chip-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.sponsor-chip .chip-state { flex-shrink: 0; }
 .sponsor-chip strong { color: var(--accent); }
 .sponsor-chip .chip-state { font-size: 11px; color: #7fbf7f; }
 .sponsor-chip.out { opacity: 0.6; }

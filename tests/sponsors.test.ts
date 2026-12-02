@@ -18,10 +18,10 @@ describe('validateRoster', () => {
   test('names are trimmed', () => {
     expect(validateRoster([{ name: '  Sam ', tributeId: 't1' }]).sponsors).toEqual([{ name: 'Sam', tributeId: 't1' }]);
   });
-  test('duplicate names ignoring case are a problem on the later row', () => {
+  test('duplicate names ignoring case are a problem on both rows', () => {
     const r = validateRoster([{ name: 'Sam', tributeId: 't1' }, { name: ' sam ', tributeId: 't2' }]);
     expect(r.problems.length).toBeGreaterThan(0);
-    expect(r.rowProblems[0]).toBeNull();
+    expect(r.rowProblems[0]).toMatch(/already/i);
     expect(r.rowProblems[1]).toMatch(/already/i);
   });
   test('a pick needs a name', () => {
@@ -126,4 +126,14 @@ describe('prefs', () => {
     expect(p.sponsorNames.every(n => n.length > 0 && n.length <= 24)).toBe(true);
     expect(p.sponsorNames.length).toBeLessThanOrEqual(12);
   });
+});
+
+test('duplicate names are flagged whatever the row order, including rows sitting out', () => {
+  const a = validateRoster([{ name: 'sam', tributeId: null }, { name: 'Sam', tributeId: 't1' }]);
+  const b = validateRoster([{ name: 'Sam', tributeId: 't1' }, { name: 'sam', tributeId: null }]);
+  for (const r of [a, b]) {
+    expect(r.problems.length).toBeGreaterThan(0);
+    expect(r.rowProblems.filter(Boolean)).toHaveLength(2);
+    expect(r.rowProblems.find(Boolean)).toMatch(/another row is already called/i);
+  }
 });

@@ -976,3 +976,58 @@ test('without sponsors the victor button reads View stats and goes to Stats', as
   btn.click();
   expect(currentScreen(ctx.session as Session).kind).toBe('stats');
 });
+
+// ---- Sponsors: review fixes ----
+test('chips keep their state visible: tribute name in its own truncating span, state labelled', async () => {
+  const { root } = await mountSponsored(5, g => [{ name: 'Sam', tributeId: g.tributes[0]!.id }]);
+  const chip = chips(root)[0]!;
+  expect(chip.querySelector('.chip-name')).not.toBeNull();
+  expect(chip.lastElementChild!.classList.contains('chip-state')).toBe(true);
+  expect(chip.getAttribute('aria-label')).toMatch(/Sam backs .+, (still in the Games|out of the Games)/);
+});
+
+test('picking a tribute keeps keyboard focus on it and marks it pressed', async () => {
+  const { root, ctx } = await sponsorsOn();
+  click(root, 'button.start');
+  typeSponsor(root, 0, 'Sam');
+  pickTribute(root, 't4');
+  const btn = root.querySelector('button.pick-tribute[data-id="t4"]') as HTMLButtonElement;
+  expect(document.activeElement).toBe(btn);
+  expect(btn.getAttribute('aria-pressed')).toBe('true');
+  expect(root.querySelector('button.pick-tribute[data-id="t5"]')!.getAttribute('aria-pressed')).toBe('false');
+  sponsorsOff(ctx);
+});
+
+test('focusing a name selects that row and updates the grid and heading', async () => {
+  const { root, ctx } = await sponsorsOn();
+  click(root, 'button.start');
+  typeSponsor(root, 0, 'Sam');
+  pickTribute(root, 't1');
+  click(root, 'button.add-sponsor');
+  typeSponsor(root, 1, 'Jo');
+  pickTribute(root, 't2');
+  (root.querySelectorAll('input.sponsor-name')[0] as HTMLInputElement).focus();
+  expect(root.querySelector('.pick-heading')!.textContent).toBe('Sam sponsors…');
+  expect(root.querySelector('button.pick-tribute[data-id="t1"]')!.getAttribute('aria-pressed')).toBe('true');
+  expect(document.activeElement).toBe(root.querySelectorAll('input.sponsor-name')[0]);
+  typeSponsor(root, 0, 'Samantha');
+  expect(root.querySelector('.pick-heading')!.textContent).toBe('Samantha sponsors…');
+  sponsorsOff(ctx);
+});
+
+test('removing a row above the selected one keeps the selection on the same person', async () => {
+  const { root, ctx } = await sponsorsOn();
+  click(root, 'button.start');
+  for (const [i, n] of ['A', 'B', 'C'].entries()) {
+    if (i > 0) click(root, 'button.add-sponsor');
+    typeSponsor(root, i, n);
+  }
+  (root.querySelectorAll('.sponsor-row')[2] as HTMLElement).click();
+  (root.querySelectorAll('button.remove-sponsor')[0] as HTMLButtonElement).click();
+  expect(root.querySelector('.pick-heading')!.textContent).toBe('C sponsors…');
+  pickTribute(root, 't6');
+  const s = ctx.pending!;
+  expect(s.rows.find(r => r.name === 'C')!.tributeId).toBe('t6');
+  expect(s.rows.find(r => r.name === 'B')!.tributeId).toBeNull();
+  sponsorsOff(ctx);
+});
