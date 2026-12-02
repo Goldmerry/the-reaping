@@ -8,7 +8,7 @@ Written 2026-12-01 at the end of a long build session, so work can continue in a
 
 - **Live site:** https://goldmerry.github.io/the-reaping/ (GitHub Pages, installable, works offline)
 - **Repo:** https://github.com/Goldmerry/the-reaping (branch `main`)
-- **Latest release:** v1.2.0 (Sponsors), https://github.com/Goldmerry/the-reaping/releases/tag/v1.2.0. The v1.1.0 release was deleted at the user's request; v1.0.0 remains
+- **Latest release:** v1.2.0 (Sponsors), https://github.com/Goldmerry/the-reaping/releases/tag/v1.2.0. It is the only published release: v1.1.0 was deleted at the user's request (tag removed), and v1.0.0's release no longer exists (its tag does)
 - **Local folder:** `E:\Projects\Claude Projects\hunger-games-simulator` (the folder still has the old name; the app is branded "The Reaping")
 
 ## 2. What the user cares about
