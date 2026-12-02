@@ -1,6 +1,6 @@
 # The Reaping: Project Handoff
 
-Written 2026-12-01 at the end of a long build session, so work can continue in a fresh chat. Read this first, then `CLAUDE.md`, then the relevant spec in `docs/specs/`.
+Last updated 2026-12-02, after Projects 1–3 and the v1.2.0 release, so work can continue in a fresh chat. Read this first, then `CLAUDE.md`, then the relevant spec in `docs/specs/`.
 
 ## 1. What this is
 
@@ -8,7 +8,8 @@ Written 2026-12-01 at the end of a long build session, so work can continue in a
 
 - **Live site:** https://goldmerry.github.io/the-reaping/ (GitHub Pages, installable, works offline)
 - **Repo:** https://github.com/Goldmerry/the-reaping (branch `main`)
-- **Latest release:** v1.2.0 (Sponsors), https://github.com/Goldmerry/the-reaping/releases/tag/v1.2.0. It is the only published release: v1.1.0 was deleted at the user's request (tag removed), and v1.0.0's release no longer exists (its tag does)
+- **Latest release:** v1.2.0 (Sponsors), https://github.com/Goldmerry/the-reaping/releases/tag/v1.2.0. It is the only release and the only tag: the user deleted v1.0.0 and v1.1.0 (releases and tags). Their notes are kept in `docs/release-notes/` for history.
+- **License:** MIT, copyright Goldmerry (`LICENSE`). The app shows a small credit line ("The Reaping vX · Made by Goldmerry · Source on GitHub") at the bottom of the setup and Stats screens; keep it in every build (`src/ui/credit.ts`).
 - **Local folder:** `E:\Projects\Claude Projects\hunger-games-simulator` (the folder still has the old name; the app is branded "The Reaping")
 
 ## 2. What the user cares about
@@ -22,6 +23,7 @@ Written 2026-12-01 at the end of a long build session, so work can continue in a
   Seeds were explicitly dropped in favour of these.
 - **A native mobile app may come later** (via Capacitor). The stack is TypeScript + Vite partly for this. Keep the engine DOM-free.
 - **Brand:** "The Reaping". Don't reintroduce "Hunger Games Simulator" as the app name. In-game theme words (Districts, tributes, Cornucopia, "Begin the Games") are fine.
+- **Credit:** the user is credited as **Goldmerry** (their GitHub name). Don't use their real name or email anywhere public.
 - **Style of working the user has accepted:** design first (a short brainstorm, then a written spec they approve), then a written plan, then building it in this session ("Native" execution: one context, test-first, a ledger of decisions, then one fresh reviewer at the end and a fix pass). They like being told the decisions made on their behalf.
 
 ## 3. Standing instructions (also in `CLAUDE.md`)
@@ -48,13 +50,15 @@ TypeScript (strict), Vite 8, Vitest 5 (+ happy-dom and fake-indexeddb), vite-plu
 | `src/io/` | Setup files (format **2**, with settings; format 1 loads as defaults), setup text codes (`HGS2:` + deflate + base64url; `HGS1:` still loads), recordings (format **3**, with `arena` and `rules`; v1/v2 load as The Wilds), `legacy.ts` (upgrades v1 phases and old saved sessions), `persist.ts` (IndexedDB with memory fallback and a 2 s timeout) |
 | `src/session/session.ts` | Turns a live game or a recording into screens (phase → Fallen after each night → Victor → The Sponsors, when there are Sponsors → Stats) and reveal `step`s within a phase. Spoiler-free `aliveAt`. `prepareGame` / `beginLive` split `startLive` so the Sponsors screen can show the resolved cast. Live sessions may carry `sponsors` |
 | `src/session/sponsors.ts` | Sponsors (betting): roster validation, grouping by tribute, "Sam's pick" wording, reveal lines. Presentation only: never in the engine, setups, codes or recordings |
-| `src/ui/` | Vanilla DOM screens. `setupScreen.ts`, `sessionScreens.ts` (header, footer, Continue/Next/Skip, autoplay), `gameScreen.ts` (sections), `fallenScreen.ts`, `victorScreen.ts`, `statsScreen.ts`, `tributesPanel.ts`, `autoplay.ts`, `styles.css` (dark, phone-first; animations are transform-only and never start hidden) |
-| `tests/` | About 300 tests. `soak.test.ts` plays about 3,000 default Games across 8 cast shapes and checks invariants, pacing and a prose lint (`soakHelpers.ts`). `soak-<arena>.test.ts` (via `soakArena.ts`) soak each arena at every pace with pacing bands and a terrain lint. `golden.test.ts` replays Games recorded with v1.0.0 to prove the default Games is unchanged. `fixtures/v1-*` are real files from before format changes |
-| `docs/specs/` | The approved designs: the original simulator, and multi-action turns |
+| `src/ui/` | Vanilla DOM screens. `app.ts` (views `setup` / `sponsors` / `session`, `AppCtx`), `setupScreen.ts`, `arenaPanel.ts` (Simple/Advanced arena settings), `sponsorsScreen.ts` (Choose your Sponsors; `ctx.pending`, memory only), `sessionScreens.ts` (header, Sponsors strip, footer, Continue/Next/Skip, autoplay), `gameScreen.ts` (sections, Sponsor tags), `fallenScreen.ts`, `victorScreen.ts`, `sponsorsReveal.ts`, `statsScreen.ts`, `tributesPanel.ts`, `autoplay.ts` (also the device `Prefs`: autoplay, speed, sponsors, sponsorNames), `credit.ts`, `styles.css` (dark, phone-first; animations are transform-only and never start hidden) |
+| `tests/` | About 350 tests. `soak.test.ts` plays about 3,000 default Games across 8 cast shapes and checks invariants, pacing and a prose lint (`soakHelpers.ts`). `soak-<arena>.test.ts` (via `soakArena.ts`) soak each arena at every pace with pacing bands and a terrain lint. `golden.test.ts` (with `goldenData.ts`) replays Games recorded with v1.0.0 to prove the default Games is unchanged. `sponsors.test.ts` covers Sponsor rules; Sponsor screens are in `ui.test.ts`. `fixtures/v1-*` are real files from before format changes |
+| `docs/specs/` | The approved designs: the original simulator, multi-action turns, arenas and setup modes, Sponsors |
+| `docs/release-notes/` | Notes for each release (the release workflow doesn't read them; they're pasted from here) |
 | `docs/superpowers/plans/` | The implementation plans that were executed |
-| `.github/workflows/` | `deploy.yml` (Pages, on push to `main`) and `release.yml` (on `v*` tags) |
+| `.github/` | `workflows/deploy.yml` (Pages, on push to `main`), `workflows/release.yml` (on `v*` tags), `ISSUE_TEMPLATE/` (bug report and feature request forms), `pull_request_template.md` |
+| Repo root | `README.md`, `LICENSE` (MIT), `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md` (Contributor Covenant 2.1), `SECURITY.md` (supports the latest minor version only; update its table on each minor release) |
 
-**Commands:** `npm run dev`, `npm test` (~30 s), `npm run build` (→ `dist/`), `npm run build:single` (→ `dist-single/the-reaping.html`).
+**Commands:** `npm run dev`, `npm test` (~40 s), `npm run build` (→ `dist/`), `npm run build:single` (→ `dist-single/the-reaping.html`).
 
 ## 5. How the simulation works (key rules)
 
@@ -75,7 +79,8 @@ TypeScript (strict), Vite 8, Vitest 5 (+ happy-dom and fake-indexeddb), vite-plu
   - in an alliance's section, "she/he" may refer back to the member the previous line opened with.
 
   Most subject-led templates use the `{A} {A#verbs|verb}` form; a content test enforces this.
-- **Pacing (24 tributes):** the median final day is about 8, and about 25% die in the opening. The soak test pins a median of 6–9 and opening deaths of 20–35%.
+- **Pacing (24 tributes):** Standard: the median final day is about 8, and about 25% die in the opening; the soaks pin a median of 6–9 and opening deaths of 20–35% in every arena. Quick ends around Day 5 (band 4–6) and Long around Day 11 (band 10–14).
+- **Sponsors are presentation only.** They live on the live `Session` and in device `Prefs`, never in `GameState`, setups, codes or recordings, and they never change the simulation.
 
 ## 6. What's done
 
@@ -104,10 +109,13 @@ TypeScript (strict), Vite 8, Vitest 5 (+ happy-dom and fake-indexeddb), vite-plu
    - **The Sponsors** reveal after the Victor screen; Play again asks for new picks with names kept;
    - not in setup codes, files or recordings; replays show nothing Sponsor-related.
    - Released as v1.2.0.
+6. **Credit, license and community files** (released with v1.2.0): the in-app credit line, the MIT `LICENSE`, issue forms, a pull request template, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md` and `SECURITY.md`. GitHub's Community Standards score is 100%.
 
 ## 7. Agreed roadmap: what's next
 
-The user asked for three projects and agreed to this order. All three are done (Project 2 released as v1.1.0; Project 3 released as v1.2.0). Each should go through the same process: brainstorm and confirm the details, write a spec for approval, write a plan, build on a branch, review, merge on the user's OK.
+The three agreed projects are all done: Project 1 (multi-action turns), Project 2 (arenas and setup modes) and Project 3 (Sponsors), shipped in v1.2.0. **Nothing else is agreed yet.** In a new session, ask the user what's next; §8 lists ideas they've heard, including their own Sponsor-aid idea.
+
+Any new feature should go through the same process: brainstorm and confirm the details, write a spec for approval, write a plan, build on a branch, review, merge on the user's OK.
 
 ### Project 2: Simple/Advanced setup modes + arena types (done, see §6)
 
@@ -151,7 +159,9 @@ These were suggested to the user; only autoplay was built. Raise them again, don
 - A follow-up "She…" can occasionally be ambiguous when the previous line ended on the other side of a fight. This follows the spec's pronoun rule.
 - Some older event text has same-gender ambiguity ("He creeps into Skye's camp while he sleeps").
 - Animations are covered by DOM tests, but nobody has watched them play in a visible browser pane yet: the pane was hidden during checks, which freezes animations.
-
+- **Deferred from reviews (minor):** a saved replay whose `arena` is invalid falls back to The Wilds but keeps its stored `rules` (nothing reads them during a replay).
+- **Unconfirmed on GitHub:** whether the two YAML issue forms render (check https://github.com/Goldmerry/the-reaping/issues/new/choose while signed in), and whether private vulnerability reporting is switched on (Settings → Advanced Security), which `SECURITY.md` relies on.
+- **Local branches:** `feature/arenas` and `feature/sponsors` are merged into `main` and can be deleted locally (`git branch -d`). They were never pushed.
 - **Arena wording is enforced by tests, not by hand.** Adding or editing a template: run `npm test`; `content.test.ts` lists any line whose words don't fit an arena (`ARENAS[a].forbidden`), and each arena's soak lints the rendered text too. Fix it with an entry in `src/engine/events/arenaText/<arena>.ts`.
 - **Tuning pace:** only the non-`normal` values in `settings.ts` may change; `normal` must stay `0.12` / `1` / `3` or the golden test fails. Set `SOAK_SUMMARY=<file>` when running the arena soaks to get the medians.
 
@@ -159,6 +169,7 @@ These were suggested to the user; only autoplay was built. Raise them again, don
 
 - **Node path:** Node is at `C:\Program Files\nodejs`. In Git Bash, prefix `export PATH="/c/Program Files/nodejs:$PATH"`.
 - **Shell escaping:** the Bash tool collapses `\\` to `\`, and quoted heredocs with backslashes or quotes have broken before. For multi-line edits, write a `.mjs` script with the file tool into the scratchpad and run it with `node`, or use the Edit tool.
-- **Dev servers:** preview configs live in `E:\Projects\Claude Projects\.claude\launch.json` (the parent folder, not the project): `hgs-dev` (port 5173), `hgs-preview` (4173). They use `C:/PROGRA~1/nodejs/npm.cmd` with `--prefix hunger-games-simulator`.
+- **Dev servers:** the browser pane's `preview_start` by name wants a `.claude/launch.json` inside the project, and there isn't one (configs `hgs-dev` / `hgs-preview` live in the parent folder `E:\Projects\Claude Projects\.claude\launch.json`). What works: run `npx vite --port 5173 --strictPort` in the background, then `preview_start` with `url: http://localhost:5173/`. Vite's hot reload sends the app back to the setup screen after edits; use **Resume** to continue a Games.
 - **Hidden browser pane:** timers are throttled and animations frozen; check state with short JS calls.
-- **GitHub CLI:** `gh` is not installed. Public GitHub API calls via `curl` work for checking Actions runs and releases. Pushing works through Git Credential Manager.
+- **GitHub CLI:** `gh` is not installed. Public GitHub API calls via `curl` work for checking Actions runs and releases. Pushing (branches and tags, including deleting a tag with `git push origin :refs/tags/vX`) works through Git Credential Manager. Anything needing a signed-in GitHub account (deleting a release, repo settings) has to be done by the user, or in the browser pane after they sign in there.
+- **No YAML parser** is installed (no Python, no `yaml` package), so issue-form YAML can't be checked locally.
