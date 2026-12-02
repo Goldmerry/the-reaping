@@ -531,3 +531,99 @@ test('stats and victor screens name the arena', async () => {
   click(root, 'button.view-stats');
   expect(root.textContent).toContain('Arena: The Wilds');
 });
+
+// ---- Arena panel (Simple/Advanced) ----
+function pick(root: HTMLElement, name: string, value: string) {
+  const input = root.querySelector(`input[name="${name}"][value="${value}"]`) as HTMLInputElement | null;
+  if (!input) throw new Error(`no ${name}=${value}`);
+  input.checked = input.type === 'checkbox' ? !input.checked : true;
+  input.dispatchEvent(new Event('change', { bubbles: true }));
+}
+const checkedValue = (root: HTMLElement, name: string) =>
+  (root.querySelector(`input[name="${name}"]:checked`) as HTMLInputElement | null)?.value ?? null;
+const hazardLabels = (root: HTMLElement) =>
+  [...root.querySelectorAll('input[name="hazard"]')].map(i => i.closest('label')!.textContent!.trim());
+
+test('simple hides advanced controls', async () => {
+  const { root } = await mount();
+  expect(root.querySelector('.arena-panel')).not.toBeNull();
+  expect(checkedValue(root, 'arena-mode')).toBe('simple');
+  expect(checkedValue(root, 'arena')).toBe('wilds');
+  expect(checkedValue(root, 'pace')).toBe('standard');
+  expect(root.querySelector('.arena-advanced')).toBeNull();
+  pick(root, 'arena-mode', 'advanced');
+  expect(root.querySelector('.arena-advanced')).not.toBeNull();
+  pick(root, 'arena-mode', 'simple');
+});
+
+test('advanced shows hazards for the chosen arena', async () => {
+  const { root } = await mount();
+  pick(root, 'arena-mode', 'advanced');
+  pick(root, 'arena', 'frozen');
+  expect(hazardLabels(root)).toEqual(['Blizzard', 'Avalanche', 'Deep Freeze', 'White Wolves', 'Whiteout']);
+  expect(root.querySelector('.arena-blurb')!.textContent).toContain('cold');
+  pick(root, 'arena', 'wilds');
+  pick(root, 'arena-mode', 'simple');
+});
+
+test('random hides hazard checkboxes', async () => {
+  const { root } = await mount();
+  pick(root, 'arena-mode', 'advanced');
+  pick(root, 'arena', 'random');
+  expect(root.querySelectorAll('input[name="hazard"]')).toHaveLength(0);
+  expect(root.querySelector('.hazards-random-note')).not.toBeNull();
+  pick(root, 'arena', 'wilds');
+  pick(root, 'arena-mode', 'simple');
+});
+
+test('pace shows custom after a deadliness change, and choosing a pace resets it', async () => {
+  const { root, ctx } = await mount();
+  pick(root, 'arena-mode', 'advanced');
+  pick(root, 'deadliness', 'brutal');
+  expect(root.querySelector('.pace-custom')).not.toBeNull();
+  expect(checkedValue(root, 'pace')).toBeNull();
+  pick(root, 'pace', 'quick');
+  expect(root.querySelector('.pace-custom')).toBeNull();
+  expect(checkedValue(root, 'deadliness')).toBe('brutal');
+  expect(checkedValue(root, 'hazardFrequency')).toBe('often');
+  expect(ctx.setup.settings.pace).toBe('quick');
+  pick(root, 'pace', 'standard');
+  pick(root, 'arena-mode', 'simple');
+});
+
+test('unchecking a hazard stores it per arena', async () => {
+  const { root, ctx } = await mount();
+  pick(root, 'arena-mode', 'advanced');
+  pick(root, 'arena', 'frozen');
+  pick(root, 'hazard', 'blizzard');
+  expect(ctx.setup.settings.advanced.disabledHazards.frozen).toEqual(['blizzard']);
+  expect((root.querySelector('input[name="hazard"][value="blizzard"]') as HTMLInputElement).checked).toBe(false);
+  pick(root, 'arena', 'city');
+  expect([...root.querySelectorAll('input[name="hazard"]')].every(i => (i as HTMLInputElement).checked)).toBe(true);
+  pick(root, 'arena', 'frozen');
+  pick(root, 'hazard', 'blizzard');
+  expect(ctx.setup.settings.advanced.disabledHazards.frozen).toEqual([]);
+  pick(root, 'feast', 'on');
+  expect(ctx.setup.settings.advanced.feast).toBe(false);
+  pick(root, 'feast', 'on');
+  pick(root, 'arena', 'wilds');
+  pick(root, 'arena-mode', 'simple');
+});
+
+test('arena settings persist through the setup save', async () => {
+  const wait = (ms: number) => new Promise(r => setTimeout(r, ms));
+  const store = await openStore();
+  const mountWith = async () => {
+    const root = document.createElement('div');
+    document.body.replaceChildren(root);
+    return { root, ctx: await mountApp(root, store) };
+  };
+  const first = await mountWith();
+  pick(first.root, 'arena', 'volcanic');
+  await wait(400);
+  const second = await mountWith();
+  expect(second.ctx.setup.settings.arena).toBe('volcanic');
+  expect(checkedValue(second.root, 'arena')).toBe('volcanic');
+  pick(second.root, 'arena', 'wilds');
+  await wait(400);
+});

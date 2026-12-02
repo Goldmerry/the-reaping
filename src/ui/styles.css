@@ -330,3 +330,20 @@ button, input, select, textarea { font: inherit; color: inherit; }
 /* Newly fallen portraits fade to grey once, when their death is revealed. */
 .portrait.dying img { animation: grey-out .6s ease-out; }
 @keyframes grey-out { from { filter: none; } }
+
+/* ---------- Arena panel ---------- */
+.arena-panel { display: grid; gap: 12px; }
+.arena-panel .panel-head { flex-wrap: wrap; }
+.segmented.choice-chips { display: flex; flex-wrap: wrap; gap: 4px; width: auto; max-width: 100%; border-radius: 18px; }
+.segmented.choice-chips span { min-width: 0; }
+.arena-blurb { margin: 0; font-size: 14px; }
+.setting-row { display: grid; gap: 6px; min-width: 0; }
+.setting-label { font-size: 13px; color: var(--muted); font-weight: 600; }
+.setting-row .hint { margin: 0; font-size: 12px; }
+.pace-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.tag { font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: var(--surface-3); color: var(--muted); }
+.arena-advanced { display: grid; gap: 12px; padding-top: 12px; border-top: 1px solid var(--border); }
+.hazard-list { display: flex; flex-wrap: wrap; gap: 8px 16px; }
+.check { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; cursor: pointer; }
+.check input { width: 18px; height: 18px; accent-color: var(--accent); margin: 0; }
+.hazards-random-note { margin: 0; font-size: 14px; }
