@@ -2,6 +2,7 @@ import type { ArenaId, EventTemplate, HazardId, TemplateTag, ZoneId } from './ty
 import { FEAST_INTRO_WILDS, HAZARDS } from './catalog';
 import { FROZEN_CAUSES } from './events/arenaText/frozen';
 import { VOLCANIC_CAUSES } from './events/arenaText/volcanic';
+import { CITY_CAUSES } from './events/arenaText/city';
 
 export interface ArenaDef {
   id: ArenaId;
@@ -106,7 +107,7 @@ export const ARENAS: Record<ArenaId, ArenaDef> = {
     openingIntro: 'The tributes rise into the drowned ruins of an old city. Water laps at broken towers, and the Cornucopia sits in a cracked plaza.',
     feastIntro: 'The Gamemakers announce a feast at the Cornucopia: a table piled with supplies in the middle of the plaza, for any tribute bold enough to claim them.',
     convergenceIntro: 'Walls of force sweep in from the edges of the city, herding every surviving tribute toward the plaza and the Cornucopia.',
-    causes: {},
+    causes: CITY_CAUSES,
     tagWeights: { itemFind: 1.5, ambush: 1.5 },
     forbidden: /\b(forest|river|stream|meadow|hills?|caves?|snow|jungle|lava|beach|fog|mutts?)\b/i,
   },

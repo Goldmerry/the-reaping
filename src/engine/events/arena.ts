@@ -302,6 +302,63 @@ export const ARENA_EVENTS: EventTemplate[] = [
     effects: [{ kind: 'injure', who: 'B' }],
     text: '{B} is knocked flat by the water, and {A} hauls {B.them} up the slope by the collar.',
   },
+  // --- Building Collapse (Flooded City) ---
+  {
+    id: 'arena.collapse-dodge', ...h('collapse'), shape: 'unit', uSize: ANY, weight: 2,
+    effects: [{ kind: 'move', who: 'U' }],
+    text: '{U} {U#runs|run} as a tower comes down, and {U#reaches|reach} {zone} coated in dust.',
+  },
+  {
+    id: 'arena.collapse-doorway', ...h('collapse'), shape: 'unit', uSize: ANY, weight: 1,
+    effects: [],
+    text: '{U} {U#shelters|shelter} in a doorway while the ruins thunder down all around.',
+  },
+  {
+    id: 'arena.collapse-pinned', ...h('collapse'), shape: 'unit', weight: 1,
+    effects: [{ kind: 'injure', who: 'A' }],
+    text: '{A} {A#is|are} pinned under falling debris and {A#drags|drag} {A.themself} free with a crushed leg.',
+  },
+  {
+    id: 'arena.collapse-death', ...h('collapse'), shape: 'unit', weight: 0.8,
+    effects: [{ kind: 'kill', who: 'A', cause: 'crushed by a falling building' }],
+    text: '{A} {A#is|are} buried when a building comes down on top of {A.them}.',
+  },
+  {
+    id: 'arena.collapse-dig', ...h('collapse'), shape: 'unit', uSize: GROUP, roles: A_B_IN_U, weight: 1,
+    effects: [{ kind: 'injure', who: 'B' }],
+    text: '{B} is trapped under the rubble, and {A} digs {B.them} out with bare hands.',
+  },
+  // --- Storm Surge (Flooded City; everyone climbs to the rooftops) ---
+  {
+    id: 'arena.surge-climb', ...h('surge'), shape: 'unit', uSize: ANY, weight: 2,
+    effects: [],
+    text: '{U} {U#climbs|climb} onto the rooftops as the water swallows the streets below.',
+  },
+  {
+    id: 'arena.surge-watch', ...h('surge'), shape: 'unit', uSize: ANY, weight: 1,
+    effects: [],
+    text: '{U} {U#watches|watch} the storm drive the sea through the empty streets.',
+  },
+  {
+    id: 'arena.surge-battered', ...h('surge'), shape: 'unit', weight: 1,
+    effects: [{ kind: 'injure', who: 'A' }],
+    text: '{A} {A#is|are} slammed against a wall by the rising water before reaching a fire escape.',
+  },
+  {
+    id: 'arena.surge-swept', ...h('surge'), shape: 'unit', weight: 0.8,
+    effects: [{ kind: 'kill', who: 'A', cause: 'swept away by the storm surge' }],
+    text: '{A} {A#is|are} caught in the street when the surge arrives, and the water takes {A.them}.',
+  },
+  {
+    id: 'arena.surge-gear', ...h('surge'), shape: 'unit', weight: 0.8, when: c => hasAnyItem(c.A),
+    effects: [{ kind: 'take', from: 'A', to: null, item: 'anyItem' }],
+    text: '{A} {A#reaches|reach} the rooftops, but the water tears {A.their} {item} away.',
+  },
+  {
+    id: 'arena.surge-pull', ...h('surge'), shape: 'unit', uSize: GROUP, roles: A_B_IN_U, weight: 1,
+    effects: [{ kind: 'injure', who: 'B' }],
+    text: '{B} is knocked flat by the water, and {A} hauls {B.them} up a fire escape.',
+  },
   // --- The arena shrinks (everyone starts at the Cornucopia) ---
   {
     id: 'arena.shrink-driven', ...h('convergence'), shape: 'unit', uSize: ANY, weight: 1,

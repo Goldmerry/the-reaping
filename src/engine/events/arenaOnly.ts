@@ -1,5 +1,5 @@
 import type { EventTemplate } from '../types';
-import { hasItem, inZone, isHurt } from '../conditions';
+import { hasItem, hasWeapon, inZone, isHurt } from '../conditions';
 import { AFTERNOON, ANY, DAY, NIGHT, NORMAL } from './common';
 
 /** Signature moments that only happen in one arena. Ids use the usual categories. */
@@ -72,5 +72,33 @@ export const ARENA_ONLY_EVENTS: EventTemplate[] = [
     id: 'flavor.rumble', arenas: ['volcanic'], modes: NORMAL, shape: 'unit', uSize: ANY, weight: 0.6,
     effects: [],
     text: 'The volcano rumbles, and {U} {U#watches|watch} a plume of smoke rise from its crater.',
+  },
+  // --- Flooded City ---
+  {
+    id: 'deaths.rotten-floor', arenas: ['city'], modes: NORMAL, shape: 'unit', weight: 0.12,
+    when: c => inZone(c, 'forest') || inZone(c, 'hills'),
+    effects: [{ kind: 'kill', who: 'A', cause: 'fell through a rotten floor' }],
+    text: '{A} {A#steps|step} onto a rotten floor, and it gives way beneath {A.them}.',
+  },
+  {
+    id: 'items.scavenge-shop', arenas: ['city'], modes: NORMAL, times: DAY, shape: 'unit', weight: 0.6, tags: ['itemFind'],
+    effects: [{ kind: 'give', who: 'A', item: 'randomSupply' }],
+    text: '{A} {A#scavenges|scavenge} {aItem} from an abandoned shop.',
+  },
+  {
+    id: 'items.sports-store', arenas: ['city'], modes: NORMAL, times: DAY, shape: 'unit', weight: 0.4, tags: ['itemFind'],
+    when: c => !hasWeapon(c.A),
+    effects: [{ kind: 'give', who: 'A', item: 'randomWeapon' }],
+    text: '{A} {A#finds|find} {aItem} in the wreckage of a sporting goods store.',
+  },
+  {
+    id: 'injury.broken-glass', arenas: ['city'], modes: NORMAL, times: DAY, shape: 'unit', weight: 0.3,
+    effects: [{ kind: 'injure', who: 'A' }],
+    text: '{A} {A#cuts|cut} {A.their} hand badly on broken glass while climbing through a window.',
+  },
+  {
+    id: 'flavor.ruins-night', arenas: ['city'], modes: NORMAL, times: NIGHT, shape: 'unit', uSize: ANY, weight: 0.5,
+    effects: [],
+    text: '{U} {U#listens|listen} to the ruins groan and drip in the dark.',
   },
 ];

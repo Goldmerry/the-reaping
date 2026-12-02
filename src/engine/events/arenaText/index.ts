@@ -1,13 +1,14 @@
 import type { ArenaId, EventTemplate } from '../../types';
 import { FROZEN_TEXT } from './frozen';
 import { VOLCANIC_TEXT } from './volcanic';
+import { CITY_TEXT } from './city';
 
 /** Each arena's wording for shared templates, by template id (`null` switches a template off there). */
 export const ARENA_TEXT: Record<ArenaId, Record<string, string | null>> = {
   wilds: {},
   frozen: FROZEN_TEXT,
   volcanic: VOLCANIC_TEXT,
-  city: {},
+  city: CITY_TEXT,
 };
 
 /** Attaches every arena's wording to its template as `arenaText`. */

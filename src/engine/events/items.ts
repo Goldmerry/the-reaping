@@ -4,12 +4,12 @@ import { AFTERNOON, DAY, GROUP, NIGHT, NORMAL } from './common';
 
 export const ITEM_EVENTS: EventTemplate[] = [
   {
-    id: 'items.hollow-log', modes: NORMAL, times: DAY, shape: 'unit', weight: 0.5,
+    id: 'items.hollow-log', tags: ['itemFind'], modes: NORMAL, times: DAY, shape: 'unit', weight: 0.5,
     effects: [{ kind: 'give', who: 'A', item: 'randomWeapon' }],
     text: '{A} {A#finds|find} {aItem} hidden inside a hollow log.',
   },
   {
-    id: 'items.abandoned-camp', modes: NORMAL, times: DAY, shape: 'unit', weight: 0.6,
+    id: 'items.abandoned-camp', tags: ['itemFind'], modes: NORMAL, times: DAY, shape: 'unit', weight: 0.6,
     effects: [{ kind: 'give', who: 'A', item: 'randomSupply' }],
     text: '{A} {A#stumbles|stumble} on an abandoned camp and {A#helps|help} {A.themself} to {aItem}.',
   },
@@ -26,22 +26,22 @@ export const ITEM_EVENTS: EventTemplate[] = [
     text: '{A} {A#rigs|rig} {aItem} from a forked stick and a strip of elastic torn from {A.their} pack.',
   },
   {
-    id: 'items.dead-tree-knife', modes: NORMAL, shape: 'unit', weight: 0.3,
+    id: 'items.dead-tree-knife', tags: ['itemFind'], modes: NORMAL, shape: 'unit', weight: 0.3,
     effects: [{ kind: 'give', who: 'A', item: 'knife' }],
     text: '{A} {A#pries|pry} {aItem} out of a dead tree where someone must have hidden it.',
   },
   {
-    id: 'items.tangled-bow', modes: NORMAL, times: DAY, shape: 'unit', weight: 0.25,
+    id: 'items.tangled-bow', tags: ['itemFind'], modes: NORMAL, times: DAY, shape: 'unit', weight: 0.25,
     effects: [{ kind: 'give', who: 'A', item: 'bow' }],
     text: '{A} {A#finds|find} {aItem} and a handful of arrows tangled in a thornbush.',
   },
   {
-    id: 'items.snagged-rope', modes: NORMAL, times: DAY, shape: 'unit', weight: 0.4,
+    id: 'items.snagged-rope', tags: ['itemFind'], modes: NORMAL, times: DAY, shape: 'unit', weight: 0.4,
     effects: [{ kind: 'give', who: 'A', item: 'rope' }],
     text: '{A} {A#finds|find} {aItem} snagged on a rock, as if dropped in a hurry.',
   },
   {
-    id: 'items.roots-medkit', modes: NORMAL, times: DAY, shape: 'unit', weight: 0.3,
+    id: 'items.roots-medkit', tags: ['itemFind'], modes: NORMAL, times: DAY, shape: 'unit', weight: 0.3,
     effects: [{ kind: 'give', who: 'A', item: 'medicine' }],
     text: '{A} {A#spots|spot} {aItem} wedged in the roots of a fallen tree.',
   },
@@ -82,7 +82,7 @@ export const ITEM_EVENTS: EventTemplate[] = [
     text: '{A} {A#trades|trade} {A.their} {item} to {B} in exchange for a promise of safe passage.',
   },
   {
-    id: 'items.group-cache', modes: NORMAL, times: DAY, shape: 'unit', uSize: GROUP, weight: 0.6,
+    id: 'items.group-cache', tags: ['itemFind'], modes: NORMAL, times: DAY, shape: 'unit', uSize: GROUP, weight: 0.6,
     roles: [{ key: 'A', from: 'U' }],
     effects: [{ kind: 'give', who: 'A', item: 'randomSupply' }],
     text: '{U} discover a small supply cache. {A} takes charge of the {item}.',

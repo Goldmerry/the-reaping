@@ -5,8 +5,8 @@ import type { ArenaId, EventTemplate, Gender, HazardId, PhaseMode, TimeOfDay } f
 import { ARENA_TEXT } from '../src/engine/events/arenaText';
 import { ARENA_IDS, ARENAS, availableIn, causeFor, hazardIntro, hazardName, templateText } from '../src/engine/arenas';
 
-/** Arenas whose wording is finished. Grows one arena per content task. */
-const CONTENT_ARENAS: ArenaId[] = ['wilds', 'frozen', 'volcanic'];
+/** Every arena's wording is checked. */
+const CONTENT_ARENAS: ArenaId[] = ARENA_IDS;
 /** Every text a template can show: its default and each arena's version. */
 const allTexts = (t: EventTemplate): string[] => [t.text, ...Object.values(t.arenaText ?? {}).filter((x): x is string => typeof x === 'string')];
 
