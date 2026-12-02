@@ -1,5 +1,6 @@
 import type { ArenaId, EventTemplate, HazardId, TemplateTag, ZoneId } from './types';
 import { FEAST_INTRO_WILDS, HAZARDS } from './catalog';
+import { FROZEN_CAUSES } from './events/arenaText/frozen';
 
 export interface ArenaDef {
   id: ArenaId;
@@ -61,9 +62,9 @@ export const ARENAS: Record<ArenaId, ArenaDef> = {
     openingIntro: 'The tributes rise into a blinding white wasteland. Wind scours the snowfield, and the Cornucopia glitters with frost.',
     feastIntro: 'The Gamemakers announce a feast at the Cornucopia: a table of hot food, furs and supplies for any tribute bold enough to cross the snow for them.',
     convergenceIntro: 'A wall of freezing wind sweeps in from the edges of the arena, driving every surviving tribute toward the Cornucopia.',
-    causes: {},
+    causes: FROZEN_CAUSES,
     tagWeights: { forage: 0.5, exposure: 2 },
-    forbidden: /\b(trees?|forest|river|stream|meadow|hills?|grass|moss|nuts|berries|jungle|lava|beach|rooftops?|streets?)\b/i,
+    forbidden: /\b(trees?|forest|river|stream|meadow|hills?|grass|moss|nuts|berries|jungle|lava|beach|rooftops?|streets?|leaves|leafy|bush(es)?|branch(es)?|mud(dy)?|undergrowth|thicket|rain|shallows|dirt|fog|mutts?|snakes?|herbs|rabbits?|heat)\b/i,
   },
   volcanic: {
     id: 'volcanic', name: 'Volcanic Island',
@@ -81,10 +82,10 @@ export const ARENAS: Record<ArenaId, ArenaDef> = {
     },
     openingIntro: 'The tributes rise onto a black-sand island. Jungle climbs toward a smoking volcano, and the ground is warm underfoot.',
     feastIntro: 'The Gamemakers announce a feast at the Cornucopia: a table piled with supplies, cooling in the shadow of the volcano, for any tribute bold enough to claim them.',
-    convergenceIntro: 'Rivers of glowing lava spill from the volcano and creep inward, herding every surviving tribute toward the Cornucopia.',
+    convergenceIntro: 'Tongues of glowing lava spill from the volcano and creep inward, herding every surviving tribute toward the Cornucopia.',
     causes: {},
     tagWeights: { exposure: 1.5 },
-    forbidden: /\b(snow|ice|icy|frozen|river|stream|meadow|hills|forest|streets?|rooftops?)\b/i,
+    forbidden: /\b(snow|ice|icy|frozen|frost|river|stream|meadow|hills?|forest|streets?|rooftops?|fog)\b/i,
   },
   city: {
     id: 'city', name: 'Flooded City',
@@ -106,7 +107,7 @@ export const ARENAS: Record<ArenaId, ArenaDef> = {
     convergenceIntro: 'Walls of force sweep in from the edges of the city, herding every surviving tribute toward the plaza and the Cornucopia.',
     causes: {},
     tagWeights: { itemFind: 1.5, ambush: 1.5 },
-    forbidden: /\b(forest|river|stream|meadow|hills?|caves?|snow|jungle|lava|beach)\b/i,
+    forbidden: /\b(forest|river|stream|meadow|hills?|caves?|snow|jungle|lava|beach|fog|mutts?)\b/i,
   },
 };
 

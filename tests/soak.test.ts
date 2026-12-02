@@ -1,6 +1,7 @@
 import { test, expect, describe } from 'vitest';
 import { advance, newGame } from '../src/engine/game';
 import { ALL_TEMPLATES } from '../src/engine/events';
+import { ARENAS, availableIn } from '../src/engine/arenas';
 import { defaultSetup, randomizeSetup, resizeSetup } from '../src/engine/setup';
 import { createRng } from '../src/engine/rng';
 import { getStats } from '../src/engine/stats';
@@ -187,8 +188,12 @@ describe('soak', () => {
     expect(gShare).toBeLessThan(0.005);
   });
 
-  test('every template fires at least once', () => {
-    const never = ALL_TEMPLATES.map(t => t.id).filter(id => !fired.has(id));
+  test('every template that can happen in The Wilds fires at least once', () => {
+    // Other arenas' templates are covered by soak-arenas.test.ts.
+    const wildsPool = new Set<string>([...ARENAS.wilds.hazards.map(h => h.id), 'convergence']);
+    const inWilds = (t: (typeof ALL_TEMPLATES)[number]) => availableIn(t, 'wilds') &&
+      (!t.modes.includes('arena') || t.modes.length > 1 || !!t.hazards?.some(h => wildsPool.has(h)));
+    const never = ALL_TEMPLATES.filter(inWilds).map(t => t.id).filter(id => !fired.has(id));
     expect(never).toEqual([]);
   });
 });

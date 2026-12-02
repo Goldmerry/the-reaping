@@ -188,6 +188,63 @@ export const ARENA_EVENTS: EventTemplate[] = [
     effects: [],
     text: '{U} burn everything they can find to keep a fire alive until the freeze breaks.',
   },
+  // --- Blizzard (Frozen Wastes) ---
+  {
+    id: 'arena.blizzard-shelter', ...h('blizzard'), shape: 'unit', uSize: ANY, weight: 2,
+    effects: [],
+    text: '{U} {U#huddles|huddle} in the lee of a boulder while the blizzard screams past.',
+  },
+  {
+    id: 'arena.blizzard-lost', ...h('blizzard'), shape: 'unit', uSize: ANY, weight: 1,
+    effects: [{ kind: 'move', who: 'U' }],
+    text: '{U} {U#loses|lose} all sense of direction in the blizzard and {U#stumbles|stumble} into {zone}.',
+  },
+  {
+    id: 'arena.blizzard-frostbite', ...h('blizzard'), shape: 'unit', weight: 1,
+    effects: [{ kind: 'injure', who: 'A' }],
+    text: '{A} {A#is|are} caught in the open when the blizzard hits, and frostbite takes hold of {A.their} feet.',
+  },
+  {
+    id: 'arena.blizzard-death', ...h('blizzard'), shape: 'unit', weight: 0.7, when: c => !hasItem(c.A, 'sleepingBag'),
+    effects: [{ kind: 'kill', who: 'A', cause: 'lost in the blizzard' }],
+    text: '{A} {A#wanders|wander} away from shelter in the driving snow and {A#is|are} never seen alive again.',
+  },
+  {
+    id: 'arena.blizzard-bag', ...h('blizzard'), shape: 'unit', weight: 2, when: c => hasItem(c.A, 'sleepingBag'),
+    effects: [],
+    text: '{A} {A#crawls|crawl} into {A.their} sleeping bag and {A#rides|ride} out the blizzard half-buried in snow.',
+  },
+  {
+    id: 'arena.blizzard-huddle', ...h('blizzard'), shape: 'unit', uSize: GROUP, weight: 1,
+    effects: [],
+    text: '{U} crowd together for warmth and take turns keeping watch until the blizzard passes.',
+  },
+  // --- Avalanche (Frozen Wastes) ---
+  {
+    id: 'arena.avalanche-outrun', ...h('avalanche'), shape: 'unit', uSize: ANY, weight: 2,
+    effects: [{ kind: 'move', who: 'U' }],
+    text: '{U} {U#hears|hear} the roar in time and {U#scrambles|scramble} clear, all the way to {zone}.',
+  },
+  {
+    id: 'arena.avalanche-watch', ...h('avalanche'), shape: 'unit', uSize: ANY, weight: 1,
+    effects: [],
+    text: '{U} {U#watches|watch} the snow thunder down the far side of the ridge, close enough to feel it.',
+  },
+  {
+    id: 'arena.avalanche-buried', ...h('avalanche'), shape: 'unit', weight: 1,
+    effects: [{ kind: 'injure', who: 'A' }],
+    text: '{A} {A#is|are} swept off {A.their} feet and buried, and {A#claws|claw} free bruised and half-frozen.',
+  },
+  {
+    id: 'arena.avalanche-death', ...h('avalanche'), shape: 'unit', weight: 0.8,
+    effects: [{ kind: 'kill', who: 'A', cause: 'buried in an avalanche' }],
+    text: '{A} {A#disappears|disappear} beneath a wall of snow.',
+  },
+  {
+    id: 'arena.avalanche-dig', ...h('avalanche'), shape: 'unit', uSize: GROUP, roles: A_B_IN_U, weight: 1,
+    effects: [{ kind: 'injure', who: 'B' }],
+    text: '{B} is buried by the avalanche, and {A} digs {B.them} out with bare hands.',
+  },
   // --- The arena shrinks (everyone starts at the Cornucopia) ---
   {
     id: 'arena.shrink-driven', ...h('convergence'), shape: 'unit', uSize: ANY, weight: 1,

@@ -1,7 +1,14 @@
 import { test, expect } from 'vitest';
 import { ALL_TEMPLATES } from '../src/engine/events';
 import { render, type TextSubject } from '../src/engine/text';
-import type { EventTemplate, Gender, HazardId, PhaseMode, TimeOfDay } from '../src/engine/types';
+import type { ArenaId, EventTemplate, Gender, HazardId, PhaseMode, TimeOfDay } from '../src/engine/types';
+import { ARENA_TEXT } from '../src/engine/events/arenaText';
+import { ARENA_IDS, ARENAS, availableIn, causeFor, hazardIntro, hazardName, templateText } from '../src/engine/arenas';
+
+/** Arenas whose wording is finished. Grows one arena per content task. */
+const CONTENT_ARENAS: ArenaId[] = ['wilds', 'frozen'];
+/** Every text a template can show: its default and each arena's version. */
+const allTexts = (t: EventTemplate): string[] => [t.text, ...Object.values(t.arenaText ?? {}).filter((x): x is string => typeof x === 'string')];
 
 const MINIMUMS: Record<string, number> = {
   opening: 18, flavor: 25, survival: 18, items: 14, injury: 12, sponsor: 8, feast: 8,
@@ -68,7 +75,7 @@ test('static placeholder check', () => {
     const roles = roleKeys(t);
     const hasItemVar = t.effects.some(e => e.kind === 'give' || e.kind === 'take');
     const hasZoneVar = t.effects.some(e => e.kind === 'move');
-    for (const tok of tokens(t.text)) {
+    for (const tok of allTexts(t).flatMap(tokens)) {
       const subj = /^([A-Z])/.exec(tok)?.[1];
       if (subj) {
         const ok = subj === 'U' || (subj === 'V' && t.shape === 'meet') || roles.includes(subj as 'A');
@@ -119,10 +126,12 @@ test('every template renders for all genders and group sizes', () => {
             A: one('Aa', g), B: one('Bb', g), C: one('Cc', g),
           };
           if (vs > 0) subjects.V = vs === 1 ? one('Va', g) : group('V', vs);
-          let out = '';
-          expect(() => { out = render(t.text, subjects, vars); }, t.id).not.toThrow();
-          expect(out, t.id).not.toContain('{');
-          expect(out, t.id).not.toContain('}');
+          for (const text of allTexts(t)) {
+            let out = '';
+            expect(() => { out = render(text, subjects, vars); }, t.id).not.toThrow();
+            expect(out, t.id).not.toContain('{');
+            expect(out, t.id).not.toContain('}');
+          }
         }
       }
     }
@@ -181,7 +190,7 @@ test('approach fallback exists for every unit size pair', () => {
 // ---------- Prose consistency (final review) ----------
 test('subject-led templates make their opening verb agree, so "they" reads correctly', () => {
   for (const t of ALL_TEMPLATES) {
-    expect(/^\{[AU]\} [a-z]+s\b/.test(t.text), `${t.id}: ${t.text}`).toBe(false);
+    for (const text of allTexts(t)) expect(/^\{[AU]\} [a-z]+s\b/.test(text), `${t.id}: ${text}`).toBe(false);
   }
 });
 
@@ -203,4 +212,103 @@ test('clashes that stage their own scene are tagged so no approach precedes them
     'combat.spear-throw', 'combat.rock', 'combat.lone-strike', 'combat.group-faceoff'];
   const byId = new Map(ALL_TEMPLATES.map(t => [t.id, t]));
   for (const id of STAGED) expect(byId.get(id)?.tags, id).toContain('selfStaged');
+});
+
+// ---------- Arenas ----------
+/** Whether a template can actually be chosen in this arena (hazard templates only for hazards in its pool). */
+function reachable(t: EventTemplate, arena: ArenaId): boolean {
+  if (!availableIn(t, arena)) return false;
+  if (!t.modes.includes('arena') || t.modes.length > 1) return true;
+  const pool = new Set<HazardId>([...ARENAS[arena].hazards.map(h => h.id), 'convergence']);
+  return !!t.hazards?.some(h => pool.has(h));
+}
+
+test('terrain lint per arena', () => {
+  for (const arena of CONTENT_ARENAS) {
+    const re = ARENAS[arena].forbidden;
+    if (!re) continue;
+    const bad: string[] = [];
+    for (const t of ALL_TEMPLATES.filter(x => reachable(x, arena))) {
+      if (re.test(templateText(t, arena))) bad.push(`${t.id}: ${templateText(t, arena)}`);
+      for (const e of t.effects) if (e.kind === 'kill' && re.test(causeFor(arena, e.cause))) bad.push(`${t.id} cause: ${causeFor(arena, e.cause)}`);
+    }
+    const d = ARENAS[arena];
+    for (const h of [...d.hazards.map(x => x.id), 'convergence' as const]) {
+      for (const s2 of [hazardName(arena, h), hazardIntro(arena, h)]) if (re.test(s2)) bad.push(`hazard ${h}: ${s2}`);
+    }
+    for (const s2 of [d.openingIntro, d.feastIntro, d.convergenceIntro, d.blurb]) if (re.test(s2)) bad.push(`intro: ${s2}`);
+    expect(bad, arena).toEqual([]);
+  }
+});
+
+function hasArenaFallback(arena: ArenaId, time: TimeOfDay, size: number, mode: PhaseMode, hazard: HazardId | null): boolean {
+  return ALL_TEMPLATES.some(t => availableIn(t, arena) &&
+    t.shape === 'unit' && !t.when && !t.effects.some(e => e.kind === 'kill') && !t.tags?.includes('finalBreak') &&
+    t.modes.includes(mode) && (!t.times || t.times.includes(time)) &&
+    (mode !== 'arena' || (hazard !== null && !!t.hazards?.includes(hazard))) &&
+    size >= (t.uSize?.[0] ?? 1) && size <= (t.uSize?.[1] ?? 1));
+}
+
+test('every pool hazard has ≥5 templates and fallbacks in each arena', () => {
+  for (const arena of CONTENT_ARENAS) {
+    for (const h of [...ARENAS[arena].hazards.map(x => x.id), 'convergence' as const]) {
+      const n = ALL_TEMPLATES.filter(t => availableIn(t, arena) && t.modes.includes('arena') && t.hazards?.includes(h)).length;
+      expect(n, `${arena}/${h}`).toBeGreaterThanOrEqual(5);
+    }
+  }
+});
+
+test('fallback coverage in every arena', () => {
+  for (const arena of CONTENT_ARENAS) {
+    for (const time of TIMES) {
+      for (let size = 1; size <= 6; size++) {
+        for (const mode of ['opening', 'normal', 'feast'] as PhaseMode[]) {
+          expect(hasArenaFallback(arena, time, size, mode, null), `${arena} ${mode}/${time}/${size}`).toBe(true);
+        }
+        for (const h of [...ARENAS[arena].hazards.map(x => x.id), 'convergence' as const]) {
+          expect(hasArenaFallback(arena, time, size, 'arena', h), `${arena} arena/${h}/${time}/${size}`).toBe(true);
+        }
+      }
+    }
+  }
+});
+
+test('final alliances have a finalBreak template in every arena', () => {
+  for (const arena of CONTENT_ARENAS) {
+    for (let size = 2; size <= 6; size++) {
+      for (const time of TIMES) {
+        const ok = ALL_TEMPLATES.some(t => availableIn(t, arena) && t.tags?.includes('finalBreak') && !t.when && t.modes.includes('normal') &&
+          (!t.times || t.times.includes(time)) && size >= (t.uSize?.[0] ?? 1) && size <= (t.uSize?.[1] ?? 1));
+        expect(ok, `${arena} final/${time}/${size}`).toBe(true);
+      }
+    }
+  }
+});
+
+test('followUp and approach fallbacks survive in every arena', () => {
+  for (const arena of CONTENT_ARENAS) {
+    for (const time of TIMES) {
+      const ups = ALL_TEMPLATES.filter(t => availableIn(t, arena) && t.tags?.includes('followUp'));
+      expect(ups.some(t => !t.when && fitsSize(1, t.uSize) && fitsSize(6, t.uSize) && (!t.times || t.times.includes(time))), `${arena} followUp ${time}`).toBe(true);
+      const approaches = ALL_TEMPLATES.filter(t => availableIn(t, arena) && t.role === 'approach' && !t.when);
+      for (const u of SIZES) for (const v of SIZES) {
+        expect(approaches.some(t => fitsSize(u, t.uSize) && fitsSize(v, t.vSize) && (!t.times || t.times.includes(time))), `${arena} approach ${u}v${v} ${time}`).toBe(true);
+      }
+    }
+  }
+});
+
+test('arena-only templates name valid arenas', () => {
+  for (const t of ALL_TEMPLATES) {
+    for (const a of t.arenas ?? []) expect(ARENA_IDS, t.id).toContain(a);
+    for (const a of Object.keys(t.arenaText ?? {})) expect(ARENA_IDS, t.id).toContain(a);
+    if (t.arenas) expect(t.arenas.length, t.id).toBeGreaterThan(0);
+  }
+});
+
+test('arena wording only names templates that exist', () => {
+  const ids = new Set(ALL_TEMPLATES.map(t => t.id));
+  for (const [arena, texts] of Object.entries(ARENA_TEXT)) {
+    for (const id of Object.keys(texts)) expect(ids.has(id), `${arena}: ${id}`).toBe(true);
+  }
 });
