@@ -8,7 +8,7 @@ Written 2026-12-01 at the end of a long build session, so work can continue in a
 
 - **Live site:** https://goldmerry.github.io/the-reaping/ (GitHub Pages, installable, works offline)
 - **Repo:** https://github.com/Goldmerry/the-reaping (branch `main`)
-- **Latest release:** v1.0.0, https://github.com/Goldmerry/the-reaping/releases/tag/v1.0.0
+- **Latest release:** v1.1.0 (arenas and Simple/Advanced setup), https://github.com/Goldmerry/the-reaping/releases/tag/v1.1.0
 - **Local folder:** `E:\Projects\Claude Projects\hunger-games-simulator` (the folder still has the old name; the app is branded "The Reaping")
 
 ## 2. What the user cares about
@@ -95,11 +95,11 @@ TypeScript (strict), Vite 8, Vitest 5 (+ happy-dom and fake-indexeddb), vite-plu
    - four arenas (The Wilds, Frozen Wastes, Volcanic Island, Flooded City) plus Random, each with its own zone names, wording, hazards (six new ones) and signature events;
    - Pace (Quick/Standard/Long) and Advanced controls (hazards, frequency, deadliness, alliances, Feast, Shrink);
    - settings travel in setup files, codes, saves and recordings; the default (Simple, Wilds, Standard) replays v1.0.0 Games exactly (golden test).
-   - Built on branch `feature/arenas`.
+   - Merged to `main` and released as v1.1.0.
 
 ## 7. Agreed roadmap: what's next
 
-The user asked for three projects and agreed to this order. Projects 1 and 2 are done (Project 2 on `feature/arenas` until the user OKs the merge). **Project 3 is not started.** Each should go through the same process: brainstorm and confirm the details, write a spec for approval, write a plan, build on a branch, review, merge on the user's OK.
+The user asked for three projects and agreed to this order. Projects 1 and 2 are done (Project 2 released as v1.1.0). **Project 3 is not started.** Each should go through the same process: brainstorm and confirm the details, write a spec for approval, write a plan, build on a branch, review, merge on the user's OK.
 
 ### Project 2: Simple/Advanced setup modes + arena types (done, see §6)
 
