@@ -1,46 +1,46 @@
 import type { Rng } from './rng';
-import type { GameState, PhaseMode, TimeOfDay } from './types';
+import type { GameState, HazardId, PhaseMode, TimeOfDay } from './types';
 import type { PhaseEnv } from './select';
-import { HAZARDS, RANDOM_HAZARDS } from './catalog';
+import { ARENAS, hazardIntro, hazardName } from './arenas';
 
-export const ARENA_CHANCE = 0.12;
-export const STALL_PHASES = 3;
 export const CONVERGENCE_DAY = 30;
 export const CONVERGENCE_BOOST = 3;
 
 const TIME_LABEL: Record<TimeOfDay, string> = { morning: 'Morning', afternoon: 'Afternoon', night: 'Night' };
-export const FEAST_INTRO =
-  'The Gamemakers announce a feast at the Cornucopia: a table piled with supplies for any tribute bold enough to claim them.';
 
 export type PhaseSetup = PhaseEnv & { title: string; intro: string | null };
 
 export function choosePhaseEnv(state: GameState, rng: Rng): PhaseSetup {
+  const { rules } = state;
+  const arena = ARENAS[rules.arena];
   const living = state.tributes.filter(t => t.alive);
   const base = {
     time: state.time, alive: living.length, finalAlliance: false, encounterBoost: state.convergenceBoost,
     hazard: null, intro: null, title: `Day ${state.day} · ${TIME_LABEL[state.time]}`,
   };
+  const arenaEvent = (hazard: HazardId): PhaseSetup =>
+    ({ ...base, mode: 'arena', hazard, title: `Arena Event: ${hazardName(rules.arena, hazard)}`, intro: hazardIntro(rules.arena, hazard) });
   if (state.day === 1 && state.time === 'morning') {
-    return { ...base, mode: 'opening', title: 'The Cornucopia' };
+    return { ...base, mode: 'opening', title: 'The Cornucopia', intro: arena.openingIntro };
   }
   const firstAlliance = living[0]?.allianceId;
   if (living.length > 1 && firstAlliance && living.every(t => t.allianceId === firstAlliance)) {
     return { ...base, mode: 'normal', finalAlliance: true };
   }
-  if ((state.phasesSinceDeath >= STALL_PHASES || state.day >= CONVERGENCE_DAY) && state.lastMode !== 'arena') {
-    const h = HAZARDS.convergence;
-    return { ...base, mode: 'arena', hazard: 'convergence', title: `Arena Event: ${h.name}`, intro: h.intro };
-  }
+  const stalled = rules.shrink && state.phasesSinceDeath >= rules.stallPhases;
+  if ((stalled || state.day >= CONVERGENCE_DAY) && state.lastMode !== 'arena') return arenaEvent('convergence');
   if (
-    !state.feastHeld && state.time === 'morning' && state.day >= 2 &&
+    rules.feast && !state.feastHeld && state.time === 'morning' && state.day >= 2 &&
     living.length <= Math.ceil(state.totalTributes / 3) && living.length >= 3
   ) {
-    return { ...base, mode: 'feast', title: 'The Feast', intro: FEAST_INTRO };
+    return { ...base, mode: 'feast', title: 'The Feast', intro: arena.feastIntro };
   }
-  if (state.day >= 2 && state.lastMode !== 'arena' && rng.chance(ARENA_CHANCE)) {
-    const hazard = rng.pick(RANDOM_HAZARDS);
-    const h = HAZARDS[hazard];
-    return { ...base, mode: 'arena', hazard, title: `Arena Event: ${h.name}`, intro: h.intro };
+  const pool = rules.hazards;
+  if (state.day >= 2 && state.lastMode !== 'arena' && pool.length > 0 && rules.hazardChance > 0 && rng.chance(rules.hazardChance)) {
+    // An even pool uses pick() so The Wilds draws exactly as v1.0.0 did.
+    const even = pool.every(h => h.weight === pool[0]!.weight);
+    const hazard = even ? rng.pick(pool).id : rng.weighted(pool, h => h.weight).id;
+    return arenaEvent(hazard);
   }
   return { ...base, mode: 'normal' };
 }

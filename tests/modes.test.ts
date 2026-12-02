@@ -177,3 +177,90 @@ test('the feast gathers every living tribute at the cornucopia', () => {
   expect(rec.mode).toBe('feast');
   expect(s.tributes.filter(t => t.alive).every(t => t.zone === 'cornucopia')).toBe(true);
 });
+
+// ---- Arena rules ----
+
+/** An Rng wrapper that records `chance` probabilities. */
+function spyRng(seed: number) {
+  const inner = createRng(seed);
+  const chances: number[] = [];
+  const rng = { ...inner, state: inner.state, chance: (p: number) => { chances.push(p); return inner.chance(p); } };
+  return { rng: rng as typeof inner, chances };
+}
+
+test('empty pool never rolls a hazard', () => {
+  for (let seed = 0; seed < 200; seed++) {
+    const s = mkState(4, seed);
+    s.rules = { ...s.rules, hazards: [] };
+    s.day = 2 + (seed % 5); s.time = 'afternoon'; s.lastMode = 'normal';
+    const { rng, chances } = spyRng(seed);
+    const env = choosePhaseEnv(s, rng);
+    expect(env.mode).toBe('normal');
+    expect(chances).toEqual([]);
+  }
+});
+
+test('hazard chance zero never rolls a hazard', () => {
+  const s = mkState(4, 3);
+  s.rules = { ...s.rules, hazardChance: 0 };
+  s.day = 3; s.time = 'afternoon'; s.lastMode = 'normal';
+  const { rng, chances } = spyRng(3);
+  expect(choosePhaseEnv(s, rng).mode).toBe('normal');
+  expect(chances).toEqual([]);
+});
+
+test('feast off skips the Feast', () => {
+  for (let seed = 1; seed <= 20; seed++) {
+    const s = newGame(defaultSetup(), seed);
+    s.rules = { ...s.rules, feast: false };
+    playOut(s);
+    expect(s.log.some(r => r.mode === 'feast')).toBe(false);
+  }
+});
+
+test('shrink off: no stall convergence, but still from Day 30', () => {
+  const s = mkState(4);
+  s.rules = { ...s.rules, shrink: false };
+  s.day = 5; s.time = 'afternoon'; s.lastMode = 'normal'; s.phasesSinceDeath = 10;
+  s.rules.hazards = [];
+  expect(choosePhaseEnv(s, createRng(1)).hazard).toBe(null);
+  s.day = 30;
+  expect(choosePhaseEnv(s, createRng(1)).hazard).toBe('convergence');
+});
+
+test('stall phases follow the rules', () => {
+  const s = mkState(4);
+  s.rules = { ...s.rules, stallPhases: 5, hazards: [] };
+  s.day = 3; s.time = 'afternoon'; s.lastMode = 'normal'; s.phasesSinceDeath = 3;
+  expect(choosePhaseEnv(s, createRng(1)).hazard).toBe(null);
+  s.phasesSinceDeath = 5;
+  expect(choosePhaseEnv(s, createRng(1)).hazard).toBe('convergence');
+});
+
+test('frozen titles and intros use skin names', () => {
+  const s = mkState(4);
+  s.rules = { ...s.rules, arena: 'frozen', hazards: [{ id: 'mutts', weight: 1 }], hazardChance: 1 };
+  s.day = 3; s.time = 'afternoon'; s.lastMode = 'normal';
+  const env = choosePhaseEnv(s, createRng(1));
+  expect(env.hazard).toBe('mutts');
+  expect(env.title).toBe('Arena Event: White Wolves');
+});
+
+test('the opening announces the arena', () => {
+  const s = mkState(4);
+  s.rules = { ...s.rules, arena: 'volcanic' };
+  const env = choosePhaseEnv(s, createRng(1));
+  expect(env.intro).toBeTruthy();
+  expect(env.intro).not.toBe(choosePhaseEnv(mkState(4), createRng(1)).intro);
+});
+
+test('{zone} in moves uses the arena zone names', () => {
+  let texts = '';
+  for (let seed = 1; seed <= 10; seed++) {
+    const s = newGame(defaultSetup(), seed);
+    s.rules = { ...s.rules, arena: 'frozen' };
+    while (!isOver(s)) advance(s);
+    texts += s.log.flatMap(p => p.sections.flatMap(x => x.actions.map(a => a.text))).join(' ');
+  }
+  expect(texts).toMatch(/the (pine woods|frozen lake|ice ridges|ice caves|snowfield)/);
+});

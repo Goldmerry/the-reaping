@@ -42,4 +42,7 @@ export const HAZARDS: Record<HazardId, { name: string; intro: string; moveAllTo:
   surge: { name: 'Storm Surge', intro: 'A storm drives the sea into the city, and the water rises street by street. Everyone climbs for the rooftops.', moveAllTo: 'hills' },
   convergence: { name: 'The Arena Shrinks', intro: 'Walls of force sweep inward from the edges of the arena, herding every surviving tribute toward the Cornucopia.', moveAllTo: 'cornucopia' },
 };
+export const FEAST_INTRO_WILDS =
+  'The Gamemakers announce a feast at the Cornucopia: a table piled with supplies for any tribute bold enough to claim them.';
+/** The Wilds' hazard pool (today's six), in pick order. */
 export const RANDOM_HAZARDS: HazardId[] = ['wildfire', 'flood', 'fog', 'mutts', 'quake', 'freeze'];

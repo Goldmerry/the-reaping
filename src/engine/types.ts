@@ -188,4 +188,8 @@ export interface EventTemplate {
   tags?: TemplateTag[];
   /** Encounter steps: only used before (approach) or after (aftermath) a clash. */
   role?: 'approach' | 'aftermath';
+  /** Arena-only template. Absent: available in every arena. */
+  arenas?: ArenaId[];
+  /** This template's text in another arena, or null to switch it off there. Absent: use `text`. */
+  arenaText?: Partial<Record<ArenaId, string | null>>;
 }

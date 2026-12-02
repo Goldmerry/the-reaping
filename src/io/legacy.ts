@@ -1,6 +1,7 @@
 import type { ActionRecord, GameState, PhaseRecord, SectionRecord, Setup } from '../engine/types';
 import type { Recording } from './recording';
 import type { Session } from '../session/session';
+import { defaultRules } from '../engine/settings';
 
 interface V1Event { templateId: string; text: string; participants: string[]; deaths: string[] }
 
@@ -19,9 +20,9 @@ export function upgradePhase(p: unknown): PhaseRecord {
   return { ...(rest as Omit<PhaseRecord, 'sections'>), sections };
 }
 
-/** Upgrades every phase in a saved game's log. */
+/** Upgrades a saved game: converts every phase in its log, and gives games from before arenas today's rules. */
 export function upgradeState(g: GameState): GameState {
-  return { ...g, log: g.log.map(upgradePhase) };
+  return { ...g, version: 2, rules: g.rules ?? defaultRules(), log: g.log.map(upgradePhase) };
 }
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);

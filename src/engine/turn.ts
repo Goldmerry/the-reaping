@@ -1,3 +1,4 @@
+import { templateText } from './arenas';
 import type { Rng } from './rng';
 import type {
   ActionRecord, ActionStep, ClashInfo, EventTemplate, GameState, Health, PhaseMode, SectionRecord, Tribute,
@@ -50,8 +51,8 @@ function subjectsFor(state: GameState, b: Binding): Record<string, TextSubject> 
 }
 
 /** The single tribute an action's text opens with (its subject), if any. */
-function leadId(o: Option): string | null {
-  const text = o.template.text;
+function leadId(state: GameState, o: Option): string | null {
+  const text = templateText(o.template, state.rules.arena);
   const k = leadingSubject(text);
   if (!k || text.startsWith(`{${k}} and `)) return null;
   if (k === 'A') return o.binding.roles.A ?? null;
@@ -66,7 +67,7 @@ function leadId(o: Option): string | null {
  * name is kept unless the template's verbs agree with it.
  */
 function pronounFor(state: GameState, o: Option, prevSubject: string | null): string | undefined {
-  const text = o.template.text;
+  const text = templateText(o.template, state.rules.arena);
   const k = leadingSubject(text);
   const solo = o.binding.U.length === 1;
   const sameMemberAsBefore = k === 'A' && !!prevSubject && o.binding.roles.A === prevSubject;
@@ -89,7 +90,7 @@ function perform(
 ): ActionRecord {
   const planned = planEffects(state, o.template, o.binding, rng);
   const pronounSubject = followUp ? pronounFor(state, o, prevSubject) : undefined;
-  const text = render(o.template.text, subjectsFor(state, o.binding), planned.vars, { pronounSubject });
+  const text = render(templateText(o.template, state.rules.arena), subjectsFor(state, o.binding), planned.vars, { pronounSubject });
   applyEffects(state, planned, phaseIndex);
   return {
     templateId: o.template.id, text, participants: [...o.binding.U, ...o.binding.V], deaths: [...planned.deaths], step,
@@ -199,7 +200,7 @@ export function playTurn(
     const intact = !own.actions.some(a => a.deaths.some(d => sideA.includes(d)));
     const record = perform(state, choice, 'solo', rng, phaseIndex, own.actions.length > 0 && intact, prevSubject);
     own.actions.push(record);
-    prevSubject = leadId(choice);
+    prevSubject = leadId(state, choice);
     result.deaths.push(...record.deaths);
     if (endsTurn(choice.template)) break;
   }
