@@ -1,6 +1,6 @@
 # The Reaping
 
-The Reaping is a text-based battle royale simulator that runs in the browser. Build a cast of tributes, one set per District, with a name, gender and picture for each. Press **Begin the Games** and watch the Games unfold, morning, afternoon and night, until one victor remains.
+The Reaping is a text-based Hunger Games simulator that runs in the browser. Build a cast of tributes, one set per District, with a name, gender and picture for each. Press **Begin the Games** and watch the Games unfold, morning, afternoon and night, until one victor remains.
 
 The simulation keeps real state for every tribute, so the story stays consistent from phase to phase:
 
@@ -44,6 +44,7 @@ Each phase is told in sections, one per tribute or alliance, with 1–3 actions 
 - Nothing is spoiled early: the "remain" count, the Tributes panel and portraits only show deaths once you reach them.
 - If you close the page, **Resume** brings you back to the exact step you were on.
 
+
 ## Sharing
 
 - **Share a setup.** Use **Export** to save a `.setup.json` file, or **Copy code** for a short text code. Codes only work for setups without uploaded photos. Whoever loads it gets your exact cast, arena and settings, but their Games play out differently. A Random arena stays random, so each friend rolls their own. Setup files and codes from earlier versions still load, as The Wilds at Standard pace.
@@ -51,6 +52,7 @@ Each phase is told in sections, one per tribute or alliance, with 1–3 actions 
   - Recordings keep their arena, so a Frozen Wastes replay shows Frozen Wastes names on any device.
   - Recordings made before sectioned phases still open; they replay with one action per section.
   - Recordings made with the current version need the current app. Anyone on an old copy of the single file should download the new one.
+
 
 ## Development
 
@@ -74,6 +76,7 @@ Project layout:
 | `src/session` | Turns a live game or a recording into screens |
 | `src/ui` | The screens (plain DOM, no framework) |
 | `docs/` | Design spec and implementation plan |
+
 
 ## Sending the single file
 
