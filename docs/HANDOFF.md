@@ -8,7 +8,7 @@ Last updated 2026-12-02, after Projects 1–3 and the v1.2.0 release, so work ca
 
 - **Live site:** https://goldmerry.github.io/the-reaping/ (GitHub Pages, installable, works offline)
 - **Repo:** https://github.com/Goldmerry/the-reaping (branch `main`)
-- **Latest release:** v1.2.0 (Sponsors), https://github.com/Goldmerry/the-reaping/releases/tag/v1.2.0. It is the only release and the only tag: the user deleted v1.0.0 and v1.1.0 (releases and tags). Their notes are kept in `docs/release-notes/` for history.
+- **Latest release:** v1.2.1 (consistency fixes), https://github.com/Goldmerry/the-reaping/releases/tag/v1.2.1, after v1.2.0 (Sponsors). The user deleted v1.0.0 and v1.1.0 (releases and tags). Their notes are kept in `docs/release-notes/` for history.
 - **License:** MIT, copyright Goldmerry (`LICENSE`). The app shows a small credit line ("The Reaping vX · Made by Goldmerry · Source on GitHub") at the bottom of the setup and Stats screens; keep it in every build (`src/ui/credit.ts`).
 - **Local folder:** `E:\Projects\Claude Projects\hunger-games-simulator` (the folder still has the old name; the app is branded "The Reaping")
 
@@ -110,7 +110,7 @@ TypeScript (strict), Vite 8, Vitest 5 (+ happy-dom and fake-indexeddb), vite-plu
    - not in setup codes, files or recordings; replays show nothing Sponsor-related.
    - Released as v1.2.0.
 6. **Credit, license and community files** (released with v1.2.0): the in-app credit line, the MIT `LICENSE`, issue forms, a pull request template, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md` and `SECURITY.md`. GitHub's Community Standards score is 100%.
-7. **Consistency and text pass** (branch `fix/consistency-and-text`, after v1.2.0):
+7. **Consistency and text pass** (merged; released as v1.2.1):
    - a turn does each activity at most once: eat, drink, tend a wound and sponsor gift (from effects and tags), plus `night`, `camp` and `snares` set on templates. A `night` action (sleeping, shivering, keeping watch) also ends the turn, and `opensSection` lines ("wakes stiff", "at first light") only come first. This stops "drinks rainwater from a leaf … drinks at a spring" in one section;
    - verb agreement for "they" after an adverb ("and quietly cries") and "doesn't"; "spends the day resting" and "Sleet falls all day" no longer appear at night; the "but B wakes" theft sets its own scene;
    - soak lints for all of the above;
