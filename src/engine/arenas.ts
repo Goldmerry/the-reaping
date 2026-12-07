@@ -39,7 +39,7 @@ export const ARENAS: Record<ArenaId, ArenaDef> = {
     // Same order as RANDOM_HAZARDS: the default Games must pick identically to v1.0.0.
     hazards: (['wildfire', 'flood', 'fog', 'mutts', 'quake', 'freeze'] as HazardId[]).map(id => ({ id, weight: 1 })),
     skins: {},
-    openingIntro: 'The tributes rise into a wide green arena of forest, river and hills, the golden Cornucopia gleaming at its heart.',
+    openingIntro: 'The tributes rise into a wide green arena of forest, river and hills, with the golden Cornucopia gleaming in the middle.',
     feastIntro: FEAST_INTRO_WILDS,
     convergenceIntro: HAZARDS.convergence.intro,
     causes: {},
@@ -48,7 +48,7 @@ export const ARENAS: Record<ArenaId, ArenaDef> = {
   },
   frozen: {
     id: 'frozen', name: 'Frozen Wastes',
-    blurb: 'A white, silent waste where the cold is the real enemy.',
+    blurb: 'A silent waste of snow and ice, where the cold kills too.',
     zones: {
       cornucopia: 'the Cornucopia', forest: 'the pine woods', river: 'the frozen lake',
       hills: 'the ice ridges', caves: 'the ice caves', meadow: 'the snowfield',

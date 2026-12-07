@@ -25,7 +25,7 @@ export const DEATH_EVENTS: EventTemplate[] = [
     text: '{A} {A#collapses|collapse} from thirst and never wakes up.',
   },
   {
-    id: 'deaths.cold', modes: NORMAL, times: NIGHT, shape: 'unit', weight: 0.3,
+    id: 'deaths.cold', activities: ['night'], modes: NORMAL, times: NIGHT, shape: 'unit', weight: 0.3,
     when: c => isHurt(c.A) && !hasItem(c.A, 'sleepingBag'),
     effects: [{ kind: 'kill', who: 'A', cause: 'died of exposure' }],
     text: 'Wounded and without shelter, {A} dies of cold in the night.',

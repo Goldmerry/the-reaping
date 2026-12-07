@@ -1,12 +1,13 @@
 import { templateText } from './arenas';
 import type { Rng } from './rng';
 import type {
-  ActionRecord, ActionStep, ClashInfo, EventTemplate, GameState, Health, PhaseMode, SectionRecord, Tribute,
+  Activity, ActionRecord, ActionStep, ClashInfo, EventTemplate, GameState, Health, PhaseMode, SectionRecord, Tribute,
 } from './types';
 import { applyEffects, planEffects, type Binding } from './effects';
 import { optionsFor, type Option, type PhaseEnv } from './select';
 import { leadingSubject, render, type TextSubject } from './text';
 import { ITEMS } from './catalog';
+import { activitiesOf, endsNight, repeatsActivity } from './activities';
 
 const APPROACH_CHANCE = 0.6;
 const AFTERMATH_CHANCE = 0.5;
@@ -79,7 +80,8 @@ function pronounFor(state: GameState, o: Option, prevSubject: string | null): st
   const nonbinarySolo = singleSubject && !!subjectId && tributeOf(state, subjectId).gender === 'nonbinary';
   const agreesWithThey = text.startsWith(`{${k}} {${k}#`) || text.startsWith(`{${k}} {${k}|`);
   // A later plain singular verb ("…and wraps it") would read "They clean … and wraps", so keep the name.
-  const laterPlainVerb = /(\band|\bbut|\bthen|,) (?!(?:as|is|his|its|this|was)\b)[a-z]+s\b/.test(text.slice(text.indexOf('}') + 1));
+  // An adverb may come first ("and quietly cries"), and "doesn't" is singular too.
+  const laterPlainVerb = /(\band|\bbut|\bthen|,) (?:(?:[a-z]+ly|still) )?(?:doesn't|(?!(?:as|is|his|its|this|was)\b)[a-z]+s\b)/.test(text.slice(text.indexOf('}') + 1));
   if (nonbinarySolo && (!agreesWithThey || laterPlainVerb)) return undefined;
   return k;
 }
@@ -98,7 +100,7 @@ function perform(
 }
 
 const endsTurn = (t: EventTemplate) =>
-  t.effects.some(e => e.kind === 'ally' || e.kind === 'leave' || e.kind === 'disband') || !!t.tags?.includes('betrayal');
+  t.effects.some(e => e.kind === 'ally' || e.kind === 'leave' || e.kind === 'disband') || !!t.tags?.includes('betrayal') || endsNight(t);
 
 function zoneOf(state: GameState, ids: string[]): SectionRecord['zone'] {
   const ts = ids.map(id => tributeOf(state, id));
@@ -108,9 +110,13 @@ function zoneOf(state: GameState, ids: string[]): SectionRecord['zone'] {
 
 const HEALTH_RANK: Record<Health, number> = { healthy: 0, injured: 1, critical: 2 };
 
-/** Plays an encounter as approach? → clash → aftermath? and returns its section. */
+/**
+ * Plays an encounter as approach? → clash → aftermath? and returns its section. `done`: what side A
+ * already did this turn, so an aftermath can't have them eat or drink a second time.
+ */
 function playEncounter(
   state: GameState, clash: Option, env: PhaseEnv, templates: readonly EventTemplate[], rng: Rng, phaseIndex: number,
+  done: ReadonlySet<Activity> = new Set(),
 ): SectionRecord {
   const U = clash.binding.U;
   const V = clash.binding.V;
@@ -139,7 +145,7 @@ function playEncounter(
       itemsMoved: clash.template.effects.some(e => e.kind === 'give' || e.kind === 'take'),
       theft: clash.template.effects.some(e => e.kind === 'take' && e.from === 'B' && e.to === 'A'),
     };
-    const opts = optionsFor(state, U, [V], { ...env, clash: info }, templates, rng, t => t.role === 'aftermath');
+    const opts = optionsFor(state, U, [V], { ...env, clash: info }, templates, rng, t => t.role === 'aftermath' && !repeatsActivity(t, done));
     // If side A lost someone in the clash, name the survivors rather than risk the pronoun reading as the dead.
     const sideAIntact = !clashRecord.deaths.some(d => U.includes(d));
     if (opts.length > 0) section.actions.push(perform(state, rng.weighted(opts, o => o.weight), 'aftermath', rng, phaseIndex, sideAIntact));
@@ -161,6 +167,8 @@ export function playTurn(
   let own: SectionRecord | null = null;
   /** The member the previous action in this section opened with. */
   let prevSubject: string | null = null;
+  /** What the unit has already done this turn: nobody drinks, eats or beds down for the night twice. */
+  const done = new Set<Activity>();
   const closeOwn = () => {
     if (own && own.actions.length > 0) {
       own.zone = zoneOf(state, own.sideA);
@@ -176,7 +184,9 @@ export function playTurn(
     const pickEnv: PhaseEnv = hazardFollowUp ? { ...env, mode: 'normal', hazard: null } : env;
     // A section never repeats an action it already contains.
     const usedHere = new Set(own?.actions.map(a => a.templateId) ?? []);
-    const filter = (t: EventTemplate) => !usedHere.has(t.id) && (hazardFollowUp ? !t.role && !!t.tags?.includes('followUp') : !t.role);
+    const firstAction = !own || own.actions.length === 0;
+    const filter = (t: EventTemplate) => !usedHere.has(t.id) && !repeatsActivity(t, done) && (firstAction || !t.opensSection) &&
+      (hazardFollowUp ? !t.role && !!t.tags?.includes('followUp') : !t.role);
     const livePartners = partners.map(p => living(state, p)).filter(p => p.length > 0);
     const options = optionsFor(state, members, livePartners, pickEnv, templates, rng, filter);
     if (options.length === 0) {
@@ -187,7 +197,7 @@ export function playTurn(
 
     if (choice.template.shape === 'meet') {
       closeOwn();
-      const section = playEncounter(state, choice, env, templates, rng, phaseIndex);
+      const section = playEncounter(state, choice, env, templates, rng, phaseIndex, done);
       result.sections.push(section);
       result.deaths.push(...section.actions.flatMap(a => a.deaths));
       for (const id of section.sideB) if (!result.actors.includes(id)) result.actors.push(id);
@@ -200,6 +210,7 @@ export function playTurn(
     const intact = !own.actions.some(a => a.deaths.some(d => sideA.includes(d)));
     const record = perform(state, choice, 'solo', rng, phaseIndex, own.actions.length > 0 && intact, prevSubject);
     own.actions.push(record);
+    for (const a of activitiesOf(choice.template)) done.add(a);
     prevSubject = leadId(state, choice);
     result.deaths.push(...record.deaths);
     if (endsTurn(choice.template)) break;

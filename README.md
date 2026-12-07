@@ -5,6 +5,7 @@ The Reaping is a text-based Hunger Games simulator that runs in the browser. Bui
 The simulation keeps real state for every tribute, so the story stays consistent from phase to phase:
 
 - Allies appear together until something splits them up.
+- Nobody does the same thing twice in one turn: a tribute who drinks rainwater won't drink at a spring a moment later, and whoever beds down for the night stays down.
 - Wounds can turn into infections.
 - Weapons have to be found before they can be used.
 - Hunger and thirst build up over time.
@@ -47,7 +48,7 @@ Playing with friends on one device? Turn on **Sponsors** on the setup screen. It
 
 Each phase is told in sections, one per tribute or alliance, with 1–3 actions that build on each other. When tributes meet, the encounter gets its own section and plays out step by step: how they find each other, the fight, and what happens after.
 
-- **Tap Continue** to reveal the next section. Fights reveal one step per tap, so every twist lands on its own.
+- **Tap Continue** to reveal the next section. Fights reveal one step per tap.
 - **Skip** shows the rest of the current phase at once.
 - **Autoplay** reveals steps on a timer (Slow, Normal or Fast) and runs until the victor is crowned. Your choice is remembered on that device.
 - Nothing is spoiled early: the "remain" count, the Tributes panel and portraits only show deaths once you reach them.
@@ -84,7 +85,7 @@ Project layout:
 | `src/io` | Setup and recording files, setup codes, browser storage |
 | `src/session` | Turns a live game or a recording into screens |
 | `src/ui` | The screens (plain DOM, no framework) |
-| `docs/` | Design spec and implementation plan |
+| `docs/` | Design specs, implementation plans and release notes |
 
 
 ## Sending the single file

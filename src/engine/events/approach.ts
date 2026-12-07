@@ -39,7 +39,7 @@ export const APPROACH_EVENTS: EventTemplate[] = [
     text: '{A} {A#recognizes|recognize} {B}, and {A.their} grip tightens.' },
   { ...base, id: 'approach.blood-trail', weight: 1.5, when: c => c.V.some(t => isHurt(t)) && !!c.B && isHurt(c.B), effects: [],
     text: '{A} {A#follows|follow} a trail of blood to where {B} is resting.' },
-  { ...base, id: 'approach.hungry-eyes', weight: 1.2, when: c => isHungry(c.A) && !!c.B && c.B.inventory.includes('food'), effects: [],
+  { ...base, id: 'approach.hungry-eyes', weight: 2, when: c => isHungry(c.A) && !!c.B && c.B.inventory.includes('food'), effects: [],
     text: "Desperate for food, {A} creeps toward {B}'s pack." },
   // --- Group vs one ---
   { ...base, id: 'approach.net', uSize: GROUP, roles: A_IN_U_B_IN_V, weight: 1, effects: [],

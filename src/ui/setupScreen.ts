@@ -162,7 +162,7 @@ function tributeCard(ctx: AppCtx, d: number, slot: number, t: TributeSetup): HTM
 
 function importPanel(ctx: AppCtx): HTMLElement {
   const fileInput = filePicker('.json,application/json', async f => handleImportText(ctx, await f.text()));
-  const codeArea = h('textarea', { rows: '3', placeholder: 'Paste a setup code (starts with HGS1:)', 'aria-label': 'Setup code', spellcheck: 'false' });
+  const codeArea = h('textarea', { rows: '3', placeholder: 'Paste a setup code (starts with HGS)', 'aria-label': 'Setup code', spellcheck: 'false' });
   return h('section', { class: 'panel import-panel' },
     h('div', { class: 'panel-head' },
       h('h3', null, 'Import a setup'),

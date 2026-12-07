@@ -60,7 +60,7 @@ export const SOCIAL_EVENTS: EventTemplate[] = [
   {
     id: 'social.mercy', modes: NORMAL, shape: 'meet', weight: 0.4, when: c => hasWeapon(c.A),
     effects: [{ kind: 'move', who: 'V' }],
-    text: '{A} {A#has|have} {B} at the point of {A.their} {A.weapon}, but lowers it and lets {B.them} run to {zone}.',
+    text: '{A} {A#has|have} {B} at {A.their} mercy, but {A#lowers|lower} {A.their} {A.weapon} and {A#lets|let} {B.them} run to {zone}.',
   },
   // --- Inside alliances ---
   {

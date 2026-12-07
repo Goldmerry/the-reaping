@@ -70,7 +70,7 @@ export const ITEM_EVENTS: EventTemplate[] = [
     text: '{A} {A#creeps|creep} into {B}\'s camp while {B.they} {B|sleeps|sleep} and makes off with {B.their} {item}.',
   },
   {
-    id: 'items.steal-caught', modes: NORMAL, shape: 'meet', weight: 0.5,
+    id: 'items.steal-caught', modes: NORMAL, shape: 'meet', weight: 0.5, tags: ['selfStaged'],
     when: c => hasAnyItem(c.B),
     effects: [{ kind: 'injure', who: 'A' }, { kind: 'move', who: 'U' }, { kind: 'grudge', holder: 'B', against: 'A' }],
     text: '{A} {A#tries|try} to steal from {B}, but {B} wakes and drives {A.them} off toward {zone} with a few bruises.',

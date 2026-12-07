@@ -7,7 +7,7 @@ export const FROZEN_TEXT: Record<string, string | null> = {
   'opening.kill-throw': '{A} {A#hurls|hurl} {aItem} across the snow. It finds {B}, who falls and does not get up.',
   'opening.kill-chase': '{A} {A#snatches|snatch} {aItem}, chases {B} out across the snow and kills {B.them}, then disappears into {zone}.',
   // --- Flavor ---
-  'flavor.rain': 'Sleet falls all day, and {U} {U#spends|spend} hours soaked and miserable.',
+  'flavor.rain': 'Sleet falls for hours, and {U} {U#is|are} soaked and miserable.',
   'flavor.climb-tree': '{A} {A#climbs|climb} a tall snowdrift to get a look at the arena.',
   'flavor.thicket': '{A} {A#hides|hide} behind a snowdrift and {A#waits|wait} for the danger {A.they} {A|imagines|imagine} to pass.',
   'flavor.heat': null,
