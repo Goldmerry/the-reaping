@@ -30,7 +30,7 @@ export const FLAVOR_EVENTS: EventTemplate[] = [
     text: '{U} {U#shelters|shelter} from the punishing afternoon heat.',
   },
   {
-    id: 'flavor.exhausted', modes: NORMAL, times: AFTERNOON, shape: 'unit', uSize: ANY, weight: 0.8,
+    id: 'flavor.exhausted', wholeTurn: true, modes: NORMAL, times: AFTERNOON, shape: 'unit', uSize: ANY, weight: 0.8,
     effects: [],
     text: '{U} {U#is|are} too exhausted to do anything but sit and catch {U.their} breath.',
   },
@@ -113,10 +113,16 @@ export const FLAVOR_EVENTS: EventTemplate[] = [
   },
   // --- Groups ---
   {
-    id: 'flavor.group-watch', activities: ['night'], modes: NORMAL, times: NIGHT, shape: 'unit', uSize: GROUP, weight: 1,
+    id: 'flavor.group-watch', activities: ['night'], modes: NORMAL, times: NIGHT, shape: 'unit', uSize: [3, 6], weight: 1,
     roles: [{ key: 'A', from: 'U' }],
     effects: [],
-    text: '{A} {A#keeps|keep} watch while the rest of the group sleeps.',
+    text: '{A} {A#keeps|keep} watch while the others sleep.',
+  },
+  {
+    id: 'flavor.pair-watch', activities: ['night'], modes: NORMAL, times: NIGHT, shape: 'unit', uSize: [2, 2], weight: 1,
+    roles: [{ key: 'A', from: 'U' }, { key: 'B', from: 'U' }],
+    effects: [],
+    text: '{A} {A#keeps|keep} watch while {B} {B#sleeps|sleep}.',
   },
   {
     id: 'flavor.group-stories', activities: ['night'], modes: NORMAL, times: NIGHT, shape: 'unit', uSize: GROUP, weight: 0.8,

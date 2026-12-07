@@ -11,10 +11,12 @@ export const FROZEN_TEXT: Record<string, string | null> = {
   'flavor.climb-tree': '{A} {A#climbs|climb} a tall snowdrift to get a look at the arena.',
   'flavor.thicket': '{A} {A#hides|hide} behind a snowdrift and {A#waits|wait} for the danger {A.they} {A|imagines|imagine} to pass.',
   'flavor.heat': null,
+  'flavor.rest-shade': '{U} {U#rests|rest} out of the wind, saving {U.their} strength.',
   'flavor.map': '{A} {A#scratches|scratch} a rough map of the arena into the snow.',
   // --- Survival ---
   'survival.forage': '{U} {U#strips|strip} the inner bark from a pine and {U#scrapes|scrape} together a bitter meal.',
   'survival.fish': '{U} {U#cuts|cut} a hole in the lake ice, {U#catches|catch} a few fish and {U#eats|eat} well for once.',
+  'survival.spring': '{U} {U#finds|find} a spring bubbling up through the ice and {U#drinks|drink} {U.their} fill.',
   'survival.rainwater': '{U} {U#packs|pack} snow into a flask, {U#holds|hold} it close until it melts and {U#drinks|drink} every drop.',
   'survival.nuts': '{U} {U#cracks|crack} open a cache of pine cones and {U#eats|eat} the seeds inside.',
   'survival.test-berries': null,

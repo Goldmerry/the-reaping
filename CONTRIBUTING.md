@@ -40,7 +40,7 @@ Events are data in `src/engine/events/`. Each template has rules (who is involve
 - Subject-led lines use `{A} {A#verbs|verb}`, for example `{A} {A#climbs|climb} a tree.`, so they read correctly for "he", "she" and "they".
 - `{item}`, `{aItem}` and `{zone}` come from the template's effects.
 
-A turn does each activity at most once (`src/engine/activities.ts`). Eating, drinking, tending wounds and sponsor gifts are worked out from a template's effects and tags. For anything else, set `activities`: `'night'` for a line that covers the whole night (sleeping, shivering, keeping watch), which also ends the turn; `'camp'` for making camp; `'snares'` for setting or checking snares. Set `opensSection: true` on a line that only makes sense first, such as waking up.
+A turn does each activity at most once (`src/engine/activities.ts`). Eating, drinking, tending wounds and sponsor gifts are worked out from a template's effects and tags. For anything else, set `activities`: `'night'` for a line that covers the whole night (sleeping, shivering, keeping watch), which also ends the turn; `'camp'` for making camp; `'snares'` for setting or checking snares. Set `opensSection: true` on a line that only makes sense first, such as waking up, and `wholeTurn: true` on one that fills the whole turn, such as being too feverish or exhausted to do anything else.
 
 Every shared template must also read correctly in each arena. When a line doesn't fit an arena, add a version of it, or `null` to switch it off there, in `src/engine/events/arenaText/<arena>.ts`. Arena-only events go in `src/engine/events/arenaOnly.ts`.
 
