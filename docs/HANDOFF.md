@@ -8,7 +8,7 @@ Last updated 2026-12-07, after Projects 1–3, the v1.2.0 release and the v1.2.1
 
 - **Live site:** https://goldmerry.github.io/the-reaping/ (GitHub Pages, installable, works offline)
 - **Repo:** https://github.com/Goldmerry/the-reaping (branch `main`)
-- **Latest release:** v1.2.1 (consistency fixes), https://github.com/Goldmerry/the-reaping/releases/tag/v1.2.1, after v1.2.0 (Sponsors). The user deleted v1.0.0 and v1.1.0 (releases and tags). Their notes are kept in `docs/release-notes/` for history.
+- **Latest release:** v1.2.2 (more consistency fixes), https://github.com/Goldmerry/the-reaping/releases/tag/v1.2.2, after v1.2.1 (consistency fixes) and v1.2.0 (Sponsors). The user deleted v1.0.0 and v1.1.0 (releases and tags). Their notes are kept in `docs/release-notes/` for history.
 - **License:** MIT, copyright Goldmerry (`LICENSE`). The app shows a small credit line ("The Reaping vX · Made by Goldmerry · Source on GitHub") at the bottom of the setup and Stats screens; keep it in every build (`src/ui/credit.ts`).
 - **Local folder:** `E:\Projects\Claude Projects\hunger-games-simulator` (the folder still has the old name; the app is branded "The Reaping")
 
@@ -115,7 +115,7 @@ TypeScript (strict), Vite 8, Vitest 5 (+ happy-dom and fake-indexeddb), vite-plu
    - verb agreement for "they" after an adverb ("and quietly cries") and "doesn't"; "spends the day resting" and "Sleet falls all day" no longer appear at night; the "but B wakes" theft sets its own scene;
    - soak lints for all of the above;
    - a Humanizer pass over event, UI and public doc text (specs, plans, release notes and the Code of Conduct were left as they are);
-   - after v1.2.1: `wholeTurn` lines ("drifts in and out of consciousness", "too exhausted to do anything but sit") are the only action in their section; a pair gets "A keeps watch while B sleeps"; the quarrel is over "who is pulling their weight", not food; Frozen and City have their own wording for the spring, and Frozen for resting in the shade.
+   - released as v1.2.2: `wholeTurn` lines ("drifts in and out of consciousness", "too exhausted to do anything but sit") are the only action in their section; a pair gets "A keeps watch while B sleeps"; the quarrel is over "who is pulling their weight", not food; Frozen and City have their own wording for the spring, and Frozen for resting in the shade.
 
 ## 7. Agreed roadmap: what's next
 
