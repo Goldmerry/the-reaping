@@ -35,7 +35,7 @@ export const SPONSOR_EVENTS: EventTemplate[] = [
     text: 'As the temperature drops, a parachute delivers {aItem} to {A}.',
   },
   {
-    id: 'sponsor.note', modes: NORMAL, shape: 'unit', weight: 0.05,
+    id: 'sponsor.note', activities: ['sponsor'], modes: NORMAL, shape: 'unit', weight: 0.05,
     effects: [],
     text: '{A} {A#receives|receive} a parachute with nothing inside but a note: "Keep going."',
   },

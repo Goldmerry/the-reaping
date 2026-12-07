@@ -209,6 +209,54 @@ test('a section never repeats the same action', () => {
   }
 });
 
+const DRINK_LEAF: EventTemplate = { id: 'test.drink-leaf', modes: ['normal'], shape: 'unit', weight: 1, effects: [{ kind: 'drink', who: 'U' }], text: '{U} drinks from a leaf.' };
+const DRINK_SPRING: EventTemplate = { id: 'test.drink-spring', modes: ['normal'], shape: 'unit', weight: 1, effects: [{ kind: 'drink', who: 'U' }], text: '{U} drinks at a spring.' };
+const EAT_A: EventTemplate = { id: 'test.eat-a', modes: ['normal'], shape: 'unit', weight: 1, effects: [{ kind: 'eat', who: 'U' }], text: '{U} eats berries.' };
+const EAT_B: EventTemplate = { id: 'test.eat-b', modes: ['normal'], shape: 'unit', weight: 1, effects: [{ kind: 'eat', who: 'U' }], text: '{U} eats nuts.' };
+const SLEEP_WARM: EventTemplate = { id: 'test.sleep-warm', modes: ['normal'], shape: 'unit', weight: 1, activities: ['night'], effects: [], text: '{U} sleeps warm.' };
+const SHIVER: EventTemplate = { id: 'test.shiver', modes: ['normal'], shape: 'unit', weight: 1, activities: ['night'], effects: [], text: '{U} shivers all night.' };
+const WAKE: EventTemplate = { id: 'test.wake', modes: ['normal'], shape: 'unit', weight: 1, opensSection: true, effects: [], text: '{U} wakes up.' };
+
+function sectionsOver(set: EventTemplate[], seeds = 60) {
+  const out: PhaseRecord['sections'] = [];
+  for (let seed = 1; seed <= seeds; seed++) {
+    const s = mkState(12, seed);
+    s.tributes.forEach((t, i) => { t.zone = ZONES[i % 6]!; });
+    out.push(...resolvePhase(s, env(s), set, createRng(seed)).sections);
+  }
+  return out;
+}
+
+test('a section never repeats an activity (no drinking or eating twice)', () => {
+  const secs = sectionsOver([DRINK_LEAF, DRINK_SPRING, EAT_A, EAT_B, PLAIN_FIND]);
+  let multi = 0;
+  for (const sec of secs) {
+    const ids = sec.actions.map(a => a.templateId);
+    expect(ids.filter(id => id.startsWith('test.drink')).length, ids.join(',')).toBeLessThanOrEqual(1);
+    expect(ids.filter(id => id.startsWith('test.eat')).length, ids.join(',')).toBeLessThanOrEqual(1);
+    if (ids.length > 1) multi++;
+  }
+  expect(multi).toBeGreaterThan(0);
+});
+
+test('a whole-night action happens once and ends the turn', () => {
+  let checked = 0;
+  for (const sec of sectionsOver([SLEEP_WARM, SHIVER, PLAIN_FIND, FLAVOR])) {
+    const nights = sec.actions.filter(a => a.templateId === 'test.sleep-warm' || a.templateId === 'test.shiver');
+    expect(nights.length).toBeLessThanOrEqual(1);
+    if (nights.length === 1) { expect(sec.actions.at(-1)).toBe(nights[0]); checked++; }
+  }
+  expect(checked).toBeGreaterThan(0);
+});
+
+test('a section opener only ever comes first', () => {
+  let checked = 0;
+  for (const sec of sectionsOver([WAKE, PLAIN_FIND, FLAVOR])) {
+    sec.actions.forEach((a, i) => { if (a.templateId === 'test.wake') { expect(i).toBe(0); checked++; } });
+  }
+  expect(checked).toBeGreaterThan(0);
+});
+
 test('a single nonbinary subject keeps their name unless the verb agrees with "they"', () => {
   let checked = 0;
   for (let seed = 1; seed <= 40; seed++) {

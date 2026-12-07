@@ -15,12 +15,12 @@ export const FLAVOR_EVENTS: EventTemplate[] = [
     text: '{U} {U#rests|rest} in the shade, saving {U.their} strength.',
   },
   {
-    id: 'flavor.scout', modes: NORMAL, times: MORNING, shape: 'unit', uSize: ANY, weight: 1,
+    id: 'flavor.scout', opensSection: true, modes: NORMAL, times: MORNING, shape: 'unit', uSize: ANY, weight: 1,
     effects: [],
     text: '{U} {U#scouts|scout} the area around camp at first light and {U#finds|find} no sign of anyone.',
   },
   {
-    id: 'flavor.wake-sore', modes: NORMAL, times: MORNING, shape: 'unit', uSize: ANY, weight: 0.8,
+    id: 'flavor.wake-sore', opensSection: true, modes: NORMAL, times: MORNING, shape: 'unit', uSize: ANY, weight: 0.8,
     effects: [],
     text: '{U} {U#wakes|wake} stiff and sore, but alive.',
   },
@@ -46,7 +46,7 @@ export const FLAVOR_EVENTS: EventTemplate[] = [
     text: '{U} {U#stares|stare} up at the cold stars, wondering how many nights are left.',
   },
   {
-    id: 'flavor.sleep-fitful', modes: NORMAL, times: NIGHT, shape: 'unit', uSize: ANY, weight: 0.6,
+    id: 'flavor.sleep-fitful', activities: ['night'], modes: NORMAL, times: NIGHT, shape: 'unit', uSize: ANY, weight: 0.6,
     effects: [],
     text: '{U} {U#sleeps|sleep} fitfully, waking at every snapped twig.',
   },
@@ -67,12 +67,12 @@ export const FLAVOR_EVENTS: EventTemplate[] = [
     text: '{A} {A#practices|practice} with {A.their} {A.weapon} until {A.their} arms ache.',
   },
   {
-    id: 'flavor.homesick', modes: NORMAL, times: NIGHT, shape: 'unit', weight: 0.7,
+    id: 'flavor.homesick', activities: ['night'], modes: NORMAL, times: NIGHT, shape: 'unit', weight: 0.7,
     effects: [],
     text: '{A} {A#thinks|think} about home and quietly cries {A.themself} to sleep.',
   },
   {
-    id: 'flavor.nightmare', modes: NORMAL, times: NIGHT, shape: 'unit', weight: 0.6,
+    id: 'flavor.nightmare', activities: ['night'], modes: NORMAL, times: NIGHT, shape: 'unit', weight: 0.6,
     effects: [],
     text: '{A} {A#wakes|wake} from a nightmare and doesn\'t close {A.their} eyes again until dawn.',
   },
@@ -113,18 +113,18 @@ export const FLAVOR_EVENTS: EventTemplate[] = [
   },
   // --- Groups ---
   {
-    id: 'flavor.group-watch', modes: NORMAL, times: NIGHT, shape: 'unit', uSize: GROUP, weight: 1,
+    id: 'flavor.group-watch', activities: ['night'], modes: NORMAL, times: NIGHT, shape: 'unit', uSize: GROUP, weight: 1,
     roles: [{ key: 'A', from: 'U' }],
     effects: [],
     text: '{A} {A#keeps|keep} watch while the rest of the group sleeps.',
   },
   {
-    id: 'flavor.group-stories', modes: NORMAL, times: NIGHT, shape: 'unit', uSize: GROUP, weight: 0.8,
+    id: 'flavor.group-stories', activities: ['night'], modes: NORMAL, times: NIGHT, shape: 'unit', uSize: GROUP, weight: 0.8,
     effects: [],
     text: '{U} swap stories about home in low voices until they drift off.',
   },
   {
-    id: 'flavor.group-huddle', modes: NORMAL, times: NIGHT, shape: 'unit', uSize: GROUP, weight: 0.8,
+    id: 'flavor.group-huddle', activities: ['night'], modes: NORMAL, times: NIGHT, shape: 'unit', uSize: GROUP, weight: 0.8,
     effects: [],
     text: '{U} huddle together for warmth through the long night.',
   },

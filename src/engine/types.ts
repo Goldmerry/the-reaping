@@ -168,6 +168,13 @@ export type TemplateTag =
   /** Event-mix categories that arenas weight up or down. */
   | 'forage' | 'itemFind' | 'ambush' | 'exposure';
 
+/**
+ * Things a unit does at most once per turn. eat/drink/tend/sponsor come from effects and tags;
+ * night: how the night is spent (sleeping, shivering, keeping watch), which also ends the turn;
+ * camp: making camp somewhere; snares: setting or checking snares.
+ */
+export type Activity = 'eat' | 'drink' | 'tend' | 'sponsor' | 'night' | 'camp' | 'snares';
+
 /** Summary of an encounter's clash, available to aftermath templates. */
 /** `theft`: side A took something from side B (not a gift or trade). */
 export interface ClashInfo { templateId: string; deaths: string[]; injured: string[]; allied: boolean; itemsMoved: boolean; theft: boolean }
@@ -188,6 +195,13 @@ export interface EventTemplate {
   tags?: TemplateTag[];
   /** Encounter steps: only used before (approach) or after (aftermath) a clash. */
   role?: 'approach' | 'aftermath';
+  /**
+   * What the action does, beyond what its effects already say (eating, drinking, tending a wound and
+   * sponsor gifts are worked out from those). A turn does each activity at most once. See activities.ts.
+   */
+  activities?: Activity[];
+  /** Only as the first action of a section ("wakes stiff and sore", "at first light"). */
+  opensSection?: boolean;
   /** Arena-only template. Absent: available in every arena. */
   arenas?: ArenaId[];
   /** This template's text in another arena, or null to switch it off there. Absent: use `text`. */

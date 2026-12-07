@@ -2,6 +2,7 @@ import { expect } from 'vitest';
 import { advance, newGame } from '../src/engine/game';
 import { ALL_TEMPLATES } from '../src/engine/events';
 import { ARENAS } from '../src/engine/arenas';
+import { activitiesOf } from '../src/engine/activities';
 import { defaultSetup, randomizeSetup, resizeSetup } from '../src/engine/setup';
 import { createRng } from '../src/engine/rng';
 import { getStats } from '../src/engine/stats';
@@ -26,6 +27,19 @@ export function lintPhase(s: GameState, rec: GameState['log'][number]): void {
   if (forbidden) for (const a of rec.sections.flatMap(x => x.actions)) if (forbidden.test(unnamed(a.text))) lint.push(`terrain (${s.rules.arena}): ${a.text}`);
   for (const sec of rec.sections) {
     let sideADied = false;
+    // Nobody eats, drinks or beds down twice in one section; openers come first and the night's rest comes last.
+    const seen = new Map<string, string>();
+    sec.actions.forEach((a, i) => {
+      const t = BY_ID.get(a.templateId);
+      if (!t) return;
+      for (const act of activitiesOf(t)) {
+        const before = seen.get(act);
+        if (before) lint.push(`${act} twice in a section: ${before} | ${a.text}`);
+        seen.set(act, a.text);
+      }
+      if (t.opensSection && i > 0) lint.push(`opener not first: ${sec.actions.map(x => x.text).join(' | ')}`);
+      if (activitiesOf(t).has('night') && i < sec.actions.length - 1) lint.push(`action after the night's rest: ${sec.actions.map(x => x.text).join(' | ')}`);
+    });
     sec.actions.forEach((a, i) => {
       if (/[.!?] [a-z]/.test(a.text)) lint.push(`lowercase sentence: ${a.text}`);
       // "-ss" verbs ("They pass") are plural already.

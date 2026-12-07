@@ -4,7 +4,7 @@ import { defaultSetup, randomizeSetup, resizeSetup } from '../src/engine/setup';
 import { createRng } from '../src/engine/rng';
 import type { GameState, PhaseRecord, Setup } from '../src/engine/types';
 
-/** Golden Games recorded with v1.0.0 (before arenas). See golden.test.ts. */
+/** Golden Games (default settings). See golden.test.ts. */
 export const GOLDEN_FIXTURE = new URL('./fixtures/golden-wilds.json', import.meta.url);
 
 export interface Golden { setup: Setup; seed: number; log: PhaseRecord[]; tributes: GameState['tributes'] }

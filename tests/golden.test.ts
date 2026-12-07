@@ -6,7 +6,7 @@ import { encodeSetupCode } from '../src/io/textCode';
 import type { PhaseRecord } from '../src/engine/types';
 
 /**
- * Golden Games recorded with v1.0.0 (before arenas). The default settings must keep replaying them
+ * Golden Games, last recorded after the once-per-turn activity rule (v1.0.0 originally). The default settings must keep replaying them
  * exactly; only the opening phase's intro may differ (arenas announce themselves).
  * Regenerate (only deliberately!) with MAKE_GOLDEN=1 npx vitest run tests/golden.test.ts
  */

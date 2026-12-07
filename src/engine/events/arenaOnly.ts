@@ -11,13 +11,13 @@ export const ARENA_ONLY_EVENTS: EventTemplate[] = [
     text: '{A} {A#steps|step} onto a patch of thin ice, and the lake swallows {A.them} without a sound.',
   },
   {
-    id: 'deaths.exposure', arenas: ['frozen'], modes: NORMAL, times: NIGHT, shape: 'unit', weight: 0.15, tags: ['exposure'],
+    id: 'deaths.exposure', activities: ['night'], arenas: ['frozen'], modes: NORMAL, times: NIGHT, shape: 'unit', weight: 0.15, tags: ['exposure'],
     when: c => isHurt(c.A) && !hasItem(c.A, 'sleepingBag'),
     effects: [{ kind: 'kill', who: 'A', cause: 'died of exposure' }],
     text: '{A}, weak from {A.their} wounds, {A#lies|lie} down in the snow to rest and never gets up.',
   },
   {
-    id: 'injury.shivering', arenas: ['frozen'], modes: NORMAL, times: NIGHT, shape: 'unit', weight: 0.5, tags: ['exposure'],
+    id: 'injury.shivering', activities: ['night'], arenas: ['frozen'], modes: NORMAL, times: NIGHT, shape: 'unit', weight: 0.5, tags: ['exposure'],
     when: c => !hasItem(c.A, 'sleepingBag') && !hasItem(c.A, 'matches'),
     effects: [{ kind: 'injure', who: 'A' }],
     text: '{A} {A#spends|spend} the night shivering without a fire, and the cold seeps deep into {A.their} bones.',
@@ -34,7 +34,7 @@ export const ARENA_ONLY_EVENTS: EventTemplate[] = [
     text: '{U} {U#snares|snare} a white hare on the snowfield and {U#eats|eat} well for once.',
   },
   {
-    id: 'flavor.aurora', arenas: ['frozen'], modes: NORMAL, times: NIGHT, shape: 'unit', uSize: ANY, weight: 0.5,
+    id: 'flavor.aurora', activities: ['night'], arenas: ['frozen'], modes: NORMAL, times: NIGHT, shape: 'unit', uSize: ANY, weight: 0.5,
     effects: [],
     text: '{U} {U#watches|watch} green light ripple across the sky, too cold to sleep.',
   },
