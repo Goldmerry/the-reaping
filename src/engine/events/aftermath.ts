@@ -20,7 +20,7 @@ export const AFTERMATH_EVENTS: EventTemplate[] = [
   { ...base, id: 'aftermath.long-moment', weight: 1, when: c => died(c, c.B) && lives(c.A), effects: [],
     text: '{A} {A#stands|stand} over {B} for a long moment before walking away.' },
   { ...base, id: 'aftermath.close-eyes', weight: 0.7, when: c => died(c, c.B) && lives(c.A), effects: [],
-    text: "{A} {A#kneels|kneel} and gently closes {B}'s eyes." },
+    text: "{A} {A#kneels|kneel} and gently {A#closes|close} {B}'s eyes." },
   { ...base, id: 'aftermath.shaking', weight: 0.7, when: c => died(c, c.B) && lives(c.A), effects: [],
     text: "{A}'s hands won't stop shaking." },
   { ...base, id: 'aftermath.no-look-back', weight: 0.8, when: c => died(c, c.B) && lives(c.A), effects: [],
@@ -72,5 +72,5 @@ export const AFTERMATH_EVENTS: EventTemplate[] = [
   { ...base, id: 'aftermath.first-watch', times: NIGHT, weight: 1, when: c => !!c.clash?.allied && bothAlive(c), effects: [],
     text: '{A} {A#offers|offer} to take the first watch. {B} gratefully accepts.' },
   { ...base, id: 'aftermath.wary', times: NIGHT, weight: 0.7, when: c => !!c.clash?.allied && bothAlive(c), effects: [],
-    text: 'Neither {A} nor {B} sleeps much that night. Trust takes time.' },
+    text: 'Neither {A} nor {B} sleeps much that night, each keeping half an eye on the other.' },
 ];

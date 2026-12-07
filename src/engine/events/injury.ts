@@ -51,7 +51,7 @@ export const INJURY_EVENTS: EventTemplate[] = [
     id: 'injury.rest-mend', modes: NORMAL, shape: 'unit', weight: 0.6,
     when: c => c.A?.health === 'injured',
     effects: [{ kind: 'heal', who: 'A' }],
-    text: '{A} {A#spends|spend} the day resting, and {A.their} injury finally begins to mend.',
+    text: '{A} {A#rests|rest} for hours, and {A.their} injury finally begins to mend.',
   },
   {
     id: 'injury.delirious', modes: NORMAL, shape: 'unit', weight: 1,

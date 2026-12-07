@@ -54,8 +54,8 @@ body:
     id: version
     attributes:
       label: App version
-      description: Shown at the bottom of the setup screen, e.g. "The Reaping v1.1.0".
-      placeholder: v1.1.0
+      description: Shown at the bottom of the setup screen, e.g. "The Reaping v1.2.0".
+      placeholder: v1.2.0
   - type: input
     id: browser
     attributes:

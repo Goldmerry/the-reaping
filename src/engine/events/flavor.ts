@@ -69,12 +69,12 @@ export const FLAVOR_EVENTS: EventTemplate[] = [
   {
     id: 'flavor.homesick', activities: ['night'], modes: NORMAL, times: NIGHT, shape: 'unit', weight: 0.7,
     effects: [],
-    text: '{A} {A#thinks|think} about home and quietly cries {A.themself} to sleep.',
+    text: '{A} {A#thinks|think} about home and quietly {A#cries|cry} {A.themself} to sleep.',
   },
   {
     id: 'flavor.nightmare', activities: ['night'], modes: NORMAL, times: NIGHT, shape: 'unit', weight: 0.6,
     effects: [],
-    text: '{A} {A#wakes|wake} from a nightmare and doesn\'t close {A.their} eyes again until dawn.',
+    text: '{A} {A#wakes|wake} from a nightmare and {A#doesn\'t|don\'t} close {A.their} eyes again until dawn.',
   },
   {
     id: 'flavor.thicket', modes: NORMAL, shape: 'unit', weight: 0.7,
@@ -89,7 +89,7 @@ export const FLAVOR_EVENTS: EventTemplate[] = [
   {
     id: 'flavor.footprints', modes: NORMAL, times: MORNING, shape: 'unit', weight: 0.6,
     effects: [{ kind: 'move', who: 'U' }],
-    text: '{A} {A#finds|find} fresh footprints near {A.their} camp and quickly relocates to {zone}.',
+    text: '{A} {A#finds|find} fresh footprints near {A.their} camp and quickly {A#moves|move} on to {zone}.',
   },
   {
     id: 'flavor.hum', modes: NORMAL, shape: 'unit', weight: 0.5,

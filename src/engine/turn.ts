@@ -80,7 +80,8 @@ function pronounFor(state: GameState, o: Option, prevSubject: string | null): st
   const nonbinarySolo = singleSubject && !!subjectId && tributeOf(state, subjectId).gender === 'nonbinary';
   const agreesWithThey = text.startsWith(`{${k}} {${k}#`) || text.startsWith(`{${k}} {${k}|`);
   // A later plain singular verb ("…and wraps it") would read "They clean … and wraps", so keep the name.
-  const laterPlainVerb = /(\band|\bbut|\bthen|,) (?!(?:as|is|his|its|this|was)\b)[a-z]+s\b/.test(text.slice(text.indexOf('}') + 1));
+  // An adverb may come first ("and quietly cries"), and "doesn't" is singular too.
+  const laterPlainVerb = /(\band|\bbut|\bthen|,) (?:(?:[a-z]+ly|still) )?(?:doesn't|(?!(?:as|is|his|its|this|was)\b)[a-z]+s\b)/.test(text.slice(text.indexOf('}') + 1));
   if (nonbinarySolo && (!agreesWithThey || laterPlainVerb)) return undefined;
   return k;
 }
@@ -183,8 +184,8 @@ export function playTurn(
     const pickEnv: PhaseEnv = hazardFollowUp ? { ...env, mode: 'normal', hazard: null } : env;
     // A section never repeats an action it already contains.
     const usedHere = new Set(own?.actions.map(a => a.templateId) ?? []);
-    const opening = !own || own.actions.length === 0;
-    const filter = (t: EventTemplate) => !usedHere.has(t.id) && !repeatsActivity(t, done) && (opening || !t.opensSection) &&
+    const firstAction = !own || own.actions.length === 0;
+    const filter = (t: EventTemplate) => !usedHere.has(t.id) && !repeatsActivity(t, done) && (firstAction || !t.opensSection) &&
       (hazardFollowUp ? !t.role && !!t.tags?.includes('followUp') : !t.role);
     const livePartners = partners.map(p => living(state, p)).filter(p => p.length > 0);
     const options = optionsFor(state, members, livePartners, pickEnv, templates, rng, filter);

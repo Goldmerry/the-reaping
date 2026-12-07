@@ -45,6 +45,7 @@ export function lintPhase(s: GameState, rec: GameState['log'][number]): void {
       // "-ss" verbs ("They pass") are plural already.
       if (/^They [a-z]*[^s]s /.test(a.text)) lint.push(`they + singular verb: ${a.text}`);
       if (/^They /.test(a.text) && / (and|but|then) (wraps|repacks|kills|slips|waits|escapes|disappears|counts|wounds|takes|vanishes|swings|sprints|roasts|packs|heads|drinks|digs|cuts|cracks|bandages|grits|holds|drops|falls|follows|fires|finishes|lands|lets|makes|mutters|pulls|signals|sleeps|strikes|swears|wrenches) /.test(a.text)) lint.push(`they + later singular verb: ${a.text}`);
+      if (/^They /.test(a.text) && /(\b(and|but|then) (?:[a-z]+ly |still )(?!(?:is|was|has)\b)[a-z]+s\b|\band doesn't\b)/.test(a.text)) lint.push(`they + adverb + singular verb: ${a.text}`);
       if (i > 0 && sideADied && PRONOUN_START.test(a.text)) lint.push(`pronoun after a death: ${sec.actions.map(x => x.text).join(' | ')}`);
       if (a.deaths.some(d => sec.sideA.includes(d))) sideADied = true;
       const prev = sec.actions[i - 1];
