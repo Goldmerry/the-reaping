@@ -100,7 +100,7 @@ function perform(
 }
 
 const endsTurn = (t: EventTemplate) =>
-  t.effects.some(e => e.kind === 'ally' || e.kind === 'leave' || e.kind === 'disband') || !!t.tags?.includes('betrayal') || endsNight(t);
+  t.effects.some(e => e.kind === 'ally' || e.kind === 'leave' || e.kind === 'disband') || !!t.tags?.includes('betrayal') || endsNight(t) || !!t.wholeTurn;
 
 function zoneOf(state: GameState, ids: string[]): SectionRecord['zone'] {
   const ts = ids.map(id => tributeOf(state, id));
@@ -185,7 +185,7 @@ export function playTurn(
     // A section never repeats an action it already contains.
     const usedHere = new Set(own?.actions.map(a => a.templateId) ?? []);
     const firstAction = !own || own.actions.length === 0;
-    const filter = (t: EventTemplate) => !usedHere.has(t.id) && !repeatsActivity(t, done) && (firstAction || !t.opensSection) &&
+    const filter = (t: EventTemplate) => !usedHere.has(t.id) && !repeatsActivity(t, done) && (firstAction || (!t.opensSection && !t.wholeTurn)) &&
       (hazardFollowUp ? !t.role && !!t.tags?.includes('followUp') : !t.role);
     const livePartners = partners.map(p => living(state, p)).filter(p => p.length > 0);
     const options = optionsFor(state, members, livePartners, pickEnv, templates, rng, filter);

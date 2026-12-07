@@ -257,6 +257,15 @@ test('a section opener only ever comes first', () => {
   expect(checked).toBeGreaterThan(0);
 });
 
+test('a whole-turn action is the only action in its section', () => {
+  const FEVER: EventTemplate = { id: 'test.fever', modes: ['normal'], shape: 'unit', weight: 1, wholeTurn: true, effects: [], text: '{U} burns with fever.' };
+  let checked = 0;
+  for (const sec of sectionsOver([FEVER, PLAIN_FIND, FLAVOR])) {
+    if (sec.actions.some(a => a.templateId === 'test.fever')) { expect(sec.actions).toHaveLength(1); checked++; }
+  }
+  expect(checked).toBeGreaterThan(0);
+});
+
 test('a single nonbinary subject keeps their name unless the verb agrees with "they"', () => {
   let checked = 0;
   for (let seed = 1; seed <= 40; seed++) {

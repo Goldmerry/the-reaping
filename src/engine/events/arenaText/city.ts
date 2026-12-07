@@ -11,6 +11,7 @@ export const CITY_TEXT: Record<string, string | null> = {
   'flavor.map': '{A} {A#scratches|scratch} a rough map of the arena into the dust.',
   // --- Survival ---
   'survival.fish': '{U} {U#catches|catch} fish in the flooded streets and {U#eats|eat} well for once.',
+  'survival.spring': '{U} {U#finds|find} a cistern of clean rainwater on a rooftop and {U#drinks|drink} {U.their} fill.',
   'survival.cave-corner': '{U} {U#settles|settle} into a dry corner of the subway tunnels, out of the wind.',
   'survival.river-wash': '{A} {A#washes|wash} the grime from {A.their} face in rainwater pooled in the street and {A#drinks|drink} deeply.',
   'survival.shelter': '{U} {U#builds|build} a shelter from scrap metal before dark.',

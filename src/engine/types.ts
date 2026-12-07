@@ -202,6 +202,8 @@ export interface EventTemplate {
   activities?: Activity[];
   /** Only as the first action of a section ("wakes stiff and sore", "at first light"). */
   opensSection?: boolean;
+  /** Takes up the whole turn ("too exhausted to do anything but sit"): only first, and nothing follows it. */
+  wholeTurn?: boolean;
   /** Arena-only template. Absent: available in every arena. */
   arenas?: ArenaId[];
   /** This template's text in another arena, or null to switch it off there. Absent: use `text`. */

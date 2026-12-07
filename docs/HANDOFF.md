@@ -114,7 +114,8 @@ TypeScript (strict), Vite 8, Vitest 5 (+ happy-dom and fake-indexeddb), vite-plu
    - a turn does each activity at most once: eat, drink, tend a wound and sponsor gift (from effects and tags), plus `night`, `camp` and `snares` set on templates. A `night` action (sleeping, shivering, keeping watch) also ends the turn, and `opensSection` lines ("wakes stiff", "at first light") only come first. This stops "drinks rainwater from a leaf … drinks at a spring" in one section;
    - verb agreement for "they" after an adverb ("and quietly cries") and "doesn't"; "spends the day resting" and "Sleet falls all day" no longer appear at night; the "but B wakes" theft sets its own scene;
    - soak lints for all of the above;
-   - a Humanizer pass over event, UI and public doc text (specs, plans, release notes and the Code of Conduct were left as they are).
+   - a Humanizer pass over event, UI and public doc text (specs, plans, release notes and the Code of Conduct were left as they are);
+   - after v1.2.1: `wholeTurn` lines ("drifts in and out of consciousness", "too exhausted to do anything but sit") are the only action in their section; a pair gets "A keeps watch while B sleeps"; the quarrel is over "who is pulling their weight", not food; Frozen and City have their own wording for the spring, and Frozen for resting in the shade.
 
 ## 7. Agreed roadmap: what's next
 
@@ -164,7 +165,7 @@ These were suggested to the user; only autoplay was built. Raise them again, don
 - A follow-up "She…" can occasionally be ambiguous when the previous line ended on the other side of a fight. This follows the spec's pronoun rule.
 - Some older event text has same-gender ambiguity ("He creeps into Skye's camp while he sleeps").
 - Animations are covered by DOM tests, but nobody has watched them play in a visible browser pane yet: the pane was hidden during checks, which freezes animations.
-- **Consistency judgement calls left alone in v1.2.1** (seen in sampled Games; fix only if the user wants them): a pair cracks nuts, then quarrels "over the last of the food"; "keeps watch while the rest of the group sleeps" in a group of two; "drifts in and out of consciousness" right after hours of crafting; Frozen Wastes still allows "finds a clear spring". To audit text, dump multi-action sections from a dozen Games across all arenas (a throwaway vitest file that plays Games and writes `sec.actions` text with template ids to the scratchpad) and read a sample.
+- **Auditing story text:** dump multi-action sections from a dozen Games across all arenas (a throwaway vitest file that plays Games and writes `sec.actions` text with template ids to the scratchpad) and read a sample.
 - **Deferred from reviews (minor):** a saved replay whose `arena` is invalid falls back to The Wilds but keeps its stored `rules` (nothing reads them during a replay).
 - **Unconfirmed on GitHub:** whether the two YAML issue forms render (check https://github.com/Goldmerry/the-reaping/issues/new/choose while signed in), and whether private vulnerability reporting is switched on (Settings → Advanced Security), which `SECURITY.md` relies on.
 - **Arena wording is enforced by tests, not by hand.** Adding or editing a template: run `npm test`; `content.test.ts` lists any line whose words don't fit an arena (`ARENAS[a].forbidden`), and each arena's soak lints the rendered text too. Fix it with an entry in `src/engine/events/arenaText/<arena>.ts`.

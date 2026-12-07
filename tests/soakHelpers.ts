@@ -37,6 +37,7 @@ export function lintPhase(s: GameState, rec: GameState['log'][number]): void {
         if (before) lint.push(`${act} twice in a section: ${before} | ${a.text}`);
         seen.set(act, a.text);
       }
+      if (t.wholeTurn && sec.actions.length > 1) lint.push(`whole-turn action with company: ${sec.actions.map(x => x.text).join(' | ')}`);
       if (t.opensSection && i > 0) lint.push(`opener not first: ${sec.actions.map(x => x.text).join(' | ')}`);
       if (activitiesOf(t).has('night') && i < sec.actions.length - 1) lint.push(`action after the night's rest: ${sec.actions.map(x => x.text).join(' | ')}`);
     });

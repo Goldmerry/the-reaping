@@ -54,7 +54,7 @@ export const INJURY_EVENTS: EventTemplate[] = [
     text: '{A} {A#rests|rest} for hours, and {A.their} injury finally begins to mend.',
   },
   {
-    id: 'injury.delirious', modes: NORMAL, shape: 'unit', weight: 1,
+    id: 'injury.delirious', wholeTurn: true, modes: NORMAL, shape: 'unit', weight: 1,
     when: c => isCritical(c.A),
     effects: [],
     text: '{A} {A#drifts|drift} in and out of consciousness, burning with fever.',

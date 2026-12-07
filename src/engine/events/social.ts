@@ -98,7 +98,7 @@ export const SOCIAL_EVENTS: EventTemplate[] = [
   {
     id: 'social.quarrel', modes: NORMAL, shape: 'unit', uSize: GROUP, roles: AB_IN_U, weight: c => 0.1 + 0.4 * endgameFactor(c),
     effects: [{ kind: 'leave', who: 'A', reason: 'quarrel' }, { kind: 'move', who: 'A' }, { kind: 'grudge', holder: 'A', against: 'B' }],
-    text: '{A} and {B} argue bitterly over the last of the food. {A} storms off alone toward {zone}.',
+    text: '{A} and {B} argue bitterly over who is pulling their weight. {A} storms off alone toward {zone}.',
   },
   {
     id: 'social.go-alone', modes: NORMAL, shape: 'unit', uSize: [3, 6], roles: [{ key: 'A', from: 'U' }],
