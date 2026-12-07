@@ -1,6 +1,6 @@
 # The Reaping: Project Handoff
 
-Last updated 2026-12-02, after Projects 1–3 and the v1.2.0 release, so work can continue in a fresh chat. Read this first, then `CLAUDE.md`, then the relevant spec in `docs/specs/`.
+Last updated 2026-12-07, after Projects 1–3, the v1.2.0 release and the v1.2.1 consistency fixes, so work can continue in a fresh chat. Read this first, then `CLAUDE.md`, then the relevant spec in `docs/specs/`.
 
 ## 1. What this is
 
@@ -118,7 +118,7 @@ TypeScript (strict), Vite 8, Vitest 5 (+ happy-dom and fake-indexeddb), vite-plu
 
 ## 7. Agreed roadmap: what's next
 
-The three agreed projects are all done: Project 1 (multi-action turns), Project 2 (arenas and setup modes) and Project 3 (Sponsors), shipped in v1.2.0. **Nothing else is agreed yet.** In a new session, ask the user what's next; §8 lists ideas they've heard, including their own Sponsor-aid idea.
+The three agreed projects are all done: Project 1 (multi-action turns), Project 2 (arenas and setup modes) and Project 3 (Sponsors), shipped in v1.2.0, and the consistency and text pass shipped in v1.2.1. **Nothing else is agreed yet.** In a new session, ask the user what's next; §8 lists ideas they've heard, including their own Sponsor-aid idea.
 
 Any new feature should go through the same process: brainstorm and confirm the details, write a spec for approval, write a plan, build on a branch, review, merge on the user's OK.
 
@@ -164,6 +164,7 @@ These were suggested to the user; only autoplay was built. Raise them again, don
 - A follow-up "She…" can occasionally be ambiguous when the previous line ended on the other side of a fight. This follows the spec's pronoun rule.
 - Some older event text has same-gender ambiguity ("He creeps into Skye's camp while he sleeps").
 - Animations are covered by DOM tests, but nobody has watched them play in a visible browser pane yet: the pane was hidden during checks, which freezes animations.
+- **Consistency judgement calls left alone in v1.2.1** (seen in sampled Games; fix only if the user wants them): a pair cracks nuts, then quarrels "over the last of the food"; "keeps watch while the rest of the group sleeps" in a group of two; "drifts in and out of consciousness" right after hours of crafting; Frozen Wastes still allows "finds a clear spring". To audit text, dump multi-action sections from a dozen Games across all arenas (a throwaway vitest file that plays Games and writes `sec.actions` text with template ids to the scratchpad) and read a sample.
 - **Deferred from reviews (minor):** a saved replay whose `arena` is invalid falls back to The Wilds but keeps its stored `rules` (nothing reads them during a replay).
 - **Unconfirmed on GitHub:** whether the two YAML issue forms render (check https://github.com/Goldmerry/the-reaping/issues/new/choose while signed in), and whether private vulnerability reporting is switched on (Settings → Advanced Security), which `SECURITY.md` relies on.
 - **Arena wording is enforced by tests, not by hand.** Adding or editing a template: run `npm test`; `content.test.ts` lists any line whose words don't fit an arena (`ARENAS[a].forbidden`), and each arena's soak lints the rendered text too. Fix it with an entry in `src/engine/events/arenaText/<arena>.ts`.
@@ -177,4 +178,7 @@ These were suggested to the user; only autoplay was built. Raise them again, don
 - **Dev servers:** the browser pane's `preview_start` by name wants a `.claude/launch.json` inside the project, and there isn't one (configs `hgs-dev` / `hgs-preview` live in the parent folder `E:\Projects\Claude Projects\.claude\launch.json`). What works: run `npx vite --port 5173 --strictPort` in the background, then `preview_start` with `url: http://localhost:5173/`. Vite's hot reload sends the app back to the setup screen after edits; use **Resume** to continue a Games.
 - **Hidden browser pane:** timers are throttled and animations frozen; check state with short JS calls.
 - **GitHub CLI:** `gh` is not installed. Public GitHub API calls via `curl` work for checking Actions runs and releases. Pushing (branches and tags, including deleting a tag with `git push origin :refs/tags/vX`) works through Git Credential Manager. Anything needing a signed-in GitHub account (deleting a release, repo settings) has to be done by the user, or in the browser pane after they sign in there.
+- **Running TypeScript ad hoc:** there's no `tsx`/`vite-node`, and Node can't run the sources directly (extensionless imports). Put a throwaway `tests/zz-*.test.ts` in place, run it with `npx vitest run <file>`, and delete it before committing.
+- **Escaping in `.mjs` edit scripts:** inside a JS template literal `\'` becomes `'`, so a search for source text written as `doesn\'t` won't match. Use the Edit tool for lines with escaped quotes.
+- **Deploys:** a push to `main` cancels any older Pages deploy still running, so a "cancelled" deploy right after a quick second push is normal; check the newest run.
 - **No YAML parser** is installed (no Python, no `yaml` package), so issue-form YAML can't be checked locally.
